@@ -16,3 +16,7 @@ Minden hang kódból készül a böngészőben (Web Audio), hangfájl nincs. A b
 
 ## Légitársaságok (3. lépés)
 Csak név, kód és közelítő szín az `src/data/airlines.json`-ban, logó nélkül.
+
+## Kódból készült elemek (nincs letöltés)
+- A kapuknál álló többi gép (A320, A380, Boeing 777) egyszerű, kódból generált modell (`src/terminal/staticPlanes.js`), nincs hozzá külső forrás.
+- Az indulási tábla járatai a `src/data/airlines.json` légitársaságaiból és a játék reptereiből, valamint kitalált nagyvárosokból állnak (`src/data/flights.js`).

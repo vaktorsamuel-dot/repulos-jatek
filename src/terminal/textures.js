@@ -126,31 +126,37 @@ export function signTex(lines, { w = 512, h = 128, bg = '#10345c', fg = '#ffffff
   );
 }
 
-/** Indulási tábla: a játékos járata kiemelve. */
-export function boardTex({ title, rows, w = 1024, h = 512 }) {
+/** Indulási tábla: idő, légitársaság, úticél, járat, pult, kapu, állapot. A játékos járata kiemelve. */
+export function boardTex({ title, rows, w = 1536, h = 760 }) {
   return canvasTex(
     w, h,
     (g) => {
-      g.fillStyle = '#06101c';
+      g.fillStyle = '#050b16';
       g.fillRect(0, 0, w, h);
-      g.fillStyle = '#ffc61a';
-      g.font = 'bold 44px Helvetica, Arial, sans-serif';
+      g.fillStyle = '#9fd0ff';
+      g.font = 'bold 50px Helvetica, Arial, sans-serif';
       g.textBaseline = 'middle';
-      g.fillText(title, 28, 40);
+      g.fillText(title, 32, 46);
       g.font = '26px Helvetica, Arial, sans-serif';
-      g.fillStyle = '#7fa0c4';
-      const cols = [28, 170, 560, 740, 860];
-      ['IDŐ', 'ÚTICÉL', 'JÁRAT', 'KAPU', 'ÁLLAPOT'].forEach((t, i) => g.fillText(t, cols[i], 92));
-      const rh = (h - 120) / rows.length;
+      g.fillStyle = '#6f93bd';
+      const cols = [32, 160, 520, 880, 1040, 1160, 1300];
+      ['IDŐ', 'LÉGITÁRSASÁG', 'ÚTICÉL', 'JÁRAT', 'PULT', 'KAPU', 'ÁLLAPOT'].forEach((t, i) => g.fillText(t, cols[i], 104));
+      const rh = (h - 140) / rows.length;
       rows.forEach((r, i) => {
-        const y = 120 + rh * (i + 0.5);
+        const y = 140 + rh * (i + 0.5);
         if (r.mine) {
-          g.fillStyle = 'rgba(255,198,26,0.18)';
-          g.fillRect(12, y - rh / 2 + 2, w - 24, rh - 4);
+          g.fillStyle = 'rgba(47,123,255,0.38)';
+          g.fillRect(14, y - rh / 2 + 3, w - 28, rh - 6);
+          g.strokeStyle = '#6aa5ff';
+          g.lineWidth = 3;
+          g.strokeRect(14, y - rh / 2 + 3, w - 28, rh - 6);
+        } else if (i % 2) {
+          g.fillStyle = 'rgba(255,255,255,0.04)';
+          g.fillRect(14, y - rh / 2 + 3, w - 28, rh - 6);
         }
-        g.font = 'bold 30px Helvetica, Arial, sans-serif';
-        g.fillStyle = r.mine ? '#ffe27a' : '#e8f0f8';
-        [r.time, r.dest, r.flight, r.gate, r.status].forEach((t, k) => g.fillText(t, cols[k], y, k === 1 ? 380 : 140));
+        g.font = 'bold 34px Helvetica, Arial, sans-serif';
+        g.fillStyle = r.mine ? '#ffffff' : '#dfe9f4';
+        [r.time, r.airline, r.dest, r.flight, r.desk, r.gate, r.status].forEach((t, k) => g.fillText(String(t), cols[k], y, [110, 340, 340, 150, 110, 110, 220][k]));
       });
     },
     { repeat: false },

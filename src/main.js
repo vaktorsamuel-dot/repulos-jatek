@@ -16,14 +16,16 @@ import { loadAircraftModel } from './flight/aircraftModel.js';
 import { CameraRig, VIEW_NAMES, VIEW_FOV } from './flight/cameras.js';
 import { GRAPHICS, GRAPHICS_ORDER, TARGET_FPS, applyGraphics, loadGraphicsLevel } from './perf.js';
 import { Hud } from './ui/hud.js';
-import { Terminal, START } from './terminal/terminal.js';
+import { Terminal, startPos } from './terminal/terminal.js';
+import { buildFlights } from './data/flights.js';
 import { Player } from './terminal/player.js';
 import { InteriorOverlay } from './interior/interior.js';
 
 const GOOGLE_3D_TILES_ASSET = 2275207;
 const TIME_STEPS = [1, 4, 16];
 let FLIGHT_NO = 'RJ 2026';
-const GATE = 'A12';
+let GATE = 'A1';
+let flights = null;
 const SEAT = '12A';
 
 const $ = (id) => document.getElementById(id);
@@ -47,8 +49,12 @@ let flightError = null;
 
 // repülés
 let simT = 0, timeScale = 1, paused = false, running = false, busy = false, endShown = false;
+let groundReady = false;
 let arrSampling = false, arrPromise = null, renderErrors = 0, lastAlt = 0;
 const st = {};
+const POSE_KEYS = ['lat', 'lon', 'h', 'hdg', 'pitch', 'roll', 'v', 'vs', 'dRem', 'w', 'uDep', 'uArr'];
+const lastGood = {};
+let poseWarned = false;
 const lookKeys = new Set();
 const announced = new Set();
 /** Bemondások a repülés fázisaihoz (a böngésző magyar hangjával, ha van). */
@@ -141,9 +147,16 @@ async function main() {
 // ====================================================================== terminál
 function startTerminal(tmode) {
   document.body.classList.remove('in-flight');
+  const hereAp = tmode === 'arrival' ? arrAp : depAp; // a reptér, amelyiknek a termináljában vagy
+  const hereCode = tmode === 'arrival' ? arrCode : depCode;
+  const thereAp = tmode === 'arrival' ? depAp : arrAp;
+  flights = buildFlights({ depCode: hereCode, depCity: hereAp.city, destCity: thereAp.city, destIata: thereAp.iata, airlines: airlineData, myAirline: airlineId, flightNo: FLIGHT_NO, airports });
+  GATE = flights.my.gateLabel;
   terminal = new Terminal($('three-host'), {
-    airport: depAp,
-    dest: arrAp,
+    flights,
+    airlines: airlineData,
+    airport: hereAp,
+    dest: thereAp,
     aircraft: cfg,
     flightNo: FLIGHT_NO,
     airline,
@@ -152,7 +165,7 @@ function startTerminal(tmode) {
     mode: tmode,
     pixelRatio: GRAPHICS[graphics].resolutionScale,
   });
-  player = new Player(terminal.renderer.domElement, terminal.colliders, terminal.camera, START[tmode]);
+  player = new Player(terminal.renderer.domElement, terminal.colliders, terminal.camera, startPos(tmode, flights.myGate));
   player.onLockChange = (locked) => {
     $('term-click').style.display = locked || mode !== 'terminal' ? 'none' : 'flex';
   };
@@ -165,18 +178,19 @@ function startTerminal(tmode) {
 function updateGoal() {
   if (!terminal) return;
   const s = terminal.state;
-  const outside = player && player.pos.z > 14.6;
+  const outside = player && terminal.zoneOf(player.pos.x, player.pos.z) === 'outside';
+  const my = flights.my;
   let text;
   if (terminal.mode === 'arrival') {
     text = !s.passport
-      ? '1/2 Menj az útlevél-ellenőrzéshez (a csarnok közepén, a hosszú sor mellett), és mutasd fel az útleved (E).'
+      ? '1/2 Menj végig a mólón a csarnokba, az útlevél-ellenőrzéshez (a hosszú sor mellett), és mutasd fel az útleved (E).'
       : '2/2 Menj ki az előcsarnokba, a zöld KIJÁRAT tábla alatti nagy ajtóhoz (a terem végén), és nyomj E-t. Közben nézz körül, nagy a tömeg.';
   } else if (!s.pass) {
     text = outside
       ? '1/5 Sétálj be a főbejáraton (az épület közepén a nagy nyílás). Szóköz: ugrás.'
-      : '1/5 Check-in: menj a pultokhoz a terem két oldalán, és nyomj E-t.';
+      : `1/5 Check-in: keresd a(z) ${airline.name} pultsorát (${my.desks[0]}–${my.desks[1]}. pult, kiemelt kék tábla), és nyomj E-t. A járatod: ${my.flight} → ${my.dest}, ${my.time}.`;
   } else if (!s.security) text = '2/5 Biztonsági ellenőrzés: a terem végén, középen (E). A kapuk addig zárva vannak.';
-  else if (!s.gateOpen) text = `3/5 Menj a ${GATE} kapuhoz a csarnok végén, jobbra (az üvegfalnál), és olvasd le a beszállókártyád (E). Közben nézz be a boltokba.`;
+  else if (!s.gateOpen) text = `3/5 Menj a ${GATE} kapuhoz: a csarnok jobb oldalán a KAPUK táblát követve a mólón, a kék sávot és a kiemelt kapujelzőt keresd. Olvasd le a beszállókártyád (E).`;
   else text = `4/5 Sétálj át a beszállóhídon a gépre, a folyosón a ${SEAT} üléshez (12. sor, ablak), és ülj le (E).`;
   if ($('term-goal').textContent !== text) $('term-goal').textContent = text;
   $('term-pass').style.display = s.pass && terminal.mode === 'departure' ? 'block' : 'none';
@@ -216,7 +230,9 @@ function runProgress(ms, done) {
 function useInteractable(it) {
   const s = terminal.state;
   if (s.busy) return;
-  if (it.id === 'checkin') {
+  if (it.id === 'checkin_other') {
+    hud.toast(`Ez a ${it.airline} pultsora (${it.desks[0]}–${it.desks[1]}). A te járatod pultja a kék, kiemelt táblánál van.`, 4000);
+  } else if (it.id === 'checkin') {
     s.pass = true;
     sound.cue('ding');
     hud.toast('A check-in kész. Itt a beszállókártyád.', 4000);
@@ -307,6 +323,7 @@ async function board() {
   await waitForTiles(f.tileset, 45000);
   hud.overlay('Kifutó magasságának mérése…');
   await sampleRunwayGround(f.viewer.scene, depGround);
+  groundReady = true; // a gép csak a talajmagasság megmérése után jelenik meg, így nem ugrik és nem esik
   hud.overlay('');
   running = true;
   sound.setBus('flight');
@@ -419,6 +436,13 @@ function setView(m) {
 function updateScene(dtReal) {
   const { viewer, aircraft, rig, tmp } = flight;
   sampleAt(plan, simT, st);
+  // Hibás érték (NaN) esetén a gép az utolsó jó helyén marad, a játék nem áll le.
+  if (POSE_KEYS.every((k) => Number.isFinite(st[k]))) {
+    for (const k of POSE_KEYS) lastGood[k] = st[k];
+  } else {
+    for (const k of POSE_KEYS) st[k] = lastGood[k] ?? 0;
+    if (!poseWarned) { poseWarned = true; console.warn('Hibás pozícióérték, az utolsó jó helyzet marad.'); }
+  }
   depGround.update(dtReal);
   arrGround.update(dtReal);
   const gDep = depGround.at(st.uDep);
@@ -439,7 +463,7 @@ function updateScene(dtReal) {
   aircraft.setPose(tmp.frame);
   // pilótafülke nézetben a saját külső modell nem látszik
   rig.update(tmp.frame, tmp.levelFrame);
-  aircraft.model.show = rig.modelVisible;
+  aircraft.model.show = rig.modelVisible && groundReady;
   flight.overlay.setLook(rig.look.yaw, rig.look.pitch);
 
   // az érkezési reptér talajmagasságát időben megmérjük (a Google csempék ott töltődnek be)
@@ -563,7 +587,7 @@ function loop(now) {
     if (mode === 'terminal' && terminal) {
       player.update(dtReal);
       terminal.update(dtReal, player.pos.x, player.pos.z);
-      sound.terminalTick(dtReal, { x: player.pos.x, z: player.pos.z, moving: player.locked && Math.hypot(player.vel.x, player.vel.y) > 0.5, running: player.keys.has('ShiftLeft') || player.keys.has('ShiftRight') });
+      sound.terminalTick(dtReal, { zone: terminal.zoneOf(player.pos.x, player.pos.z), moving: player.locked && Math.hypot(player.vel.x, player.vel.y) > 0.5, running: player.keys.has('ShiftLeft') || player.keys.has('ShiftRight') });
       goalT += dtReal;
       if (goalT > 0.5) {
         goalT = 0;

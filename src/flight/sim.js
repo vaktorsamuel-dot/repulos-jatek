@@ -21,6 +21,8 @@ export const DEFAULTS = {
   maxBankDeg: 25,
   glideDeg: 3,
   thresholdCrossM: 15,
+  pushbackM: 60, // hátratolás hossza
+  pushbackMS: 1.4,
   gateHoldS: 25, // állás a kapunál indulás előtt (idő körülnézni az utastérben)
   lineupHoldS: 6, // felállás a kifutón
   fixDistM: 60000,
@@ -29,10 +31,10 @@ export const DEFAULTS = {
   taxiTurnDegS: 15,
 };
 
-export const PHASE = { GATE: 0, TAXI_OUT: 1, HOLD: 2, ROLL: 3, CLIMB: 4, CRUISE: 5, DESCENT: 6, FINAL: 7, ROLLOUT: 8, TAXI_IN: 9, PARKED: 10 };
+export const PHASE = { GATE: 0, TAXI_OUT: 1, HOLD: 2, ROLL: 3, CLIMB: 4, CRUISE: 5, DESCENT: 6, FINAL: 7, ROLLOUT: 8, TAXI_IN: 9, PARKED: 10, PUSHBACK: 11 };
 export const PHASE_NAMES = [
   'A kapunál', 'Gurulás a kifutóra', 'Felállás a kifutón', 'Nekifutás', 'Emelkedés', 'Utazómagasság',
-  'Süllyedés', 'Végső beállás', 'Kifutás', 'Gurulás a kapuhoz', 'Megérkeztél a kapuhoz',
+  'Süllyedés', 'Végső beállás', 'Kifutás', 'Gurulás a kapuhoz', 'Megérkeztél a kapuhoz', 'Hátratolás a kaputól',
 ];
 
 /** Kifutóvég választása: a leghosszabbak közül az, amelyik iránya a kívánt iránytól a legkevésbé tér el. */
@@ -108,12 +110,14 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
   const w0 = uvToEN(depFrame, depWps[0].u, depWps[0].v);
 
   let lat = stand.lat, lon = stand.lon;
-  let hdg = wrap360(Math.atan2(w0.e - standEN.e, w0.n - standEN.n) * R2D);
+  // a kapunál az orr a terminál felé néz (a kifutóhoz képest jobbra), a gép hátratolással jön le róla
+  let hdg = wrap360(dep.headingDeg + 90);
+  let pushed = 0;
   let v = 0, h = 0, omega = 0;
   let airborne = false, landed = false, latch = false, descMode = false;
   let tAir = 0, tLand = 0, stopCount = 0;
   let pitchS = 0, rollS = 0, vs = 0;
-  let gmode = 'gate'; // gate | taxi | hold | roll
+  let gmode = 'gate'; // gate | push | taxi | hold | roll
   let gateT = 0, holdT = 0;
   const depIdx = { i: 0 };
   let taxiIn = false;
@@ -156,7 +160,7 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
     // fázis
     let phase;
     if (landed) phase = taxiIn ? (v < 0.05 && arrWpIdx.i >= arrWps.length - 1 ? PHASE.PARKED : PHASE.TAXI_IN) : PHASE.ROLLOUT;
-    else if (!airborne) phase = gmode === 'gate' ? PHASE.GATE : gmode === 'taxi' ? PHASE.TAXI_OUT : gmode === 'hold' ? PHASE.HOLD : PHASE.ROLL;
+    else if (!airborne) phase = gmode === 'gate' ? PHASE.GATE : gmode === 'push' ? PHASE.PUSHBACK : gmode === 'taxi' ? PHASE.TAXI_OUT : gmode === 'hold' ? PHASE.HOLD : PHASE.ROLL;
     else if (descMode) phase = dGC < 25000 ? PHASE.FINAL : PHASE.DESCENT;
     else phase = h < cruiseH - 60 ? PHASE.CLIMB : PHASE.CRUISE;
 
@@ -189,7 +193,16 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
         gateT += dt;
         vNew = 0;
         omegaNew = 0;
-        if (gateT >= P.gateHoldS) gmode = 'taxi';
+        if (gateT >= P.gateHoldS) gmode = 'push';
+      } else if (gmode === 'push') {
+        const vt = pushed >= P.pushbackM ? 0 : -P.pushbackMS;
+        vNew = v + clamp(vt - v, -0.8 * dt, 0.8 * dt);
+        omegaNew = 0;
+        pushed += -0.5 * (v + vNew) * dt;
+        if (pushed >= P.pushbackM && Math.abs(vNew) < 0.05) {
+          vNew = 0;
+          gmode = 'taxi';
+        }
       } else if (gmode === 'taxi') {
         const c = taxiControl(depFrame, depWps, depIdx, P.taxiSpeedMS);
         vNew = c.vN;
@@ -301,6 +314,7 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
     totalDistM: totalDist,
     cruiseH,
     finalIndex: finalIndex < 0 ? Math.max(0, n - 120) : finalIndex,
+    pushIndex: Math.max(0, firstOf(PHASE.PUSHBACK)),
     lineupIndex: Math.max(0, firstOf(PHASE.HOLD)),
     rollIndex: Math.max(0, firstOf(PHASE.ROLL)),
     touchdownIndex: Math.max(0, firstOf(PHASE.ROLLOUT)),

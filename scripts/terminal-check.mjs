@@ -8,14 +8,18 @@ import { readFileSync } from 'node:fs';
 const noop = new Proxy(function () {}, { get: (_t, k) => (k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : noop), apply: () => noop, set: () => true });
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => noop, style: {} }) };
 
-const { Terminal, START, PLANE_X, DOOR_Z } = await import('../src/terminal/terminal.js');
+const { Terminal, startPos, gateGeom, PIER, FRONT, MY_ROW } = await import('../src/terminal/terminal.js');
 const { rowZ } = await import('../src/interior/cabin.js');
+const { buildFlights } = await import('../src/data/flights.js');
 const airports = JSON.parse(readFileSync(new URL('../src/data/airports.json', import.meta.url)));
 const aircraft = JSON.parse(readFileSync(new URL('../src/data/aircraft.json', import.meta.url)));
-const o = (mode) => ({ airport: airports.LHBP, dest: airports.EGLL, aircraft: aircraft.a320, flightNo: 'RJ 2026', seat: '12A', gate: 'A12', mode });
+const airlines = JSON.parse(readFileSync(new URL('../src/data/airlines.json', import.meta.url)));
+const mkFlights = (dep, dest, air) => buildFlights({ depCode: dep, depCity: airports[dep].city, destCity: airports[dest].city, destIata: airports[dest].iata, airlines, myAirline: air, flightNo: 'XX 2026', airports });
+let FL = mkFlights('LHBP', 'EGLL', 'rj');
+const o = (mode) => ({ airport: airports.LHBP, dest: airports.EGLL, aircraft: aircraft.a320, airlines, flights: FL, airline: airlines.rj, flightNo: 'XX 2026', seat: '12A', gate: FL.my.gateLabel, mode });
 
-const R = 0.32, STEP = 0.25;
-const X0 = -42, X1 = 46, Z0 = -82, Z1 = 64;
+const R = 0.32, STEP = 0.4;
+const X0 = -56, X1 = 240, Z0 = -80, Z1 = 64;
 const nx = Math.round((X1 - X0) / STEP), nz = Math.round((Z1 - Z0) / STEP);
 const mk = (t) => {
   const free = (x, z) => {
@@ -41,13 +45,17 @@ const mk = (t) => {
         q.push([a2, b2]);
       }
     }
-    return (x, z) => seen[iz(z) * nx + ix(x)] === 1;
+    // a pont maga lehet emberrel foglalt: elég, ha 1,2 m-en belül van elérhető cella
+    return (x, z, rad = 0) => {
+      for (let dx = -rad; dx <= rad; dx += STEP) for (let dz = -rad; dz <= rad; dz += STEP) if (dx * dx + dz * dz <= rad * rad && seen[iz(z + dz) * nx + ix(x + dx)] === 1) return true;
+      return false;
+    };
   };
   return { free, reach };
 };
 
 let fail = 0;
-const ok = (b) => (b ? 'IGEN' : 'NEM');
+const ok = (b) => (typeof b === 'number' ? String(b) : b ? 'IGEN' : 'NEM');
 const expect = (label, got, want) => { const pass = got === want; if (!pass) fail++; console.log(`${pass ? '✓' : '✗'} ${label}: ${ok(got)} (elvárt: ${ok(want)})`); };
 const stats = (t) => {
   let meshes = 0, tris = 0;
@@ -62,75 +70,85 @@ const stats = (t) => {
 };
 const it = (t, id) => t.interactables.find((i) => i.id === id);
 
-// ================= INDULÁS =================
-console.log('=== INDULÁS ===');
-let t = new Terminal(null, o('departure'));
-console.log('Jelenet:', stats(t));
-let { free, reach } = mk(t);
-const sp = START.departure;
-let r = reach(sp);
-expect('A kezdőhely (előtér) szabad', free(sp.x, sp.z), true);
-expect('Az előtér bejárható (x=-25, z=25)', r(-25, 25), true);
-expect('A bejárat nyílása járható (x=0, z=14)', r(0, 14), true);
-expect('A bejárat jobb szélén is át lehet menni (x=4, z=14)', r(4, 14), true);
-expect('A bejárat mellett a fal zár (x=-10, z=14)', r(-10, 14), false);
-expect('Az útra nem lehet kimenni (z=48)', r(0, 48), false);
-expect('Oldalt nem lehet kimenni (x=-40, z=25)', r(-40, 25), false);
-for (const c of t.interactables.filter((i) => i.id === 'checkin')) expect(`Check-in pont (${c.x}, ${c.z}) elérhető`, r(c.x, c.z), true);
-const sec = it(t, 'security');
-expect('Biztonsági pont elérhető', r(sec.x, sec.z), true);
-expect('Zárt biztonsági kapu: a biztonsági zóna belseje NEM érhető el', r(0, -9), false);
-expect('Zárt biztonsági kapu: a csarnok NEM érhető el', r(0, -20), false);
-expect('Zárt biztonsági kapu: a kapu NEM érhető el', r(14.4, -70), false);
-expect('A zárt kapunál a gép belseje NEM érhető el (ülés)', r(PLANE_X, DOOR_Z + rowZ(12)), false);
+const runMode = (label, dep, dest, air) => {
+  FL = mkFlights(dep, dest, air);
+  const G = gateGeom(FL.myGate);
+  const dz = G.doorZ;
+  console.log(`\n=== ${label}: ${dep} → ${dest}, ${airlines[air].name}, kapu ${FL.my.gateLabel}, pult ${FL.my.desks.join('–')} ===`);
+  // a tábla és a valóság egyezik
+  const gates = new Set(FL.rows.map((x) => x.gate));
+  expect('8 különböző kapu a táblán', gates.size, 8);
+  expect('Egy saját sor', FL.rows.filter((x) => x.mine).length, 1);
+  expect('A saját kapu a déli oldalon (A1–A4)', FL.myGate < 4, true);
 
-t.openSecurity();
-({ free, reach } = mk(t));
-r = reach(sp);
-expect('Nyitott biztonság: a csarnok elérhető', r(0, -20), true);
-for (const s of t.interactables.filter((i) => i.id === 'shop')) expect(`Bolt (${s.name}) pultja elérhető`, r(s.x, s.z), true);
-const gate = it(t, 'gate');
-expect('A kapuhoz el lehet jutni', r(gate.x, gate.z), true);
-expect('Zárt beszállókapu: a híd NEM érhető el', r(25, DOOR_Z), false);
-expect('Zárt beszállókapu: az ülés NEM érhető el', r(PLANE_X, DOOR_Z + rowZ(12)), false);
-expect('Várószék-sor mellett átjárható (x=0, z=-55)', r(0, -55), true);
-expect('Falon kívül nem érhető el (x=-18, z=-20)', r(-18, -20), false);
-expect('Üvegfalon túl nem érhető el (x=18, z=-40)', r(18, -40), false);
+  let t = new Terminal(null, { ...o('departure'), airport: airports[dep], dest: airports[dest], airline: airlines[air] });
+  console.log('Jelenet:', stats(t));
+  let { free, reach } = mk(t);
+  const sp = startPos('departure', FL.myGate);
+  let r = reach(sp);
+  expect('A kezdőhely (előtér) szabad', free(sp.x, sp.z), true);
+  expect('A bejárat nyílása járható', r(0, FRONT), true);
+  expect('A bejárat mellett a fal zár', r(-10, FRONT), false);
+  expect('Az útra nem lehet kimenni', r(0, FRONT + 31), false);
+  const ck = t.interactables.filter((i) => i.id === 'checkin');
+  expect('Pontosan egy saját check-in pont', ck.length, 1);
+  expect('A többi légitársaság pultja is van (7)', t.interactables.filter((i) => i.id === 'checkin_other').length, 7);
+  for (const c of t.interactables.filter((i) => i.id.startsWith('checkin'))) expect(`Check-in pont (${c.airline}) elérhető`, r(c.x, c.z, 1.2), true);
+  const sec = t.interactables.find((i) => i.id === 'security');
+  expect('Biztonsági pont elérhető', r(sec.x, sec.z, 1.2), true);
+  expect('Zárt biztonság: a csarnok NEM érhető el', r(0, -20), false);
+  expect('Zárt biztonság: a móló NEM érhető el', r(100, PIER.zc), false);
+  t.openSecurity();
+  ({ free, reach } = mk(t));
+  r = reach(sp);
+  expect('Nyitott biztonság: a csarnok elérhető', r(0, -20), true);
+  expect('A móló eleje elérhető', r(24, PIER.zc), true);
+  expect('A móló vége elérhető', r(226, PIER.zc), true);
+  for (const s of t.interactables.filter((i) => i.id === 'shop')) expect(`Bolt (${s.name}) elérhető`, r(s.x, s.z, 1.2), true);
+  const gate = t.interactables.find((i) => i.id === 'gate');
+  expect('A kapuhoz el lehet jutni', r(gate.x, gate.z, 1.2), true);
+  expect('Zárt beszállókapu: a híd NEM érhető el', r(G.gx - 5, PIER.z1 + 2), false);
+  expect('Zárt beszállókapu: az ülés NEM érhető el', r(G.gx, dz + rowZ(MY_ROW)), false);
+  for (let i = 0; i < 8; i++) {
+    const g = gateGeom(i);
+    if (i === FL.myGate) continue;
+    expect(`A(z) A${i + 1} kapu hídja nem járható (csak díszlet)`, r(g.south ? g.gx - 5 : g.gx + 5, g.south ? PIER.z1 + 2 : PIER.z0 - 2), false);
+  }
+  expect('Falon kívül nem érhető el', r(-40, -20), false);
+  t.openGate();
+  ({ free, reach } = mk(t));
+  r = reach(sp);
+  expect('Nyitott kapu: a híd elérhető', r(G.gx - 5, PIER.z1 + 2), true);
+  expect('A gép ajtaja elérhető', r(G.gx - 1.5, dz), true);
+  expect('A folyosón végig lehet menni a 30. sorig', r(G.gx, dz + rowZ(30)), true);
+  const seat = t.interactables.find((i) => i.id === 'seat');
+  expect('A 12A melletti folyosó (leülés) elérhető', r(seat.x, seat.z, 1.2), true);
+  expect('A gép mellett nem lehet kimenni', r(G.gx + 6, dz), false);
 
-t.openGate();
-({ free, reach } = mk(t));
-r = reach(sp);
-expect('Nyitott kapu: a beszállóhíd elérhető', r(25, DOOR_Z), true);
-expect('A gép ajtaja elérhető', r(PLANE_X - 1.5, DOOR_Z), true);
-expect('A folyosón végig lehet menni a 30. sorig', r(PLANE_X, DOOR_Z + rowZ(30)), true);
-const seat = it(t, 'seat');
-expect('A 12A melletti folyosó (leülés) elérhető', r(seat.x, seat.z), true);
-expect('A gépen kívül, a szárny alatt nem lehet kimenni (x=40, z=-70)', r(40, DOOR_Z), false);
-expect('A híd oldalán nem lehet kilépni (x=25, z=-73)', r(25, -73), false);
-
-// ================= ÉRKEZÉS =================
-console.log('\n=== ÉRKEZÉS ===');
-t = new Terminal(null, o('arrival'));
-console.log('Jelenet:', stats(t));
-({ free, reach } = mk(t));
-const sa = START.arrival;
-r = reach(sa);
-expect('A kezdőhely (a gép folyosója) szabad', free(sa.x, sa.z), true);
-expect('A híd elérhető', r(25, DOOR_Z), true);
-expect('A csarnok északi fele (gate) elérhető', r(8, -60), true);
-const pass = it(t, 'passport');
-expect('Az útlevél-ellenőrző pont elérhető', r(pass.x, pass.z), true);
-expect('Útlevél nélkül a csarnok déli fele NEM érhető el (z=-30)', r(0, -30), false);
-expect('Útlevél nélkül a kijárat NEM érhető el', r(0, 12), false);
-for (const x of [-6, 0, 6]) expect(`Útlevél nélkül a(z) ${x}. sáv zárva (z=-47)`, r(x, -47), false);
-
-t.openPassport();
-({ free, reach } = mk(t));
-r = reach(sa);
-expect('Útlevél után a csarnok déli fele elérhető (z=-30)', r(0, -30), true);
-expect('A biztonsági zónán át az előcsarnok elérhető (z=5)', r(0, 5), true);
-const ex = it(t, 'exit');
-expect('A kijárat elérhető', r(ex.x, ex.z), true);
-expect('A bejárat és az előtér elérhető (z=30)', r(0, 30), true);
+  t = new Terminal(null, { ...o('arrival'), airport: airports[dest], dest: airports[dep], airline: airlines[air] });
+  console.log('Érkezés jelenet:', stats(t));
+  ({ free, reach } = mk(t));
+  const sa = startPos('arrival', FL.myGate);
+  r = reach(sa);
+  expect('A kezdőhely (a gép folyosója) szabad', free(sa.x, sa.z), true);
+  expect('A híd elérhető', r(G.gx - 5, PIER.z1 + 2), true);
+  expect('A móló elérhető', r(100, PIER.zc), true);
+  expect('A csarnok északi fele elérhető (z=-60)', r(5, -60), true);
+  const pass = t.interactables.find((i) => i.id === 'passport');
+  expect('Az útlevél-ellenőrző pont elérhető', r(pass.x, pass.z, 1.2), true);
+  expect('Útlevél nélkül a csarnok déli fele NEM érhető el', r(0, -25), false);
+  expect('Útlevél nélkül a kijárat NEM érhető el', r(0, FRONT - 5), false);
+  t.openPassport();
+  ({ free, reach } = mk(t));
+  r = reach(sa);
+  expect('Útlevél után a csarnok déli fele elérhető', r(0, -25), true);
+  expect('A biztonsági zónán át a nagy csarnok elérhető', r(0, 5), true);
+  const ex = t.interactables.find((i) => i.id === 'exit');
+  expect('A kijárat elérhető', r(ex.x, ex.z, 1.2), true);
+  expect('Az előtér elérhető', r(0, FRONT + 5), true);
+};
+runMode('INDULÁS + ÉRKEZÉS', 'LHBP', 'EGLL', 'rj');
+runMode('INDULÁS + ÉRKEZÉS', 'EGLL', 'LHBP', 'ba');
+runMode('INDULÁS + ÉRKEZÉS', 'LHBP', 'EGLL', 'tk');
 
 if (fail) { console.log(`\n${fail} ellenőrzés sikertelen`); process.exitCode = 1; } else console.log('\nMinden ellenőrzés rendben.');

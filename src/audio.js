@@ -8,7 +8,7 @@ import { PHASE } from './flight/sim.js';
 
 // a hajtómű-tolóerő fázisonként (0 = alapjárat, 1 = felszálló tolóerő)
 const THRUST = {
-  [PHASE.GATE]: 0.0, [PHASE.TAXI_OUT]: 0.16, [PHASE.HOLD]: 0.14, [PHASE.ROLL]: 1.0, [PHASE.CLIMB]: 0.85,
+  [PHASE.GATE]: 0.0, [PHASE.PUSHBACK]: 0.06, [PHASE.TAXI_OUT]: 0.16, [PHASE.HOLD]: 0.14, [PHASE.ROLL]: 1.0, [PHASE.CLIMB]: 0.85,
   [PHASE.CRUISE]: 0.55, [PHASE.DESCENT]: 0.25, [PHASE.FINAL]: 0.4, [PHASE.ROLLOUT]: 0.6, [PHASE.TAXI_IN]: 0.14, [PHASE.PARKED]: 0.0,
 };
 
@@ -151,11 +151,11 @@ export class Sound {
   }
 
   /** Terminál: képkockánként. */
-  terminalTick(dt, { x, z, moving, running }) {
+  terminalTick(dt, { zone, moving, running }) {
     if (!this.ctx || this.chain !== 'terminal') return;
-    const inPlane = x > 33.5 && z < -42;
-    const outside = z > 14.6;
-    const bridge = x > 16 && x <= 33.5 && Math.abs(z + 70) < 3;
+    const inPlane = zone === 'plane';
+    const outside = zone === 'outside';
+    const bridge = zone === 'pier';
     this._set(this.crowdGain.gain, inPlane ? 0.025 : bridge ? 0.03 : outside ? 0.05 : 0.16);
     this._set(this.trafficGain.gain, outside ? 0.35 : 0.02);
     this._set(this.humGain.gain, inPlane ? 0.1 : 0.02);

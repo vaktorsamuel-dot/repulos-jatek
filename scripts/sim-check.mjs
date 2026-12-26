@@ -35,6 +35,10 @@ function report(fromCode, toCode) {
   console.log(`Földetérés: ${u.toFixed(0)} m a küszöb után, oldaleltérés ${cross.toFixed(1)} m, sebesség ${kt(plan.v[td])} kt, süllyedés ${plan.vs[td].toFixed(2)} m/s`);
   // a kifutóról való lekanyarodás helye (az első gurulás-pont) és a megállás
   const ti = plan.phase.findIndex((p) => p === 9);
+  const pj = plan.pushIndex;
+  const pk = plan.phase.findIndex((p, i) => i > pj && p !== 11);
+  const ps = toENU(plan.lat[0], plan.lon[0], plan.lat[pk], plan.lon[pk]);
+  console.log(`Hátratolás: ${Math.hypot(ps.e, ps.n).toFixed(0)} m, ${(pk - pj)} mp, a gép orra közben ${plan.hdg[pj].toFixed(0)}° (nem fordul), a mozgás iránya ${((Math.atan2(ps.e, ps.n) * 180 / Math.PI + 360) % 360).toFixed(0)}° (hátrafelé)`);
   const e3 = toENU(T.landingLat, T.landingLon, plan.lat[ti], plan.lon[ti]);
   console.log(`Lekanyarodás a kifutóról: ${(e3.e * rx + e3.n * ry).toFixed(0)} m a küszöb után (kifutó hossza ${T.runwayLengthM - T.displacedM} m), ${(ti / 60).toFixed(1)}. perc`);
   const last = plan.n - 1;
