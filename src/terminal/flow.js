@@ -47,7 +47,7 @@ export class Flow {
       for (let d = 0; d < g.DESKS; d++) {
         const x = cx + (d - 1) * 2.8;
         const q = this._queue('desk', {
-          fl, slot: (i) => ({ x: x + (i % 2 ? 0.15 : -0.1), z: zr + 1.7 + i * 0.85, yaw: 0 }), svc: [9, 22], max: 7,
+          fl, slot: (i) => ({ x: x + (i % 2 ? 0.15 : -0.1), z: zr + 1.7 + i * 0.85, yaw: 0 }), svc: [3.5, 8], max: 7,
           open: () => !arrival,
         });
         this.deskQs.push(q);
@@ -55,12 +55,12 @@ export class Flow {
     }
     // biztonsági sávok
     this.secQs = [-4.5, 0, 4.5].map((c) => this._queue('security', {
-      slot: (i) => ({ x: c + (i % 2 ? 0.12 : -0.08), z: -5.3 + i * 0.9, yaw: 0 }), svc: [4, 7], max: 8, c,
+      slot: (i) => ({ x: c + (i % 2 ? 0.12 : -0.08), z: -5.3 + i * 0.9, yaw: 0 }), svc: [2, 4], max: 8, c,
       open: () => t.state.security,
     }));
     // útlevél-ellenőrzés (csak érkezéskor)
     this.passQs = arrival ? [-6, 0, 6].map((c) => this._queue('passport', {
-      slot: (i) => ({ x: c + (i % 2 ? 0.12 : -0.08), z: -34.4 - i * 0.85, yaw: Math.PI }), svc: [5, 9], max: 9, c,
+      slot: (i) => ({ x: c + (i % 2 ? 0.12 : -0.08), z: -34.4 - i * 0.85, yaw: Math.PI }), svc: [2.5, 5], max: 9, c,
       open: () => t.state.passport,
     })) : [];
     // kapuk: várakozó csoport a kapu előtt, beszállás időablakban
@@ -71,9 +71,9 @@ export class Flow {
       const z0 = G.south ? PIER.z1 - 1.5 : PIER.z0 + 1.5;
       const q = this._queue('gate', {
         fl, G, ox,
-        slot: (i) => ({ x: ox + ((i % 4) - 1.5) * 0.75, z: z0 + dirZ * (Math.floor(i / 4) * 0.85), yaw: G.south ? 0 : Math.PI }), svc: [1.2, 2], max: 12,
+        slot: (i) => ({ x: ox + ((i % 4) - 1.5) * 0.75, z: z0 + dirZ * (Math.floor(i / 4) * 0.85), yaw: G.south ? 0 : Math.PI }), svc: [0.7, 1.3], max: 12,
         open: () => (fl.mine ? t.state.gateOpen : q.window > 0),
-        window: 0, cycle: 25 + this.R() * 60,
+        window: 0, cycle: 4 + this.R() * 14,
       });
       return q;
     });
@@ -295,7 +295,7 @@ export class Flow {
     for (const q of this.gateQs) {
       if (q.fl.mine) continue;
       q.cycle -= dt;
-      if (q.cycle <= 0) { q.window = 22; q.cycle = 70 + this.R() * 60; }
+      if (q.cycle <= 0) { q.window = 24; q.cycle = 26 + this.R() * 22; }
       if (q.window > 0) q.window -= dt;
     }
     const act = this.agents.filter((a) => a.active);
