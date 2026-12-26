@@ -1283,5 +1283,253 @@
         ]
       }
     ]
+  },
+  "KMIA": {
+    "icao": "KMIA",
+    "iata": "MIA",
+    "name": "Miami nemzetközi repülőtér",
+    "city": "Miami",
+    "lat": 25.796011,
+    "lon": -80.289751,
+    "elevationFt": 8,
+    "geoidM": -27,
+    "runways": [
+      {
+        "id": "08L/26R",
+        "lengthM": 2621,
+        "ends": [
+          {
+            "ident": "08L",
+            "lat": 25.8029,
+            "lon": -80.301498,
+            "headingDeg": 87,
+            "displacedM": 0
+          },
+          {
+            "ident": "26R",
+            "lat": 25.804001,
+            "lon": -80.275398,
+            "headingDeg": 267,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "08R/26L",
+        "lengthM": 3202,
+        "ends": [
+          {
+            "ident": "08R",
+            "lat": 25.800699,
+            "lon": -80.301399,
+            "headingDeg": 87,
+            "displacedM": 0
+          },
+          {
+            "ident": "26L",
+            "lat": 25.802,
+            "lon": -80.269501,
+            "headingDeg": 267,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "09/27",
+        "lengthM": 3967,
+        "ends": [
+          {
+            "ident": "09",
+            "lat": 25.7861,
+            "lon": -80.314796,
+            "headingDeg": 87,
+            "displacedM": 411
+          },
+          {
+            "ident": "27",
+            "lat": 25.787701,
+            "lon": -80.275398,
+            "headingDeg": 267,
+            "displacedM": 81
+          }
+        ]
+      },
+      {
+        "id": "12/30",
+        "lengthM": 2853,
+        "ends": [
+          {
+            "ident": "12",
+            "lat": 25.799299,
+            "lon": -80.3023,
+            "headingDeg": 119,
+            "displacedM": 290
+          },
+          {
+            "ident": "30",
+            "lat": 25.7866,
+            "lon": -80.277496,
+            "headingDeg": 299,
+            "displacedM": 0
+          }
+        ]
+      }
+    ]
+  },
+  "SCEL": {
+    "icao": "SCEL",
+    "iata": "SCL",
+    "name": "Santiago de Chile Arturo Merino Benítez repülőtér",
+    "city": "Santiago de Chile",
+    "lat": -33.390252,
+    "lon": -70.794697,
+    "elevationFt": 1555,
+    "geoidM": 27,
+    "runways": [
+      {
+        "id": "17L/35R",
+        "lengthM": 3750,
+        "ends": [
+          {
+            "ident": "17L",
+            "lat": -33.376099,
+            "lon": -70.786697,
+            "headingDeg": 178,
+            "displacedM": 0
+          },
+          {
+            "ident": "35R",
+            "lat": -33.409901,
+            "lon": -70.785202,
+            "headingDeg": 358,
+            "displacedM": 549
+          }
+        ]
+      },
+      {
+        "id": "17R/35L",
+        "lengthM": 3750,
+        "ends": [
+          {
+            "ident": "17R",
+            "lat": -33.371899,
+            "lon": -70.803703,
+            "headingDeg": 177,
+            "displacedM": 0
+          },
+          {
+            "ident": "35L",
+            "lat": -33.406898,
+            "lon": -70.801903,
+            "headingDeg": 357,
+            "displacedM": 0
+          }
+        ]
+      }
+    ]
+  },
+  "SBGR": {
+    "icao": "SBGR",
+    "iata": "GRU",
+    "name": "São Paulo Guarulhos nemzetközi repülőtér",
+    "city": "São Paulo",
+    "lat": -23.431274,
+    "lon": -46.469954,
+    "elevationFt": 2461,
+    "geoidM": -3,
+    "runways": [
+      {
+        "id": "10L/28R",
+        "lengthM": 3700,
+        "ends": [
+          {
+            "ident": "10L",
+            "lat": -23.434059,
+            "lon": -46.482548,
+            "headingDeg": 74,
+            "displacedM": 0
+          },
+          {
+            "ident": "28R",
+            "lat": -23.425043,
+            "lon": -46.449203,
+            "headingDeg": 254,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "10R/28L",
+        "lengthM": 3000,
+        "ends": [
+          {
+            "ident": "10R",
+            "lat": -23.438801,
+            "lon": -46.487,
+            "headingDeg": 74,
+            "displacedM": 0
+          },
+          {
+            "ident": "28L",
+            "lat": -23.4312,
+            "lon": -46.4589,
+            "headingDeg": 254,
+            "displacedM": 0
+          }
+        ]
+      }
+    ]
+  },
+  "FAOR": {
+    "icao": "FAOR",
+    "iata": "JNB",
+    "name": "Johannesburg O. R. Tambo nemzetközi repülőtér",
+    "city": "Johannesburg",
+    "lat": -26.140081,
+    "lon": 28.246801,
+    "elevationFt": 5558,
+    "geoidM": 25,
+    "runways": [
+      {
+        "id": "03L/21R",
+        "lengthM": 4418,
+        "ends": [
+          {
+            "ident": "03L",
+            "lat": -26.146299,
+            "lon": 28.234301,
+            "headingDeg": 14,
+            "displacedM": 0
+          },
+          {
+            "ident": "21R",
+            "lat": -26.108,
+            "lon": 28.2463,
+            "headingDeg": 194,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "03R/21L",
+        "lengthM": 3400,
+        "ends": [
+          {
+            "ident": "03R",
+            "lat": -26.1647,
+            "lon": 28.248199,
+            "headingDeg": 14,
+            "displacedM": 0
+          },
+          {
+            "ident": "21L",
+            "lat": -26.135201,
+            "lon": 28.257299,
+            "headingDeg": 194,
+            "displacedM": 0
+          }
+        ]
+      }
+    ]
   }
 }

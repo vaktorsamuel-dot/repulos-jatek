@@ -30,3 +30,6 @@ Csak név, kód és közelítő szín az `src/data/airlines.json`-ban, logó né
 
 ## 4. lépés, 3. adag: reptér-adatok
 - Szingapúr (WSSS), Tokió (RJTT), Sydney (YSSY), New York JFK (KJFK), Los Angeles (KLAX): OurAirports nyílt adat (közkincs).
+
+## 4. lépés, 4. adag: reptér-adatok
+- Miami (KMIA), Santiago de Chile (SCEL), São Paulo (SBGR), Johannesburg (FAOR): OurAirports nyílt adat (közkincs).
