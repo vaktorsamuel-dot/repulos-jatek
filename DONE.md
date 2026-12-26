@@ -60,7 +60,7 @@ Repó: https://github.com/vaktorsamuel-dot/repulos-jatek
 - A320 és A380: valódi, kis poligonszámú modell (amvlab, CC BY 4.0). A játék futás közben átfesti a légitársaság színeire: törzs, farok (farokszín + kiegészítő sáv/ív), díszcsík az ablakok alatt, a légitársaság neve a törzsön.
 - Logók és emblémák (Emirates kalligráfia, BA Speedmarque, Ryanair hárfa stb.) védettek, ezeket nem másoltam; a festés a színeket és a mintát közelíti.
 - Az A380-nál a textúra egyetlen oldalt tartalmaz, ezért az egyik oldalon a felirat tükörben látszhat.
-- Boeing 777: ideiglenesen az A320 modell (nyújtva). Ha a Sketchfab-ról letöltött GLB-t `public/models/b777.glb` néven beteszed és az `aircraft.json`-ban átírod a modellt, az kerül be.
+- Boeing 777: ideiglenesen az amvlab Boeing 787 modellje (CC BY 4.0), átfestve; a valódi 777 még hiányzik. Ha a Sketchfab-ról letöltött GLB-t `public/models/b777.glb` néven beteszed és az `aircraft.json`-ban átírod a modellt, az kerül be.
 - Sorok: az utasok a check-in, biztonság, útlevél és beszállás során gyorsabban haladnak (rövidebb kiszolgálási idők, a kapuknál gyakoribb beszállási ablak).
 
 ## HÁTRA

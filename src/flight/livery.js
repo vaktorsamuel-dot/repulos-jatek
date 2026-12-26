@@ -8,6 +8,10 @@ const isWhite = (h) => h.toLowerCase() === '#ffffff';
 
 /** A textúra elrendezése géptípusonként (képpont a 1024×1024-es textúrán). */
 export const LAYOUT = {
+  b787: {
+    tails: [], navyLum: 1, tailRect: [600, 495, 1010, 745],
+    strips: [{ y0: 722, y1: 885, text: { x: 400, y: 750, h: 22, mirror: false }, stripe: { y: 792, h: 6, x0: 30, x1: 880 } }],
+  },
   a320: {
     // a farok a két jobb oldali sokszög; az első szám a vezetőél „s" értéke (x + 0,77·y)
     tails: [{ x0: 700, y0: 0, y1: 220, yo: 0, lead: 895 }, { x0: 700, y0: 395, y1: 620, yo: 395, lead: 878 }],
@@ -62,6 +66,16 @@ export function recolor(d, w, h, type, air) {
           d[i] = c[0] * kk; d[i + 1] = c[1] * kk; d[i + 2] = c[2] * kk;
           continue;
         }
+      } else if (type === 'b787') {
+        const R = L.tailRect;
+        if (x >= R[0] && x < R[2] && y >= R[1] && y < R[3] && r < 40 && g < 40 && b < 45) {
+          d[i] = tail[0]; d[i + 1] = tail[1]; d[i + 2] = tail[2];
+          continue;
+        }
+        if (g > r + 12 && g > b + 8 && r < 90 && g < 120) { // zöld felső sáv → törzsszín
+          d[i] = body[0]; d[i + 1] = body[1]; d[i + 2] = body[2];
+          continue;
+        }
       } else if (type === 'a380') {
         if (b > r + 55 && g > r + 30 && b > 90) {
           // sötétkék farok + világoskék ívek → farokszín + kiegészítő szín
@@ -105,7 +119,7 @@ export function drawText(ctx, type, air) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = `bold ${t.h}px Helvetica, Arial, sans-serif`;
-    const maxW = type === 'a380' ? 360 : 440;
+    const maxW = type === 'a320' ? 440 : 360;
     const name = air.name;
     const w = ctx.measureText(name).width;
     if (w > maxW) ctx.font = `bold ${Math.floor(t.h * maxW / w)}px Helvetica, Arial, sans-serif`;

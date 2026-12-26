@@ -76,9 +76,9 @@
   },
   "b777": {
     "name": "Boeing 777-300ER",
-    "model": "/models/a320.glb",
+    "model": "/models/b787.glb",
     "placeholder": "/models/a320_placeholder.glb",
-    "credit": "Ideiglenes: A320-modell (amvlab, CC BY 4.0) a 777 helyett",
+    "credit": "Ideiglenes: Boeing 787 modell (amvlab, CC BY 4.0) a 777 helyett",
     "forwardAxis": "X",
     "headingOffsetDeg": 0,
     "lengthM": 73.9,
@@ -109,6 +109,6 @@
       "doorX": 13.1,
       "floorZ": 3.0
     },
-    "liveryType": "a320"
+    "liveryType": "b787"
   }
 }
