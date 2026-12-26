@@ -42,3 +42,6 @@ Csak név, kód és közelítő szín az `src/data/airlines.json`-ban, logó né
 
 ## 4. terminál-belső: Poly Haven textúrák
 - Poly Haven (CC0): large_floor_tiles_02, concrete_wall_006, marble_01 (1k). Részletek a `CREDITS.md`-ben.
+
+## 5. bútorok
+- Poly Haven modellek (CC0), lásd `CREDITS.md`. Letöltve: kb. 11 MB.

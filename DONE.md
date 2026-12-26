@@ -68,7 +68,7 @@ Repó: https://github.com/vaktorsamuel-dot/repulos-jatek
 - Fotótextúrák (Poly Haven, CC0): padló (nagy kőlapok), fal (beton), pultok (márvány); normál- és érdességtérképpel.
 - Tükröződő padló a check-in csarnokban és a nagy csarnokban (Közepes: 384 px, Magas: 768 px, Alacsony: nincs). Fele sebességgel frissül, hogy az FPS ne essen vissza.
 - Fénycsíkok a mennyezeten, nagy ablakok az égbolttal a check-in csarnok oldalfalán.
-- Hátra: bútorok cseréje jobb modellekre (külön letöltési lista, jóváhagyással).
+- Bútorok (Poly Haven, CC0): váró-sarkok fotelekkel és asztalokkal a csarnok szőnyegén, székek a kávéházban, kávékocsi, „csúszós a padló” táblák. Alacsony grafikán nem töltődnek be. Reptéri sorpad, korlát, szkenner és check-in pult nincs ingyenes forrásban, ezek a dobozos modellek maradtak.
 
 ## HÁTRA
 

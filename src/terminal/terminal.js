@@ -110,6 +110,7 @@ export class Terminal {
       this.resize();
       this._loadApronAircraft();
       this._loadRocketbox();
+      if (this.o.reflect) this._loadFurniture(); // Alacsony grafikán a régi egyszerű bútorok maradnak
     }
   }
 
@@ -129,6 +130,45 @@ export class Terminal {
     this.scene.add(m);
     if (collide) this.colliders.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, active: true });
     return m;
+  }
+
+  /** Poly Haven bútormodellek (CC0): váró-sarok fotelekkel, kávéházi székek, kávékocsi, „csúszós a padló” táblák. */
+  async _loadFurniture() {
+    try {
+      const loader = new GLTFLoader();
+      const get = async (id) => (await loader.loadAsync(`${BASE()}/models/furniture/${id}/${id}.gltf`)).scene;
+      const [arm, bar, table, cart, sign] = await Promise.all(['modern_arm_chair_01', 'bar_chair_round_01', 'modern_coffee_table_02', 'CoffeeCart_01', 'WetFloorSign_01'].map(get));
+      if (this.disposed) return;
+      const put = (src, x, z, yaw, scale = 1) => {
+        const o = src.clone(true);
+        o.position.set(x, 0, z);
+        o.rotation.y = yaw;
+        o.scale.setScalar(scale);
+        this.scene.add(o);
+        return o;
+      };
+      const face = (x, z, tx, tz) => Math.atan2(tx - x, tz - z); // a modell eleje +z
+      // váró-sarok a szőnyeg keleti szélén: asztal + 4 fotel
+      for (const zc of [-53, -61, -69]) {
+        const cx = 9.6;
+        put(table, cx, zc, 0);
+        for (const [dx, dz] of [[1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]]) put(arm, cx + dx, zc + dz, face(cx + dx, zc + dz, cx, zc));
+        this.solid(cx - 1.7, cx + 1.7, zc - 1.7, zc + 1.7);
+      }
+      // kávéház: egy-egy szék az asztaloknál (a Kávéház 12° sorában)
+      const cafe = this.shops?.find((s) => s.cafe);
+      if (cafe) {
+        for (let i = 0; i < 4; i++) {
+          const z = cafe.zc - 3.6 + i * 2.4;
+          for (const x of [-12.6, -11.1]) put(bar, x, z + 0.62, face(x, z + 0.62, x, z), 0.8);
+        }
+        put(cart, -6.9, cafe.zc, Math.PI / 2);
+        this.solid(-7.6, -6.2, cafe.zc - 1.2, cafe.zc + 1.2);
+      }
+      for (const [x, z, yaw] of [[3.5, 24, 0.4], [-5, 10, -0.6], [-7.6, -37.6, 0.2], [6.5, -11, 1.1]]) put(sign, x, z, yaw);
+    } catch (e) {
+      console.warn('A bútorok betöltése nem sikerült (a terminál így is használható):', e?.message || e);
+    }
   }
 
   /** Poly Haven fotótextúra (szín + normál + érdesség), CC0. */

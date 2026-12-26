@@ -20,3 +20,6 @@
 ## Poly Haven textúrák (CC0)
 - Forrás: https://polyhaven.com (szerző: Rob Tuytel és mások), licenc: CC0 (közkincs), nincs kötelező megjelölés.
 - Használt: `large_floor_tiles_02` (padló), `concrete_wall_006` (fal), `marble_01` (pultok); 1k JPG: szín, normál (GL), érdesség. Összesen kb. 3,8 MB, `public/textures/terminal/`.
+
+## Poly Haven modellek (CC0)
+- `modern_arm_chair_01`, `modern_coffee_table_02`, `bar_chair_round_01`, `CoffeeCart_01`, `WetFloorSign_01` (1k glTF), kb. 11 MB, `public/models/furniture/`. Forrás: https://polyhaven.com, licenc: CC0.
