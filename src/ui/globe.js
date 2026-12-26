@@ -1,6 +1,7 @@
 // Forgó földgömb a nyitóképernyő hátterében. Kódból rajzolva (nincs kép): zaj alapú kontinensek, éjszakai városfények,
 // légkör-ragyogás. A térkép egyszer készül el, képkockánként csak a gömb vetítése fut (kis felbontáson, 20 FPS).
 import { rng } from '../terminal/textures.js';
+import { loadWorld } from './worldmap.js';
 
 const MW = 512, MH = 256;
 
@@ -37,7 +38,7 @@ export class Globe {
   constructor(canvas) {
     this.c = canvas;
     this.ctx = canvas.getContext('2d');
-    this.size = 420;
+    this.size = 560;
     canvas.width = canvas.height = this.size;
     this.map = makeMap();
     this.rot = 0.6;
@@ -45,6 +46,13 @@ export class Globe {
     this.stars = Array.from({ length: 0 });
     this.running = false;
     this.last = 0;
+    this.tex = null; // valódi világtérkép (Natural Earth II, a Cesium csomagból), amint betöltődött
+    loadWorld().then((cv) => {
+      try {
+        const g = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
+        this.tex = { w: cv.width, h: cv.height, d: g.data };
+      } catch { /* marad a kódból rajzolt térkép */ }
+    });
   }
 
   draw() {
@@ -75,15 +83,26 @@ export class Globe {
         const my = Math.min(MH - 1, Math.floor((0.5 - lat / Math.PI) * MH));
         const m = map.land[my * MW + mx];
         let cr, cg, cb;
-        if (m === 0) { cr = 14; cg = 46; cb = 96; }
+        const T = this.tex;
+        let real = false, water = false;
+        if (T) {
+          const tx = Math.floor((((lon / (2 * Math.PI)) % 1) + 1) % 1 * T.w);
+          const ty = Math.min(T.h - 1, Math.max(0, Math.floor((0.5 - lat / Math.PI) * T.h)));
+          const ti = (ty * T.w + tx) * 4;
+          cr = T.d[ti]; cg = T.d[ti + 1]; cb = T.d[ti + 2];
+          water = cb > cr * 1.25 && cb > cg * 1.05;
+          real = true;
+        }
+        if (real) { /* valódi szín */ }
+        else if (m === 0) { cr = 14; cg = 46; cb = 96; }
         else if (m === 2) { cr = 220; cg = 232; cb = 244; }
         else if (m === 3) { cr = 120; cg = 110; cb = 86; }
         else { cr = 46; cg = 92; cb = 58; }
         const diff = Math.max(0, x * L[0] + y * L[1] + z * L[2]);
         const shade = 0.14 + 0.95 * diff;
         cr *= shade; cg *= shade; cb *= shade;
-        if (m === 0) { const sp = Math.pow(Math.max(0, diff), 24) * 90; cr += sp * 0.6; cg += sp * 0.8; cb += sp; }
-        if (map.lights[my * MW + mx] && diff < 0.25) { const k = (0.25 - diff) / 0.25; cr += 255 * k; cg += 190 * k; cb += 90 * k; }
+        if (real ? water : m === 0) { const sp = Math.pow(Math.max(0, diff), 24) * 90; cr += sp * 0.6; cg += sp * 0.8; cb += sp; }
+        if (!real && map.lights[my * MW + mx] && diff < 0.25) { const k = (0.25 - diff) / 0.25; cr += 255 * k; cg += 190 * k; cb += 90 * k; }
         const edge = Math.pow(1 - z, 3); // peremszínezés (légkör)
         cr += 40 * edge; cg += 110 * edge; cb += 230 * edge;
         d[o] = Math.min(255, cr); d[o + 1] = Math.min(255, cg); d[o + 2] = Math.min(255, cb); d[o + 3] = 255;

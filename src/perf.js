@@ -14,6 +14,10 @@ export function loadGraphicsLevel() {
   return GRAPHICS[v] ? v : 'mid';
 }
 
+// Belső nézetekben (fülke, ülés) a kinti kép élesebb: kisebb megengedett képhiba a csempéknél + FXAA élsimítás
+let viewBoost = false;
+export function setViewBoost(on) { viewBoost = !!on; }
+
 export function applyGraphics(viewer, tileset, level) {
   const g = GRAPHICS[level];
   localStorage.setItem('graphics', level);
@@ -21,11 +25,11 @@ export function applyGraphics(viewer, tileset, level) {
   viewer.resolutionScale = g.resolutionScale;
   const scene = viewer.scene;
   scene.msaaSamples = g.msaa;
-  scene.postProcessStages.fxaa.enabled = false;
+  scene.postProcessStages.fxaa.enabled = viewBoost && g.msaa === 1;
   scene.highDynamicRange = false;
   viewer.shadows = false;
   if (tileset) {
-    tileset.maximumScreenSpaceError = g.maxSSE;
+    tileset.maximumScreenSpaceError = viewBoost ? Math.max(10, Math.round(g.maxSSE * 0.7)) : g.maxSSE;
     tileset.cacheBytes = g.cacheBytes;
     tileset.maximumCacheOverflowBytes = g.overflowBytes;
   }

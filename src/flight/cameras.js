@@ -28,6 +28,7 @@ export class CameraRig {
     this.zoom = 3.0; // a gép hosszának többszöröse
     // az ülésből való körbenézés: yaw (+ = balra), pitch (+ = fel); kezdetben az ablak felé
     this.look = { yaw: this.side * CMath.toRadians(cfg.windowEye.yawDeg), pitch: CMath.toRadians(cfg.windowEye.pitchDeg) };
+    this.look2 = { yaw: 0, pitch: 0 }; // körbenézés a pilótafülkében
     this.modelVisible = true;
     this._bind();
   }
@@ -39,6 +40,12 @@ export class CameraRig {
 
   /** Az ülésből a nézés irányának módosítása (rad). */
   nudge(dYaw, dPitch) {
+    if (this.mode === 2) {
+      const l = this.look2;
+      l.yaw = CMath.clamp(l.yaw + dYaw, -2.2, 2.2);
+      l.pitch = CMath.clamp(l.pitch + dPitch, -0.9, 1.1);
+      return;
+    }
     let y = this.look.yaw + dYaw;
     y = Math.atan2(Math.sin(y), Math.cos(y));
     this.look.yaw = y;
@@ -52,7 +59,7 @@ export class CameraRig {
     canvas.addEventListener('pointerdown', (e) => { drag = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
     canvas.addEventListener('pointerup', (e) => { drag = false; canvas.releasePointerCapture(e.pointerId); });
     canvas.addEventListener('pointermove', (e) => {
-      if (drag && this.mode === 3) {
+      if (drag && (this.mode === 3 || this.mode === 2)) {
         this.nudge(-(e.clientX - lx) * 0.0045, -(e.clientY - ly) * 0.0045);
         lx = e.clientX; ly = e.clientY;
         return;
@@ -92,9 +99,11 @@ export class CameraRig {
       const e = this.cfg.cockpitEye;
       Cartesian3.fromElements(e.x, e.y, e.z + (this.cfg.liftM || 0), _t);
       Matrix4.multiplyByPoint(frame, _t, _p);
-      Cartesian3.fromElements(1, 0, 0, _t);
+      const { yaw: y2, pitch: p2 } = this.look2;
+      const c2 = Math.cos(p2), s2 = Math.sin(p2);
+      Cartesian3.fromElements(c2 * Math.cos(y2), c2 * Math.sin(y2), s2, _t);
       Matrix4.multiplyByPointAsVector(frame, _t, _d);
-      Cartesian3.fromElements(0, 0, 1, _t);
+      Cartesian3.fromElements(-s2 * Math.cos(y2), -s2 * Math.sin(y2), c2, _t);
       Matrix4.multiplyByPointAsVector(frame, _t, _u);
     } else {
       // ülés: ha balra (az ablak felé) nézünk, a kamera az ablaknál van (látszik a szárny és a gép), különben a törzsön belül

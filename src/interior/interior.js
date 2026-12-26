@@ -188,6 +188,39 @@ function buildCockpit(routeText) {
   // oldalablak alsó párkány + oldalkonzol
   add(new THREE.BoxGeometry(0.7, 0.3, 0.12), dark, -0.85, -0.2, -0.82, [0, 0.25, 0]);
   add(new THREE.BoxGeometry(0.35, 0.28, 0.75), panel, -0.82, -0.22, -0.4);
+  // ---- a fülke többi része (körbenézéshez): oldalfalak az ablakkal, mennyezet, padló, középkonzol, ülések, oldalbotok
+  const wall = mat(0x3d424a, { roughness: 0.85 });
+  const cloth = mat(0x20242b, { roughness: 0.95 });
+  const metal = mat(0x8a9099, { roughness: 0.35, metalness: 0.6 });
+  const lx = -0.95, rx = 2.05;
+  for (const x of [lx, rx]) {
+    add(new THREE.BoxGeometry(0.06, 1.7, 1.6), wall, x, 0.15, 0.95); // a szék mögötti fal
+    add(new THREE.BoxGeometry(0.06, 0.7, 1.3), wall, x, -0.75, -0.2); // ablak alatti rész
+    add(new THREE.BoxGeometry(0.06, 0.55, 1.3), wall, x, 0.72, -0.2); // ablak fölötti rész
+  }
+  add(new THREE.BoxGeometry(3.1, 0.06, 2.8), mat(0x2f343b), cx, 1.0, 0.1); // mennyezet
+  add(new THREE.BoxGeometry(1.5, 0.12, 0.9), panel, cx, 0.9, -0.55); // felső panel
+  const swG = new THREE.BoxGeometry(0.03, 0.02, 0.03);
+  const swM = mat(0xbfc4cc, { metalness: 0.4, roughness: 0.4 });
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 14; j++) add(swG, swM, cx - 0.65 + j * 0.1, 0.835, -0.9 + i * 0.12);
+  add(new THREE.BoxGeometry(3.1, 0.06, 2.8), mat(0x17191d), cx, -1.15, 0.1); // padló
+  add(new THREE.BoxGeometry(0.3, 0.5, 1.0), panel, cx, -0.88, -0.25); // középkonzol
+  for (let i = 0; i < 2; i++) add(new THREE.CylinderGeometry(0.014, 0.014, 0.16, 8), metal, cx - 0.04 + i * 0.08, -0.55, -0.48, [-0.5, 0, 0]);
+  add(new THREE.BoxGeometry(0.22, 0.02, 0.3), trim, cx, -0.625, -0.1);
+  // oldalbot (sidestick) a kapitánynak és a másodpilótának
+  for (const x of [-0.42, 1.52]) {
+    add(new THREE.CylinderGeometry(0.018, 0.022, 0.22, 10), dark, x, -0.58, -0.28, [-0.25, 0, 0]);
+    add(new THREE.BoxGeometry(0.05, 0.05, 0.08), cloth, x, -0.46, -0.31);
+  }
+  // ülések (a kapitányé mögöttünk, a másodpilótáé jobbra)
+  for (const x of [0, 1.1]) {
+    add(new THREE.BoxGeometry(0.55, 1.0, 0.14), cloth, x, -0.15, x === 0 ? 0.48 : 0.2);
+    add(new THREE.BoxGeometry(0.3, 0.2, 0.1), cloth, x, 0.45, x === 0 ? 0.48 : 0.2);
+    if (x !== 0) add(new THREE.BoxGeometry(0.55, 0.12, 0.55), cloth, x, -0.72, -0.1);
+  }
+  // napellenzők és a szélvédő belső keretei
+  add(new THREE.BoxGeometry(0.5, 0.01, 0.35), cloth, -0.35, 0.52, -0.95, [0.35, 0, 0]);
+  add(new THREE.BoxGeometry(0.5, 0.01, 0.35), cloth, 1.45, 0.52, -0.95, [0.35, 0, 0]);
   // kijelzők
   const screens = {};
   const sc = (key, x, y, size, painter) => {
@@ -312,8 +345,12 @@ export class InteriorOverlay {
       return;
     }
     if (this.mode !== 2) return;
+    this._live = live;
     this._t += dt;
-    if (this._t < 0.125) return;
+    if (this._t < 0.125) {
+      if (this.dirty) this.render(live); // körbenézéskor azonnal rajzol, a műszerek 8 Hz-en frissülnek
+      return;
+    }
     this._t = 0;
     this.cockpit.update(live);
     this.render(live);
@@ -322,13 +359,9 @@ export class InteriorOverlay {
   render(live) {
     if (this.mode === 1) return;
     const scene = this.mode === 2 ? this.cockpit.scene : this.cabin.scene;
-    if (this.mode === 3) {
-      this.camera.rotation.set(this.look.pitch, this.look.yaw, 0, 'YXZ');
-      this.camera.position.set(0, 0, 0);
-      this.dirty = false;
-    } else {
-      this.camera.rotation.set(0, 0, 0);
-    }
+    this.camera.rotation.set(this.look.pitch, this.look.yaw, 0, 'YXZ');
+    this.camera.position.set(0, 0, 0);
+    this.dirty = false;
     this.renderer.render(scene, this.camera);
   }
 

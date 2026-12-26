@@ -21,7 +21,7 @@ import { RunwayGround } from './flight/groundProfile.js';
 import { sampleRunwayGround } from './flight/ground.js';
 import { loadAircraftModel } from './flight/aircraftModel.js';
 import { CameraRig, VIEW_NAMES, VIEW_FOV } from './flight/cameras.js';
-import { GRAPHICS, GRAPHICS_ORDER, TARGET_FPS, applyGraphics, loadGraphicsLevel } from './perf.js';
+import { GRAPHICS, GRAPHICS_ORDER, TARGET_FPS, applyGraphics, loadGraphicsLevel, setViewBoost } from './perf.js';
 import { Hud } from './ui/hud.js';
 import { Terminal, startPos, PIER, FRONT } from './terminal/terminal.js';
 import { STAGES } from './ui/menu.js';
@@ -708,6 +708,8 @@ function setView(m) {
   flight.rig.setMode(m);
   flight.viewer.camera.frustum.fov = Cesium.Math.toRadians(VIEW_FOV[m]);
   flight.overlay.setMode(m, VIEW_FOV[m]);
+  setViewBoost(m !== 1);
+  if (!mapCoarse) applyGraphics(flight.viewer, flight.tileset, graphics);
 }
 
 function updateScene(dtReal) {
@@ -754,7 +756,8 @@ function updateScene(dtReal) {
   aircraft.model.show = rig.modelVisible && groundReady;
   flight.parts?.update(tmp.frame, st, simT, env ? env.daylight : 1, rig.modelVisible && groundReady);
   flight.ops?.update(simT, st, depGround.at(plan.uDep[0] || 0), groundReady);
-  flight.overlay.setLook(rig.look.yaw, rig.look.pitch);
+  if (rig.mode === 2) flight.overlay.setLook(rig.look2.yaw, rig.look2.pitch);
+  else flight.overlay.setLook(rig.look.yaw, rig.look.pitch);
 
   // az érkezési reptér talajmagasságát időben megmérjük (a Google csempék ott töltődnek be)
   if (!arrSampling && st.dRem < 300000) ensureArrivalGround();
@@ -1047,7 +1050,7 @@ function loop(now) {
       warmTiles(dtReal);
     } else if (mode === 'flight' && flight) {
       refineMap();
-      if (flight.rig.mode === 3) {
+      if (flight.rig.mode === 3 || flight.rig.mode === 2) {
         const k = lookKeys;
         const sp = dtReal * 1.6;
         if (k.size) flight.rig.nudge(((k.has('ArrowLeft') ? 1 : 0) - (k.has('ArrowRight') ? 1 : 0)) * sp, ((k.has('ArrowUp') ? 1 : 0) - (k.has('ArrowDown') ? 1 : 0)) * sp);

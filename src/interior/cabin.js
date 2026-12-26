@@ -192,6 +192,55 @@ export function buildCabinInterior({ seed = 7, passengers = true, mySeat = { row
     }
   }
   for (const m of [cushions, backs, heads, bases]) { m.frustumCulled = false; add(m); }
+  // ---- részletek: kartámaszok, ülések háttámlájába épített kijelzők és zsebek, légbefúvók, mennyezeti ívek, folyosófények
+  const armG = new THREE.BoxGeometry(0.05, 0.045, 0.42);
+  const scrG = new THREE.BoxGeometry(0.24, 0.17, 0.015);
+  const pocG = new THREE.BoxGeometry(0.34, 0.2, 0.03);
+  const arms = new THREE.InstancedMesh(armG, mat(0x1d2128, { roughness: 0.6 }), seatCount);
+  const scrs = new THREE.InstancedMesh(scrG, new THREE.MeshStandardMaterial({ color: 0x0c1119, emissive: 0x1a3250, emissiveIntensity: 0.9, roughness: 0.3 }), seatCount);
+  const pocs = new THREE.InstancedMesh(pocG, mat(0x1b1f26, { roughness: 0.9 }), seatCount);
+  let q = 0;
+  for (let r = 1; r <= CABIN.rows; r++) {
+    for (const L of CABIN.letters) {
+      const x = CABIN.seatX[L], z = rowZ(r);
+      const put = (mesh, px, py, pz) => { d.position.set(px, py, pz); d.updateMatrix(); mesh.setMatrixAt(q, d.matrix); };
+      put(arms, x + (x < 0 ? 0.255 : -0.255), 0.62, z + 0.05);
+      put(scrs, x, 0.98, z + 0.335);
+      put(pocs, x, 0.66, z + 0.345);
+      q++;
+    }
+  }
+  for (const m of [arms, scrs, pocs]) { m.frustumCulled = false; add(m); }
+  // légbefúvók és olvasólámpák a poggyásztartók alatt
+  const psuG = new THREE.BoxGeometry(0.46, 0.025, 0.1);
+  const psuM = mat(0xdedad0, { roughness: 0.5 });
+  const psu = new THREE.InstancedMesh(psuG, psuM, CABIN.rows * 2);
+  let pi = 0;
+  for (let r = 1; r <= CABIN.rows; r++) for (const side of [-1, 1]) { d.position.set(side * (W - 0.95), 1.58, rowZ(r)); d.updateMatrix(); psu.setMatrixAt(pi++, d.matrix); }
+  psu.frustumCulled = false; add(psu);
+  // mennyezeti ívek (a mennyezet és az oldalfal közt, fénycsíkkal)
+  for (const side of [-1, 1]) {
+    const cove = box(0.7, 0.04, len, mat(0xeeece4), side * 1.45, 2.12, midZ);
+    cove.rotation.z = side * 0.55;
+    const glow = new THREE.MeshBasicMaterial({ color: 0xfff1d6, toneMapped: false });
+    glow.userData.lamp = true;
+    const gl = box(0.05, 0.012, len - 3, glow, side * 1.22, 2.03, midZ);
+    gl.rotation.z = side * 0.55;
+  }
+  // a folyosó széle: futószőnyeg és padlófények
+  box(0.7, 0.006, len - 1, mat(0x3a4d68, { roughness: 1 }), 0, 0.006, midZ);
+  const aisleLampM = new THREE.MeshBasicMaterial({ color: 0x7dffb0, toneMapped: false });
+  const aisleLamps = new THREE.InstancedMesh(new THREE.BoxGeometry(0.02, 0.012, 0.1), aisleLampM, CABIN.rows * 2);
+  let ai = 0;
+  for (let r = 1; r <= CABIN.rows; r++) for (const sx of [-1, 1]) { d.position.set(sx * 0.4, 0.012, rowZ(r) + 0.4); d.updateMatrix(); aisleLamps.setMatrixAt(ai++, d.matrix); }
+  aisleLamps.frustumCulled = false; add(aisleLamps);
+  // kijárat-jelzések (zöld, a mennyezet elején és végén)
+  const exitM = new THREE.MeshBasicMaterial({ color: 0x3dff7a, toneMapped: false });
+  box(0.32, 0.11, 0.03, exitM, 0, 2.05, CABIN.frontZ + 0.08);
+  box(0.32, 0.11, 0.03, exitM, 0, 2.05, CABIN.rearZ - 0.08);
+  // ablakkeretek a fal előtt: sima keretlemez az ablakok körül (a fal textúrája adja az üveg helyét)
+  const sillM = mat(0xcbc6b8, { roughness: 0.7 });
+  for (const side of [-1, 1]) box(0.05, 0.05, winLen, sillM, side * (W - 0.03), 0.86, winZ0 + winLen / 2); // könyöklő-párkány
   // az ülésblokkok ütközői (a folyosó szabad marad); az utolsó sor mögötti rész szabad
   const zS = rowZ(1) - 0.45, zE = rowZ(CABIN.rows) + 0.45;
   colliders.push({ x0: -W - 0.2, x1: -CABIN.aisleHalf, z0: zS, z1: zE });

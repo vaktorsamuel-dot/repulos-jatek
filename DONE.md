@@ -115,6 +115,12 @@ Repó: https://github.com/vaktorsamuel-dot/repulos-jatek
 - Időgyorsítás és L/J ugrás működik; kézi módban a talaj közelében (900 m alatt) az időgyorsítás automatikusan 1×.
 - Fájlok: `src/flight/manual.js`, `src/ui/minimap.js`, `src/ui/worldmap.js`.
 
+## Térkép-háttér, pilótafülke körbenézés, utastér-részletek (ellenőrzésre vár)
+- Nyitóképernyő: a forgó földgömb a valódi Natural Earth II világtérképet kapja (a Cesium csomagból, nincs új letöltés); a térkép betöltéséig a régi kódból rajzolt gömb látszik.
+- Pilótafülke (2): egérhúzással és nyilakkal körbe lehet nézni; a fülke kapott oldalfalat ablakkal, mennyezetet, felső panelt, padlót, középkonzolt, oldalbotokat és üléseket.
+- Utastér: kartámaszok, háttámla-kijelzők és zsebek, légbefúvók, mennyezeti ívek fénycsíkkal, futószőnyeg, folyosófények, kijárat-jelzések, ablakpárkány.
+- Belső nézetekben (2, 3) a kinti táj élesebb: kisebb csempe-képhiba (SSE ×0,7) és FXAA, ha a grafika nem „Magas”. Ez nem tesz fotószerűbbé a Google csempéit és a távoli repülőket, csak élesebben tölti be őket (kicsit több terhelés).
+
 ## HÁTRA
 
 1. **A belső próbarésze** (2. lépés, jóváhagyásra vár): csak a check-in csarnok és 2–3 Rocketbox figura a Rocketbox saját animációival; a teljes terminálra csak jóváhagyásoddal terjesztem ki. A teljes terv:
