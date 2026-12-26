@@ -13,6 +13,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as T from './textures.js';
 import { Crowd } from './crowd.js';
 import { makeStaticPlane } from './staticPlanes.js';
+import { Flow } from './flow.js';
 import { buildCabinInterior, rowZ, aisleSpot } from '../interior/cabin.js';
 import { GATE_LABELS, DESKS_PER_AIRLINE } from '../data/flights.js';
 
@@ -786,7 +787,7 @@ export class Terminal {
   // ------------------------------------------------------------ emberek
   _populate() {
     const arrival = this.mode === 'arrival';
-    const crowd = new Crowd(this.scene, { capacity: 420, bags: 170, seed: arrival ? 41 : 23, isFree: (x, z) => this._free(x, z, 0.42) });
+    const crowd = new Crowd(this.scene, { capacity: 520, bags: 300, seed: arrival ? 41 : 23, isFree: (x, z) => this._free(x, z, 0.42) });
     this.crowd = crowd;
     const R = crowd.R;
     const solid = (p) => {
@@ -810,33 +811,18 @@ export class Terminal {
       for (let d = 0; d < DESKS_PER_AIRLINE; d++) {
         const x = cx + (d - 1) * 2.8;
         staffOf(color)(x + 0.4, zr - 0.95, Math.PI);
-        const n = arrival ? (R() < 0.4 ? 1 : 0) : fl.mine ? 3 + Math.floor(R() * 2) : 1 + Math.floor(R() * 3);
-        for (let i = 0; i < n; i++) {
-          const px = x + (R() - 0.5) * 0.8, pz = zr + 1.4 + i * 0.85;
-          stand(px, pz, (R() - 0.5) * 0.4);
-          if (R() < 0.8) bag(px + 0.45, pz - 0.1, R() * 0.3);
-        }
       }
     }
     // csarnok: járkálók és beszélgető csoportok
-    walkers({ x0: -33, x1: 33, z0: 14, z1: 28.5 }, arrival ? 34 : 28);
-    walkers({ x0: -33, x1: 33, z0: 1, z1: 9 }, 12);
+    walkers({ x0: -33, x1: 33, z0: 21, z1: 28.5 }, arrival ? 28 : 22);
+    walkers({ x0: -10, x1: 10, z0: 4, z1: 9 }, 5);
     for (const [cx, cz] of [[-4, 22], [6, 18], [-13, 6], [25, 5], [-22, 24]]) {
       for (let i = 0; i < 3; i++) {
         const a = (i / 3) * Math.PI * 2;
         stand(cx + Math.cos(a) * 0.55, cz + Math.sin(a) * 0.55, Math.atan2(-Math.cos(a), -Math.sin(a)) + Math.PI / 2);
       }
     }
-    // biztonsági ellenőrzés: sor a zárt kapuk előtt (indulásnál), ellenőrök bent
-    if (!arrival) {
-      for (const c of [-4.5, 4.5]) {
-        for (let i = 0; i < 4; i++) {
-          const px = c + (R() - 0.5) * 1.6, pz = -5.3 + i * 0.85;
-          stand(px, pz, (R() - 0.5) * 0.3);
-          if (R() < 0.7) bag(px + 0.4, pz, 0);
-        }
-      }
-    }
+    // a biztonsági és a check-in sorokat a Flow tölti fel (önálló, haladó sorok)
     for (const c of [-4.5, 0, 4.5]) staffOf(0x2b3a52)(c + 2.7, -9, -Math.PI / 2);
     // előtér
     walkers({ x0: -46, x1: 46, z0: FRONT + 3, z1: FRONT + 26 }, arrival ? 26 : 24);
@@ -848,12 +834,14 @@ export class Terminal {
       staffOf(0x6b3b2a)(-11.2, s.zc, -Math.PI / 2);
       walkers({ x0: -15, x1: -10.9, z0: s.z1 - 1.2, z1: s.z0 + 1.2 }, 3, 0.3);
     }
-    for (const sp of this.seatSpots) {
-      if (R() > 0.5) continue;
+    this.takenSeats = [];
+    this.seatSpots.forEach((sp, i) => {
+      if (R() > 0.5) return;
+      this.takenSeats.push(i);
       stand(sp.x, sp.z, sp.yaw, { seated: true, y: -0.38 });
-    }
+    });
     // móló: járkálók, kapunként dolgozók és várakozók (a saját kapunál sor áll)
-    walkers({ x0: 22, x1: PIER.x1 - 6, z0: PIER.z0 + 1.4, z1: PIER.z1 - 1.4 }, arrival ? 24 : 18);
+    walkers({ x0: 22, x1: PIER.x1 - 6, z0: PIER.zc - 2, z1: PIER.zc + 2 }, arrival ? 20 : 16);
     for (const fl of this.flights.rows) {
       const G = gateGeom(fl.gate);
       const ox = G.south ? G.gx - 5 : G.gx + 5;
@@ -861,33 +849,16 @@ export class Terminal {
       const color = new THREE.Color(this.o.airlines[fl.id].primary).getHex();
       staffOf(color)(ox + (G.south ? 2.0 : -2.0), wz, G.south ? Math.PI : 0);
       staffOf(color)(ox + (G.south ? 2.9 : -2.9), wz, G.south ? Math.PI : 0);
-      if (!fl.mine) {
-        const n = 3 + Math.floor(R() * 4);
-        for (let i = 0; i < n; i++) {
-          const px = ox + (R() - 0.5) * 3, pz = G.south ? wz - 1.0 - i * 0.8 : wz + 1.0 + i * 0.8;
-          stand(px, pz, G.south ? 0 : Math.PI);
-          if (R() < 0.7) bag(px + 0.4, pz, 0);
-        }
-      } else if (!arrival) {
-        for (let i = 0; i < 6; i++) {
-          const px = ox - 3.3 + (R() - 0.5) * 1.2, pz = wz - 0.9 - i * 0.85;
-          stand(px, pz, (R() - 0.5) * 0.4);
-          if (R() < 0.7) bag(px + 0.4, pz, 0);
-        }
-      }
     }
     if (arrival) {
       // útlevél-ellenőrzés: ellenőrök a fülkékben, hosszú sor a két szélső sávban
       for (const c of [-6, 0, 6]) staffOf(0x2b3a52)(c + 1.5, -31.1, Math.PI);
-      for (const c of [-6, 6]) {
-        for (let i = 0; i < 9; i++) {
-          const px = c + (R() - 0.5) * 0.7, pz = -34.2 - i * 0.78;
-          stand(px, pz, Math.PI + (R() - 0.5) * 0.3);
-          if (R() < 0.8) bag(px + 0.4, pz, Math.PI);
-        }
-      }
     }
+    // önállóan viselkedő utasok: sorok, várakozás, beszállás, folyamatos utánpótlás
+    this.flow = new Flow(this, crowd, { gateGeom, PIER, FRONT, BLOCK_X, DESKS: DESKS_PER_AIRLINE });
+    this.flow.makePool(130);
     crowd.finalize();
+    this.flow.prefill();
   }
 
   async _loadApronAircraft() {
@@ -965,6 +936,7 @@ export class Terminal {
     this.avoid.x = px;
     this.avoid.z = pz;
     this.crowd?.update(dt, this.avoid);
+    this.flow?.update(dt, this.avoid);
     this.updateCars(dt);
   }
 
