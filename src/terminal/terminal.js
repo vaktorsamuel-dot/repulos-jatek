@@ -62,6 +62,8 @@ export class Terminal {
   constructor(container, o) {
     this.o = { mode: 'departure', ...o };
     this.mode = this.o.mode;
+    this.brand = this.o.airline?.primary || '#143b6b';
+    this.uniform = new THREE.Color(this.brand).getHex();
     this.container = container;
     this.colliders = [];
     this.interactables = [];
@@ -224,8 +226,8 @@ export class Terminal {
       this.sign([String(i + 1)], 1.0, 0.7, x, 5.1, 0.14, Math.PI, { tw: 128, th: 90, font: 'bold 64px Helvetica, Arial, sans-serif', bg: '#143b6b' });
     });
     for (const [a, b] of [[-19.4, -7.0], [7.0, 19.4]]) this.box(b - a, 3.2, 0.2, darkWallM, (a + b) / 2, 1.6, -5.7);
-    this.sign(['CHECK-IN'], 6, 1.1, -13, 4.1, -5.55, 0, { tw: 768, th: 140, bg: '#143b6b' });
-    this.sign(['CHECK-IN'], 6, 1.1, 13, 4.1, -5.55, 0, { tw: 768, th: 140, bg: '#143b6b' });
+    this.sign(['CHECK-IN', this.o.airline?.name || ''], 6, 1.3, -13, 4.1, -5.55, 0, { tw: 768, th: 166, bg: this.brand });
+    this.sign(['CHECK-IN', this.o.airline?.name || ''], 6, 1.3, 13, 4.1, -5.55, 0, { tw: 768, th: 166, bg: this.brand });
     for (const x of checkinXs) this.box(2.2, 0.9, 0.04, this.mat(0x9a1c1c), x, 0.5, 0.2); // szalagkorlát
     for (const x of [-9, 9]) {
       this.interactables.push({ id: 'checkin', x, z: 0.2, r: 3.2, prompt: (s) => (arrival || s.pass ? null : 'E – Check-in') });
@@ -325,7 +327,7 @@ export class Terminal {
     }
 
     // ---- utastér (a kapunál álló gép belseje) és emberek
-    this.cabin = buildCabinInterior({ seed: 9, mySeat: { row: MY_ROW, letter: 'A' } });
+    this.cabin = buildCabinInterior({ seed: 9, mySeat: { row: MY_ROW, letter: 'A' }, airline: this.o.airline });
     this.cabin.group.position.set(PLANE_X, 0, DOOR_Z);
     scene.add(this.cabin.group);
     for (const c of this.cabin.colliders) this.solid(c.x0 + PLANE_X, c.x1 + PLANE_X, c.z0 + DOOR_Z, c.z1 + DOOR_Z);
@@ -482,8 +484,8 @@ export class Terminal {
     this.box(2.6, 1.1, 0.8, deskM, 12.2, 0.55, -65.5, { collide: true });
     this.box(2.6, 0.05, 0.9, darkM, 12.2, 1.12, -65.5);
     const gateText = [`KAPU ${this.o.gate}`, `→ ${dest.city.toUpperCase()} (${dest.iata})`];
-    this.sign(gateText, 4, 1.2, 12.2, 5.3, -65.5, Math.PI, { tw: 768, th: 230, font: 'bold 70px Helvetica, Arial, sans-serif', bg: '#143b6b' });
-    this.sign(gateText, 4, 1.2, 12.2, 5.3, -65.58, 0, { tw: 768, th: 230, font: 'bold 70px Helvetica, Arial, sans-serif', bg: '#143b6b' });
+    this.sign(gateText, 4, 1.2, 12.2, 5.3, -65.5, Math.PI, { tw: 768, th: 230, font: 'bold 70px Helvetica, Arial, sans-serif', bg: this.brand });
+    this.sign(gateText, 4, 1.2, 12.2, 5.3, -65.58, 0, { tw: 768, th: 230, font: 'bold 70px Helvetica, Arial, sans-serif', bg: this.brand });
     this.interactables.push({
       id: 'gate', x: 14.4, z: DOOR_Z, r: 3.4,
       prompt: (s) => (arrival || s.gateOpen ? null : !s.pass ? 'E – Beszállás (előbb check-in kell)' : !s.security ? 'E – Beszállás (előbb biztonsági ellenőrzés kell)' : 'E – Beszállókártya leolvasása (kapu nyitása)'),
@@ -678,7 +680,7 @@ export class Terminal {
     };
     const stand = (x, z, yaw, o = {}) => solid(crowd.addPerson({ x, z, yaw, ...o }));
     const bag = (x, z, yaw) => crowd.addBag(x, z, yaw);
-    const staff = (x, z, yaw) => stand(x, z, yaw, { role: 'staff', shirt: 0x143b6b, pants: 0x1f2a3a });
+    const staff = (x, z, yaw) => stand(x, z, yaw, { role: 'staff', shirt: this.uniform, pants: 0x1f2a3a });
     const walkers = (zone, n, bagShare = 0.4) => {
       for (let i = 0; i < n; i++) crowd.addWalker(zone, { bag: R() < bagShare });
     };

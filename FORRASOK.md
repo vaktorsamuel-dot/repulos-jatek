@@ -10,3 +10,9 @@
 | Terminál, pilótafülke, utastér, textúrák | Saját készítés (kódból generálva: `src/terminal/`, `src/interior/`) | Nincs külső szerző, nincs letöltött anyag | A textúrák canvasra rajzoltak, nincs külső kép. |
 | Ideiglenes A320-szerű modell | Saját készítés (`scripts/make-placeholder.mjs`) | Nincs külső szerző, szabadon használható | Csak addig látszik, amíg nincs `public/models/a320.glb`. |
 | A320 modell (próba) | Sketchfab, „Airbus A320neo" (coderxx): https://sketchfab.com/3d-models/airbus-a320neo-665566f4a21a422fbf34eae4c4010eb2 | CC Attribution (CC-BY), a Sketchfab oldal szerint | **Még nincs a mappában.** Ha beteszed `public/models/a320.glb` néven, a licenc és a méret ellenőrzése után az `aircraft.json` `credit` mezőjébe kerül a szerző neve, hogy a játékban látszódjon. |
+
+## Hangok (3. lépés)
+Minden hang kódból készül a böngészőben (Web Audio), hangfájl nincs. A bemondások a böngésző beépített szövegfelolvasóját (speechSynthesis) használják, ha van magyar hang. Nincs külső forrás, nincs költség.
+
+## Légitársaságok (3. lépés)
+Csak név, kód és közelítő szín az `src/data/airlines.json`-ban, logó nélkül.

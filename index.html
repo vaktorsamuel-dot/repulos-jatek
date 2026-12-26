@@ -6,6 +6,21 @@
     <title>Repülős játék</title>
   </head>
   <body>
+    <div id="menu">
+      <div class="menu-box">
+        <h1>Repülős játék</h1>
+        <p class="sub">Válaszd ki az utad, sétálj végig a reptéren, szállj be, és repülj.</p>
+        <label>Indulás<select id="m-from"></select></label>
+        <label>Cél<select id="m-to"></select></label>
+        <label>Légitársaság<select id="m-airline"></select></label>
+        <label>Repülőgép<select id="m-aircraft"></select></label>
+        <div class="m-row"><span>Grafika</span><div id="m-graphics"></div></div>
+        <div class="m-row"><span>Hang</span><label class="chk"><input type="checkbox" id="m-sound" /> be (M: ki/be játék közben)</label></div>
+        <div id="m-info"></div>
+        <button id="m-start">Indulás a reptérre</button>
+        <small>Térkép: Google Photorealistic 3D Tiles a Cesiumon keresztül. Az A380 és a Boeing 777 később jön.</small>
+      </div>
+    </div>
     <div id="three-host"></div>
     <div id="cesium"></div>
     <div id="interior-host"></div>
@@ -30,7 +45,7 @@
         <div id="hud-left"></div>
       </div>
       <div id="hud-help" class="panel">
-        1 külső · 2 pilótafülke · 3 ülés (egérhúzás vagy nyilak: körbenézés) · T időgyorsítás · L ugrás a leszállásig · Szóköz szünet · R újraindítás · G grafika · F FPS
+        1 külső · 2 pilótafülke · 3 ülés (egérhúzás vagy nyilak: körbenézés) · T időgyorsítás · L ugrás a leszállásig · Szóköz szünet · R újraindítás · G grafika · M hang · F FPS
       </div>
       <div id="hud-credit"></div>
     </div>
@@ -40,7 +55,7 @@
       <div id="term-goal"></div>
       <div id="term-prompt"></div>
       <div id="term-pass" class="panel"></div>
-      <div id="term-help" class="panel">WASD vagy nyilak: mozgás · egér: nézelődés · Shift: gyorsabban · E: használat · Szóköz: ugrás · Esc: az egér elengedése · G grafika · F FPS</div>
+      <div id="term-help" class="panel">WASD vagy nyilak: mozgás · egér: nézelődés · Shift: gyorsabban · E: használat · Szóköz: ugrás · Esc: az egér elengedése · G grafika · M hang · F FPS</div>
       <div id="term-progress"><div></div></div>
       <div id="term-click"><div>Kattints ide a bejárás indításához<br /><small>Az egér a játékba kapcsolódik. Az Esc kilép belőle.</small></div></div>
       <div id="pass-card">

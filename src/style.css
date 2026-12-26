@@ -60,3 +60,20 @@ body.boarding #term-click { display: none !important; }
 #end-screen p { font-size: 18px; line-height: 1.6; }
 #end-screen button { margin-top: 18px; font-size: 18px; padding: 10px 26px; border-radius: 8px; border: 0; background: #ffc61a; color: #111; cursor: pointer; font-weight: 700; }
 body.in-flight #term-ui { display: none; }
+
+/* ---- főmenü ---- */
+#menu { display: none; position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 30%, #1d3f6e 0%, #0b1020 70%); color: #fff; }
+.menu-box { width: 460px; max-width: 92vw; display: flex; flex-direction: column; gap: 12px; padding: 28px 32px; background: rgba(8,12,24,0.7); border-radius: 14px; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 10px 50px rgba(0,0,0,0.5); }
+.menu-box h1 { margin: 0; font-size: 34px; }
+.menu-box .sub { margin: 0 0 6px; opacity: 0.75; font-size: 14px; }
+.menu-box label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; opacity: 0.95; }
+.menu-box select { font-size: 15px; padding: 8px; border-radius: 8px; border: 1px solid #3a4a66; background: #14203a; color: #fff; }
+.m-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+#m-graphics { display: flex; gap: 6px; }
+#m-graphics button { font-size: 14px; padding: 6px 14px; border-radius: 8px; border: 1px solid #3a4a66; background: #14203a; color: #fff; cursor: pointer; }
+#m-graphics button.on { background: #ffc61a; color: #111; border-color: #ffc61a; font-weight: 700; }
+.menu-box .chk { flex-direction: row; align-items: center; gap: 8px; }
+#m-info { font-size: 13px; min-height: 36px; opacity: 0.85; line-height: 1.4; }
+#m-start { font-size: 18px; padding: 12px; border-radius: 10px; border: 0; background: #ffc61a; color: #111; font-weight: 800; cursor: pointer; }
+#m-start:disabled { opacity: 0.4; cursor: not-allowed; }
+.menu-box small { opacity: 0.55; font-size: 11px; line-height: 1.4; }

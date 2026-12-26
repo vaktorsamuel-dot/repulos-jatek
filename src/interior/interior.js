@@ -224,10 +224,10 @@ function buildCockpit(routeText) {
 
 // ------------------------------------------------------------------ utastér (ablak melletti ülés)
 /** Az utastér az ülésből nézve: a szem az origóban van, az ablakok átlátszóak (azon át látszik a Cesium). */
-function buildSeatView(seat) {
+function buildSeatView(seat, airline) {
   const scene = new THREE.Scene();
   addLights(scene, true);
-  const cab = buildCabinInterior({ seed: 9, mySeat: seat });
+  const cab = buildCabinInterior({ seed: 9, mySeat: seat, airline });
   const eye = seatEye(seat.row, seat.letter);
   cab.group.position.set(-eye.x, -eye.y, -eye.z);
   scene.add(cab.group);
@@ -236,7 +236,7 @@ function buildSeatView(seat) {
 
 // ------------------------------------------------------------------ a réteg
 export class InteriorOverlay {
-  constructor(parent, { routeText = '', pixelRatio = 1 } = {}) {
+  constructor(parent, { routeText = '', pixelRatio = 1, airline = null } = {}) {
     this.canvas = document.createElement('canvas');
     this.canvas.id = 'interior';
     parent.appendChild(this.canvas);
@@ -245,7 +245,7 @@ export class InteriorOverlay {
     this.renderer.setPixelRatio(pixelRatio);
     this.camera = new THREE.PerspectiveCamera(75, 1, 0.02, 20);
     this.cockpit = buildCockpit(routeText);
-    this.cabin = buildSeatView({ row: 12, letter: 'A' });
+    this.cabin = buildSeatView({ row: 12, letter: 'A' }, airline);
     this.look = { yaw: 0, pitch: 0 };
     this.dirty = true;
     this.mode = 1;

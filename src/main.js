@@ -4,6 +4,9 @@ import './style.css';
 
 import airports from './data/airports.json';
 import aircraftData from './data/aircraft.json';
+import airlineData from './data/airlines.json';
+import { Sound } from './audio.js';
+import { showMenu } from './ui/menu.js';
 import { planFlight, sampleAt, PHASE } from './flight/sim.js';
 import { RunwayGround } from './flight/groundProfile.js';
 import { sampleRunwayGround } from './flight/ground.js';
@@ -17,7 +20,7 @@ import { InteriorOverlay } from './interior/interior.js';
 
 const GOOGLE_3D_TILES_ASSET = 2275207;
 const TIME_STEPS = [1, 4, 16];
-const FLIGHT_NO = 'RJ 2026';
+let FLIGHT_NO = 'RJ 2026';
 const GATE = 'A12';
 const SEAT = '12A';
 
@@ -25,14 +28,12 @@ const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const hud = new Hud();
-const query = new URLSearchParams(location.search);
-const depCode = (query.get('from') || 'LHBP').toUpperCase();
-const arrCode = (query.get('to') || 'EGLL').toUpperCase();
-const aircraftId = query.get('aircraft') || 'a320';
+const sound = new Sound();
+let depCode, arrCode, aircraftId, airlineId, airline;
 
 // ---- állapot ----
 let mode = 'terminal'; // terminal | boarding | flight
-let graphics = loadGraphicsLevel();
+let graphics = 'mid';
 let showFps = false;
 let fps = 0, frames = 0, fpsT = performance.now();
 
@@ -47,16 +48,58 @@ let simT = 0, timeScale = 1, paused = false, running = false, busy = false, endS
 let arrSampling = false, arrPromise = null, renderErrors = 0, lastAlt = 0;
 const st = {};
 const lookKeys = new Set();
+const announced = new Set();
+/** Bemondások a repülés fázisaihoz (a böngésző magyar hangjával, ha van). */
+function announce(phase) {
+  if (announced.has(phase) || paused) return;
+  const mins = Math.round(plan.touchdownIndex / 60);
+  const text = {
+    [PHASE.GATE]: () => `Üdvözöljük a ${airline.name} ${FLIGHT_NO} számú járatának fedélzetén. Utunk ${depAp.city} és ${arrAp.city} között körülbelül ${Math.floor(mins / 60)} óra ${mins % 60} percig tart. Kérjük, kapcsolják be a biztonsági öveket.`,
+    [PHASE.ROLL]: () => 'Kedves utasaink, a gép felszállásra készül. Kérjük, maradjanak ülve.',
+    [PHASE.CRUISE]: () => 'Elértük az utazómagasságot. Az övet most már kikapcsolhatják, de ülve tartsák be. Kellemes utat kívánunk.',
+    [PHASE.FINAL]: () => 'Megkezdtük a végső beállást. Kérjük, kapcsolják be az öveiket, a leszállás hamarosan megkezdődik.',
+    [PHASE.PARKED]: () => `Üdvözöljük a célállomáson, ${arrAp.city}. A gép megállt a kapunál. Köszönjük, hogy a ${airline.name} járatát választották.`,
+  }[phase];
+  if (!text) return;
+  announced.add(phase);
+  if (phase === PHASE.GATE) setTimeout(() => mode === 'flight' && sound.say(text()), 3000);
+  else sound.say(text());
+}
 window.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) { lookKeys.add(e.key); if (mode === 'flight') e.preventDefault(); } });
 window.addEventListener('keyup', (e) => lookKeys.delete(e.key));
 
-main().catch((err) => {
+bootstrap().catch((err) => {
   console.error(err);
   hud.overlay(`Hiba történt indításkor:\n${err.message || err}`);
 });
 
+/** Főmenü, majd a játék indítása a választott reptérrel, légitársasággal és géppel. */
+async function bootstrap() {
+  const q = new URLSearchParams(location.search);
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('menuSel') || '{}'); } catch { /* üres */ }
+  const pick = (v, ok, fallback) => (v && ok(v) ? v : fallback);
+  const defaults = {
+    from: pick(q.get('from')?.toUpperCase() || saved.from, (v) => airports[v], 'LHBP'),
+    to: pick(q.get('to')?.toUpperCase() || saved.to, (v) => airports[v], 'EGLL'),
+    airline: pick(q.get('airline') || saved.airline, (v) => airlineData[v], 'rj'),
+    aircraft: pick(q.get('aircraft') || saved.aircraft, (v) => aircraftData[v], 'a320'),
+  };
+  const sel = await showMenu({ airports, airlines: airlineData, aircraft: aircraftData, soundOn: sound.enabled, defaults });
+  depCode = sel.from;
+  arrCode = sel.to;
+  airlineId = sel.airline;
+  aircraftId = sel.aircraft;
+  graphics = loadGraphicsLevel();
+  sound.start();
+  sound.setEnabled(sel.sound);
+  await main();
+}
+
 async function main() {
   cfg = aircraftData[aircraftId];
+  airline = airlineData[airlineId];
+  FLIGHT_NO = `${airline.code} ${100 + ((depCode.charCodeAt(1) * 31 + arrCode.charCodeAt(2) * 17) % 900)}`;
   depAp = airports[depCode];
   arrAp = airports[arrCode];
   if (!cfg || !depAp || !arrAp) throw new Error('Ismeretlen gép vagy reptér az URL-ben.');
@@ -98,6 +141,7 @@ function startTerminal(tmode) {
     dest: arrAp,
     aircraft: cfg,
     flightNo: FLIGHT_NO,
+    airline,
     seat: SEAT,
     gate: GATE,
     mode: tmode,
@@ -108,6 +152,7 @@ function startTerminal(tmode) {
     $('term-click').style.display = locked || mode !== 'terminal' ? 'none' : 'flex';
   };
   $('term-click').style.display = 'flex';
+  sound.setBus('terminal');
   updateGoal();
 }
 
@@ -137,7 +182,8 @@ function showPassCard() {
   $('pass-route').textContent = `${depAp.city} (${depAp.iata}) → ${arrAp.city} (${arrAp.iata})`;
   $('pass-gate').textContent = GATE;
   $('pass-seat').textContent = `${SEAT} (ablak)`;
-  $('pass-aircraft').textContent = cfg.name;
+  $('pass-aircraft').textContent = `${airline.name} · ${cfg.name}`;
+  $('pass-card').style.borderLeftColor = airline.primary;
   const c = $('pass-card');
   c.classList.add('show');
   setTimeout(() => c.classList.remove('show'), 6000);
@@ -166,12 +212,15 @@ function useInteractable(it) {
   if (s.busy) return;
   if (it.id === 'checkin') {
     s.pass = true;
+    sound.cue('ding');
     hud.toast('A check-in kész. Itt a beszállókártyád.', 4000);
     showPassCard();
     updateGoal();
   } else if (it.id === 'security') {
     if (!s.pass) return hud.toast('Előbb a check-in pulthoz kell menned, a beszállókártyád nélkül nem engednek át.', 4500);
+    sound.cue('beep');
     runProgress(2600, () => {
+      sound.cue('ding');
       terminal.openSecurity();
       hud.toast('Az ellenőrzésen átjutottál. A kapuk kinyíltak, mehetsz a csarnokba.', 4500);
       updateGoal();
@@ -183,6 +232,8 @@ function useInteractable(it) {
     if (!s.security) return hud.toast('A biztonsági ellenőrzés kimaradt. Előbb oda menj.', 4500);
     runProgress(1500, () => {
       terminal.openGate();
+      sound.cue('ding');
+      sound.say(`Tisztelt utasaink! A ${arrAp.city} felé induló ${FLIGHT_NO} számú járat beszállása megkezdődött. Kérjük, a beszállókártyájukat készítsék elő.`);
       hud.toast(`A ${GATE} kapu kinyílt. Mehetsz a beszállóhídon a gépre.`, 5000);
       updateGoal();
     });
@@ -193,6 +244,7 @@ function useInteractable(it) {
   } else if (it.id === 'passport') {
     runProgress(2200, () => {
       terminal.openPassport();
+      sound.cue('ding');
       hud.toast('Az útlevél rendben. Az ellenőrző kapuk kinyíltak, mehetsz tovább.', 4500);
       updateGoal();
     });
@@ -203,6 +255,7 @@ function useInteractable(it) {
 
 function leaveAirport() {
   mode = 'done';
+  sound.cue('ding');
   player.unlock();
   $('term-click').style.display = 'none';
   $('end-title').textContent = 'Megérkeztél!';
@@ -250,6 +303,7 @@ async function board() {
   await sampleRunwayGround(f.viewer.scene, depGround);
   hud.overlay('');
   running = true;
+  sound.setBus('flight');
   hud.toast('Jó repülést! Egérhúzással vagy a nyilakkal körbenézhetsz az utastérben · 1/2/3 nézet · T időgyorsítás · L ugrás a leszállásig', 8000);
 }
 
@@ -323,11 +377,12 @@ async function initFlight() {
   const rig = new CameraRig(viewer, cfg);
   const overlay = new InteriorOverlay($('interior-host'), {
     routeText: `${depAp.icao} → ${arrAp.icao}`,
+    airline,
     pixelRatio: GRAPHICS[graphics].resolutionScale,
   });
   const credit = aircraft.usedPlaceholder ? 'Ideiglenes, saját készítésű modell' : cfg.credit || '';
   hud.setStatic({
-    aircraftName: cfg.name,
+    aircraftName: `${airline.name} · ${cfg.name}`,
     depAirport: depAp,
     arrAirport: arrAp,
     depEnd: plan.dep.ident,
@@ -425,6 +480,7 @@ function waitForTiles(tileset, timeoutMs) {
 
 // ====================================================================== billentyűk
 function cycleGraphics() {
+  if (!flight && !terminal) return;
   graphics = GRAPHICS_ORDER[(GRAPHICS_ORDER.indexOf(graphics) + 1) % GRAPHICS_ORDER.length];
   const g = GRAPHICS[graphics];
   terminal?.setPixelRatio(g.resolutionScale);
@@ -440,6 +496,10 @@ function onKey(e) {
   const k = e.key.toLowerCase();
   if (k === 'f') {
     showFps = !showFps;
+    return;
+  }
+  if (k === 'm') {
+    hud.toast(sound.toggle() ? 'Hang: be' : 'Hang: ki', 1500);
     return;
   }
   if (k === 'g' && mode !== 'boarding') {
@@ -468,6 +528,7 @@ function onKey(e) {
     paused = !paused;
   } else if (k === 'r') {
     simT = 0;
+    announced.clear();
     endShown = false;
     $('arrive-prompt').style.display = 'none';
     hud.toast('Újraindítás');
@@ -491,6 +552,7 @@ function loop(now) {
     if (mode === 'terminal' && terminal) {
       player.update(dtReal);
       terminal.update(dtReal, player.pos.x, player.pos.z);
+      sound.terminalTick(dtReal, { x: player.pos.x, z: player.pos.z, moving: player.locked && Math.hypot(player.vel.x, player.vel.y) > 0.5, running: player.keys.has('ShiftLeft') || player.keys.has('ShiftRight') });
       goalT += dtReal;
       if (goalT > 0.5) {
         goalT = 0;
@@ -509,6 +571,10 @@ function loop(now) {
       }
       if (running && !paused && !busy) simT = Math.min(plan.durationS, simT + dtReal * timeScale);
       updateScene(dtReal);
+      if (running) {
+        sound.flightTick(dtReal, { phase: st.phase, speed: st.v, view: flight.rig.mode, timeScale: paused ? 1 : timeScale });
+        announce(st.phase);
+      }
       flight.viewer.render();
       flight.overlay.tick(dtReal, {
         pitch: st.pitch, roll: st.roll, hdg: st.hdg,

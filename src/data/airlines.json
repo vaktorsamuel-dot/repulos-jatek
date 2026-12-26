@@ -1,0 +1,11 @@
+{
+  "_megjegyzes": "Csak név, kód és közelítő színek (logó nélkül). primary: fő szín (jelzések, egyenruha), seat: az ülések huzata az utastérben. Új légitársaság felvétele: új bejegyzés, kód nem kell hozzá.",
+  "rj": { "name": "Repülős Játék Air", "code": "RJ", "primary": "#143b6b", "secondary": "#ffc61a", "seat": "#24466e" },
+  "wizz": { "name": "Wizz Air", "code": "W6", "primary": "#c6007e", "secondary": "#ffffff", "seat": "#7b1050" },
+  "ba": { "name": "British Airways", "code": "BA", "primary": "#1b2b6b", "secondary": "#d1232a", "seat": "#283a78" },
+  "lh": { "name": "Lufthansa", "code": "LH", "primary": "#0b2a5b", "secondary": "#ffb900", "seat": "#1c3f7a" },
+  "af": { "name": "Air France", "code": "AF", "primary": "#0a2c6c", "secondary": "#e2001a", "seat": "#233a6e" },
+  "klm": { "name": "KLM", "code": "KL", "primary": "#00a1de", "secondary": "#ffffff", "seat": "#1d6f98" },
+  "tk": { "name": "Turkish Airlines", "code": "TK", "primary": "#c8102e", "secondary": "#ffffff", "seat": "#7a1624" },
+  "fr": { "name": "Ryanair", "code": "FR", "primary": "#073590", "secondary": "#f1c933", "seat": "#0f3f9c" }
+}

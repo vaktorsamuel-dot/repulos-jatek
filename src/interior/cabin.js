@@ -66,7 +66,7 @@ function wallTexture(windowed) {
 /**
  * @param {{seed?:number, passengers?:boolean, mySeat?:{row:number,letter:string}, fill?:number}} o
  */
-export function buildCabinInterior({ seed = 7, passengers = true, mySeat = { row: 12, letter: 'A' }, fill = 0.78 } = {}) {
+export function buildCabinInterior({ seed = 7, passengers = true, mySeat = { row: 12, letter: 'A' }, fill = 0.78, airline = null } = {}) {
   const group = new THREE.Group();
   const colliders = [];
   const disposables = [];
@@ -164,7 +164,7 @@ export function buildCabinInterior({ seed = 7, passengers = true, mySeat = { row
   const backG = new THREE.BoxGeometry(0.46, 0.66, 0.1);
   const headG = new THREE.BoxGeometry(0.3, 0.17, 0.09);
   const baseG = new THREE.BoxGeometry(0.4, 0.43, 0.4);
-  const fabric = mat(0x24466e, { roughness: 0.95 });
+  const fabric = mat(airline ? new THREE.Color(airline.seat) : 0x24466e, { roughness: 0.95 });
   const headM = mat(0xa7b2c2, { roughness: 0.95 });
   const baseM = mat(0x1b1f25, { roughness: 0.7 });
   const cushions = new THREE.InstancedMesh(cushionG, fabric, seatCount);
@@ -213,9 +213,10 @@ export function buildCabinInterior({ seed = 7, passengers = true, mySeat = { row
         crowd.addPerson({ x: CABIN.seatX[L], z: rowZ(r) + 0.04, y: -0.38, yaw: 0, seated: true });
       }
     }
+    const uni = airline ? new THREE.Color(airline.primary).getHex() : 0x1d3a8a;
     // két légiutas-kísérő a folyosón: az ajtónál és a konyhánál
-    crowd.addPerson({ x: 0.15, z: -1.4, yaw: Math.PI * 0.5, role: 'staff', shirt: 0x1d3a8a, pants: 0x1d3a8a });
-    crowd.addPerson({ x: -0.1, z: CABIN.rearZ - 2.0, yaw: Math.PI, role: 'staff', shirt: 0x1d3a8a, pants: 0x1d3a8a });
+    crowd.addPerson({ x: 0.15, z: -1.4, yaw: Math.PI * 0.5, role: 'staff', shirt: uni, pants: uni });
+    crowd.addPerson({ x: -0.1, z: CABIN.rearZ - 2.0, yaw: Math.PI, role: 'staff', shirt: uni, pants: uni });
     crowd.finalize();
   }
 
