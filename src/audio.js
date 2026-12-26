@@ -92,6 +92,33 @@ export class Sound {
     this.rumbleGain.gain.value = 0;
     this.rumble.connect(this.rumbleFilter).connect(this.rumbleGain).connect(this.flightBus);
 
+    // ---- időjárás: eső és turbulencia (a repülés buszán, így a belső nézetben tompítva szól)
+    this.rain = noise();
+    const rhp = ctx.createBiquadFilter();
+    rhp.type = 'highpass';
+    rhp.frequency.value = 1200;
+    const rlp = ctx.createBiquadFilter();
+    rlp.type = 'lowpass';
+    rlp.frequency.value = 7000;
+    this.rainGain = ctx.createGain();
+    this.rainGain.gain.value = 0;
+    this.rain.connect(rhp).connect(rlp).connect(this.rainGain).connect(this.flightBus);
+    this.turb = noise();
+    const tlp = ctx.createBiquadFilter();
+    tlp.type = 'lowpass';
+    tlp.frequency.value = 180;
+    this.turbGain = ctx.createGain();
+    this.turbGain.gain.value = 0;
+    this.turb.connect(tlp).connect(this.turbGain).connect(this.flightBus);
+    this.creak = noise();
+    this.creakFilter = ctx.createBiquadFilter();
+    this.creakFilter.type = 'bandpass';
+    this.creakFilter.frequency.value = 420;
+    this.creakFilter.Q.value = 6;
+    this.creakGain = ctx.createGain();
+    this.creakGain.gain.value = 0;
+    this.creak.connect(this.creakFilter).connect(this.creakGain).connect(this.flightBus);
+
     // ---- terminál: zsivaj, forgalom, szél
     this.termBus = ctx.createGain();
     this.termBus.gain.value = 0;
@@ -204,6 +231,18 @@ export class Sound {
     this._set(this.roarGain.gain, th * th * 0.34 * quiet, 0.3);
     this._set(this.windGain.gain, Math.min(1, speed / 230) ** 2 * 0.22 * quiet, 0.3);
     this._set(this.rumbleGain.gain, ground ? Math.min(1, speed / 60) * 0.4 : 0, 0.2);
+  }
+
+  /** Eső és turbulencia hangja (0–1 szint); a repülés közben képkockánként hívva. */
+  weatherTick(dt, { rain = 0, turb = 0 }) {
+    if (!this.ctx || this.chain !== 'flight') return;
+    this._set(this.rainGain.gain, rain * 0.3, 0.4);
+    this._set(this.turbGain.gain, turb * 0.9, 0.25);
+    // a hullámzó recsegés a turbulencia erősödésével
+    this._creakT = (this._creakT || 0) + dt;
+    const wob = 0.5 + 0.5 * Math.sin(this._creakT * 2.3 + Math.sin(this._creakT * 0.7) * 2);
+    this._set(this.creakGain.gain, turb * turb * wob * 0.05, 0.1);
+    this._set(this.creakFilter.frequency, 330 + 260 * Math.sin(this._creakT * 0.9), 0.2);
   }
 
   /** Rövid jelzőhang. kind: 'ding' (csengő), 'beep' (sípolás), 'chime' (utastér-bemondás előtt) */

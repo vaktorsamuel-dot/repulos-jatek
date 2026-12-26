@@ -35,6 +35,11 @@
           <label>Ülés<select id="m-seat-letter"></select></label>
           <label>Sor<select id="m-seat-row"></select></label>
         </div>
+        <div class="m-pair">
+          <label>Napszak (a célreptéren, helyi idő szerint)<select id="m-tod"></select></label>
+          <label>Időjárás<select id="m-wx"></select></label>
+        </div>
+        <div class="m-row"><span>Turbulencia</span><label class="chk"><input type="checkbox" id="m-turb" /> be (rázkódás és zúgás)</label></div>
         <div class="m-row"><span>Grafika</span><div id="m-graphics"></div></div>
         <div class="m-row"><span>Hang</span><label class="chk"><input type="checkbox" id="m-sound" /> be (M: ki/be játék közben)</label></div>
         <div id="m-info"></div>
@@ -48,6 +53,7 @@
       <div id="route-head"><b id="route-title"></b><button id="route-close" aria-label="Bezár">×</button></div>
       <div id="route-info"><div id="route-rem"></div><div id="route-time"></div><div id="route-bar"><div></div></div><div id="route-alt"></div><small>N – térkép bezárása</small></div>
     </div>
+    <div id="rain-host"><canvas id="rain-canvas"></canvas></div>
     <div id="three-host"></div>
     <div id="cesium"></div>
     <div id="interior-host"></div>

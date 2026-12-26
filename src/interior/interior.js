@@ -8,11 +8,12 @@ import { buildCabinInterior, seatEye } from './cabin.js';
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.05, ...o });
 
 function addLights(scene, warm = false) {
-  scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-  scene.add(new THREE.HemisphereLight(warm ? 0xfff0dc : 0xdfe9f5, 0x40454c, 2.2));
+  const a = new THREE.AmbientLight(0xffffff, 0.8);
+  const h = new THREE.HemisphereLight(warm ? 0xfff0dc : 0xdfe9f5, 0x40454c, 2.2);
   const d = new THREE.DirectionalLight(warm ? 0xfff4e6 : 0xffffff, 1.6);
   d.position.set(0.3, 1, 0.6);
-  scene.add(d);
+  scene.add(a, h, d);
+  return [a, h, d].map((light) => ({ light, base: light.intensity }));
 }
 
 // ------------------------------------------------------------------ pilótafülke
@@ -226,12 +227,19 @@ function buildCockpit(routeText) {
 /** Az utastér az ülésből nézve: a szem az origóban van, az ablakok átlátszóak (azon át látszik a Cesium). */
 function buildSeatView(seat, airline) {
   const scene = new THREE.Scene();
-  addLights(scene, true);
+  const lights = addLights(scene, true);
   const cab = buildCabinInterior({ seed: 9, mySeat: seat, airline });
   const eye = seatEye(seat.row, seat.letter);
   cab.group.position.set(-eye.x, -eye.y, -eye.z);
   scene.add(cab.group);
-  return { scene, dispose: () => cab.dispose() };
+  const lamps = [];
+  cab.group.traverse((o) => { if (o.material?.userData?.lamp) lamps.push(o.material); });
+  /** Fényszint (1 = nappal, kisebb = éjszakai tompítás): a lámpák és a megvilágítás együtt halványodnak. */
+  const setLevel = (f) => {
+    for (const l of lights) l.light.intensity = l.base * f;
+    for (const m of lamps) m.color.setRGB(1 * (0.25 + 0.75 * f), 0.965 * (0.25 + 0.75 * f), 0.88 * (0.25 + 0.75 * f));
+  };
+  return { scene, dispose: () => cab.dispose(), setLevel };
 }
 
 // ------------------------------------------------------------------ a réteg
@@ -270,6 +278,12 @@ export class InteriorOverlay {
     if (yaw === this.look.yaw && pitch === this.look.pitch) return;
     this.look.yaw = yaw;
     this.look.pitch = pitch;
+    this.dirty = true;
+  }
+
+  /** Az utastér fényszintje (éjszaka halványabb). */
+  setLightLevel(f) {
+    this.cabin.setLevel(f);
     this.dirty = true;
   }
 

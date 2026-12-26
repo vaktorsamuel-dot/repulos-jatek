@@ -9,6 +9,7 @@ import { Sound } from './audio.js';
 import { showMenu, SEAT_KIND, parseSeat } from './ui/menu.js';
 import { recordTrip, renderLog, initLogUi } from './ui/logbook.js';
 import { RouteMap } from './ui/routemap.js';
+import { Environment, TOD, WX } from './flight/environment.js';
 import { showStart } from './ui/start.js';
 import { setControls, toggleControls, initControls } from './ui/controls.js';
 import { planFlight, sampleAt, PHASE } from './flight/sim.js';
@@ -30,6 +31,7 @@ let FLIGHT_NO = 'RJ 2026';
 let GATE = 'A1';
 let flights = null;
 let SEAT = '12A', SEAT_ROW = 12, SEAT_LETTER = 'A', PLAYER_NAME = '';
+let TOD_ID = 'noon', WX_ID = 'clear', TURB_ON = false, env = null;
 let routeMap = null, jumpedTrip = false, tripLogged = false;
 
 const $ = (id) => document.getElementById(id);
@@ -103,6 +105,9 @@ async function bootstrap() {
     stage: q.get('stage') || 'terminal', // a kezdő szint nem öröklődik: frissítés után a „reptér előtt” az alap
     name: (q.get('name') ?? saved.name ?? '').slice(0, 24),
     seat: q.get('seat') || saved.seat || '12A',
+    tod: pick(q.get('tod') || saved.tod, (v) => TOD[v], 'noon'),
+    wx: pick(q.get('wx') || saved.wx, (v) => WX[v], 'clear'),
+    turb: q.has('turb') ? q.get('turb') === '1' : !!saved.turb,
   };
   initControls();
   initLogUi((icao) => airports[icao]?.iata || icao);
@@ -118,6 +123,9 @@ async function bootstrap() {
   SEAT_LETTER = seat.letter;
   SEAT = `${seat.row}${seat.letter}`;
   PLAYER_NAME = (sel.name || '').trim();
+  TOD_ID = sel.tod in TOD ? sel.tod : 'noon';
+  WX_ID = sel.wx in WX ? sel.wx : 'clear';
+  TURB_ON = !!sel.turb;
   jumpedTrip = ['cruise', 'final', 'arrival', 'exit'].includes(startStage); // a levegőből kezdett út ugrásnak számít
   graphics = loadGraphicsLevel();
   sound.start();
@@ -285,6 +293,9 @@ async function jumpStage(id, idx, cur) {
   u.searchParams.set('stage', id);
   u.searchParams.set('name', PLAYER_NAME);
   u.searchParams.set('seat', SEAT);
+  u.searchParams.set('tod', TOD_ID);
+  u.searchParams.set('wx', WX_ID);
+  u.searchParams.set('turb', TURB_ON ? '1' : '0');
   location.href = u.toString();
 }
 
@@ -606,6 +617,11 @@ async function initFlight() {
     airline,
     pixelRatio: GRAPHICS[graphics].resolutionScale,
   });
+  env = new Environment({
+    viewer, tileset, model: aircraft.model, tod: TOD_ID, wx: WX_ID, turb: TURB_ON,
+    parkedS: plan.parkedIndex * plan.dt, arrLon: arrAp.lon,
+    rainCanvas: $('rain-canvas'), interiorHost: $('interior-host'), drops: GRAPHICS[graphics].figures >= 28 ? 170 : 90,
+  });
   const credit = aircraft.usedPlaceholder ? 'Ideiglenes, saját készítésű modell' : cfg.credit || '';
   hud.setStatic({
     aircraftName: `${airline.name} · ${cfg.name}`,
@@ -636,7 +652,7 @@ function setView(m) {
 }
 
 function updateScene(dtReal) {
-  const { viewer, aircraft, rig, tmp } = flight;
+  const { viewer, aircraft, rig, tmp, overlay } = flight;
   sampleAt(plan, simT, st);
   // Hibás érték (NaN) esetén a gép az utolsó jó helyén marad, a játék nem áll le.
   if (POSE_KEYS.every((k) => Number.isFinite(st[k]))) {
@@ -653,6 +669,12 @@ function updateScene(dtReal) {
   if (Number.isFinite(alt)) lastAlt = alt;
   else alt = lastAlt; // sosem engedünk NaN magasságot a kamerához és a modellhez
 
+  // napszak, időjárás, rázkódás (a rázkódás a gép pózát mozgatja: kívülről, a fülkéből és az ülésből is látszik)
+  if (env) {
+    const sh = env.update(dtReal, simT, { lat: st.lat, lon: st.lon, agl: Math.max(0, st.h), speed: st.v, view: rig.mode }, overlay);
+    if (Number.isFinite(sh.pitch + sh.roll + sh.heave)) { st.pitch += sh.pitch; st.roll += sh.roll; alt += sh.heave; }
+    sound.weatherTick(dtReal, { rain: env.rainLevel, turb: env.turbLevel });
+  }
   Cesium.Cartesian3.fromDegrees(st.lon, st.lat, alt, Cesium.Ellipsoid.WGS84, tmp.pos);
   tmp.hpr.heading = Cesium.Math.toRadians(st.hdg - 90); // Cesium: 0 = kelet felé néz
   tmp.hpr.pitch = Cesium.Math.toRadians(st.pitch);

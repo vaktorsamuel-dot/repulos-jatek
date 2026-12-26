@@ -100,7 +100,9 @@ export function buildCabinInterior({ seed = 7, passengers = true, mySeat = { row
   ceil.position.set(0, H, midZ);
   add(ceil);
   // világító csík a mennyezeten
-  const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.28, len - 3), new THREE.MeshBasicMaterial({ color: 0xfff6e0, toneMapped: false }));
+  const stripMat = new THREE.MeshBasicMaterial({ color: 0xfff6e0, toneMapped: false });
+  stripMat.userData.lamp = true; // éjszaka halványodik (lásd InteriorOverlay.setLightLevel)
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.28, len - 3), stripMat);
   strip.rotation.x = Math.PI / 2;
   strip.position.set(0, H - 0.01, midZ);
   add(strip);

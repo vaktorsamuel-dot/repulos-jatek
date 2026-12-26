@@ -85,6 +85,14 @@ Repó: https://github.com/vaktorsamuel-dot/repulos-jatek
 - **Név és ülés:** a menüben megadható a neved és az ülés (A–F betű, 1–30. sor). A név és az ülés a beszállókártyán látszik, a célképernyőn az ülés a tényleges hely: a megadott soron lehet leülni, és a repülés közben abból a pozícióból nézel körül (jobb oldali ülésnél a jobb ablak, a középső és a folyosói ülésnél a törzs belsejéből, az ablak felé nézve a külső nézet).
 - Az „Ugrás” (J) a visszafelé ugráskor megtartja a nevet és az ülést.
 
+## Napszak, időjárás, turbulencia (ellenőrzésre vár)
+- Menü: napszak (reggel, dél, naplemente, éjszaka), időjárás (tiszta, felhős, eső, köd), külön turbulencia-kapcsoló. A menü kiírja a becsült helyi napidőt az indulásnál és az érkezésnél.
+- A napszak a **célreptéren, helyi napidő szerint** értendő: a repülés órája úgy indul, hogy megérkezéskor a célon a választott napszak legyen (ősz-napéjegyenlőségi dátummal, hogy mindenhol ~12 óra legyen a nappal). A nap a repülés alatt végigjárja a pályát, ezért az indulásnál egy hosszú úton más lehet a napszak.
+- A Google csempék fotók, a fény és az árnyék bele van sütve, ezért a napszakot színezéssel oldottam meg: sötétítés, kékes éjszaka, meleg naplemente; felhős/eső/köd: szürkítés, borult égbolt és távolsági köd. Kívülről, a pilótafülkéből és az ülésből is ugyanez látszik.
+- Eső: hang, ferde esőcsíkok a képen, sötétebb, szürkébb táj, enyhe rázkódás. Turbulencia: dübörgés és recsegés, a gép pózát (dőlés, bólintás, függőleges mozgás) hullámzó rázza, az utastér rétege is rezeg.
+- Éjszaka az utastér fényei (lámpasor és megvilágítás) 80%-ig halványodnak.
+- Nem valósítható meg szépen, ezért nincs: éjszakai városfények és kivilágított ablakok (a textúrákban nincsenek), a sütött árnyékok követése, önálló felhőalakzatok (a „felhős” borult, szürke ég), esőcseppek az ablaküvegen.
+
 ## HÁTRA
 
 1. **A belső próbarésze** (2. lépés, jóváhagyásra vár): csak a check-in csarnok és 2–3 Rocketbox figura a Rocketbox saját animációival; a teljes terminálra csak jóváhagyásoddal terjesztem ki. A teljes terv:

@@ -1,5 +1,6 @@
 // Főmenü: indulási reptér, cél, légitársaság, gép, grafika, hang. Egy ígéretet ad vissza, ami a Start gombra teljesül.
 import { planFlight } from '../flight/sim.js';
+import { TOD, TOD_ORDER, WX, WX_ORDER, localTimes } from '../flight/environment.js';
 import { GRAPHICS, GRAPHICS_ORDER, loadGraphicsLevel } from '../perf.js';
 
 const $ = (id) => document.getElementById(id);
@@ -45,6 +46,9 @@ export function showMenu({ airports, airlines, aircraft, soundOn, defaults }) {
     fill($('m-seat-letter'), SEAT_LETTERS, seat0.letter);
     fill($('m-seat-row'), Array.from({ length: 30 }, (_, i) => [String(i + 1), `${i + 1}. sor`]), String(seat0.row));
     $('m-name').value = sel.name || '';
+    fill($('m-tod'), TOD_ORDER.map((k) => [k, TOD[k].label]), sel.tod in TOD ? sel.tod : 'noon');
+    fill($('m-wx'), WX_ORDER.map((k) => [k, WX[k].label]), sel.wx in WX ? sel.wx : 'clear');
+    $('m-turb').checked = !!sel.turb;
 
     const gb = $('m-graphics');
     gb.innerHTML = '';
@@ -69,6 +73,9 @@ export function showMenu({ airports, airlines, aircraft, soundOn, defaults }) {
       sel.aircraft = $('m-aircraft').value;
       sel.seat = `${$('m-seat-row').value}${$('m-seat-letter').value}`;
       sel.name = $('m-name').value.trim().slice(0, 24);
+      sel.tod = $('m-tod').value;
+      sel.wx = $('m-wx').value;
+      sel.turb = $('m-turb').checked;
       const same = sel.from === sel.to;
       $('m-start').disabled = same;
       if (same) {
@@ -79,12 +86,13 @@ export function showMenu({ airports, airlines, aircraft, soundOn, defaults }) {
         const p = planFlight(airports[sel.from], airports[sel.to], aircraft[sel.aircraft]?.performance);
         const km = Math.round(p.totalDistM / 1000);
         const min = Math.round(p.durationS / 60);
-        $('m-info').textContent = `Útvonal: ${airports[sel.from].iata} → ${airports[sel.to].iata} · ${km.toLocaleString('hu-HU')} km · repülési idő kb. ${Math.floor(min / 60)} óra ${min % 60} perc (időgyorsítással rövidebb)`;
+        const lt = localTimes(sel.tod, airports[sel.from].lon, airports[sel.to].lon, p.parkedIndex);
+        $('m-info').textContent = `Útvonal: ${airports[sel.from].iata} → ${airports[sel.to].iata} · ${km.toLocaleString('hu-HU')} km · repülési idő kb. ${Math.floor(min / 60)} óra ${min % 60} perc (időgyorsítással rövidebb)\nHelyi napidő kb.: indulás ${lt.dep}, érkezés ${lt.arr} (a napállás szerint, nem időzóna-óra)`;
       } catch {
         $('m-info').textContent = '';
       }
     };
-    for (const id of ['m-from', 'm-to', 'm-airline', 'm-aircraft', 'm-stage', 'm-seat-letter', 'm-seat-row']) $(id).onchange = info;
+    for (const id of ['m-from', 'm-to', 'm-airline', 'm-aircraft', 'm-stage', 'm-seat-letter', 'm-seat-row', 'm-tod', 'm-wx', 'm-turb']) $(id).onchange = info;
     $('m-name').oninput = info;
     $('m-sound').onchange = () => { sel.sound = $('m-sound').checked; };
     mark();
@@ -93,7 +101,7 @@ export function showMenu({ airports, airlines, aircraft, soundOn, defaults }) {
     $('m-start').onclick = () => {
       info();
       localStorage.setItem('graphics', sel.graphics);
-      localStorage.setItem('menuSel', JSON.stringify({ from: sel.from, to: sel.to, airline: sel.airline, aircraft: sel.aircraft, name: sel.name, seat: sel.seat }));
+      localStorage.setItem('menuSel', JSON.stringify({ from: sel.from, to: sel.to, airline: sel.airline, aircraft: sel.aircraft, name: sel.name, seat: sel.seat, tod: sel.tod, wx: sel.wx, turb: sel.turb }));
       $('menu').style.display = 'none';
       resolve(sel);
     };
