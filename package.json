@@ -9,6 +9,7 @@
     "sim:check": "node scripts/sim-check.mjs",
     "model:placeholder": "node scripts/make-placeholder.mjs",
     "model:check": "node scripts/glb-check.mjs",
+    "direction:check": "node scripts/direction-check.mjs",
     "terminal:check": "node scripts/terminal-check.mjs"
   },
   "dependencies": {
