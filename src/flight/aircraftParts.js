@@ -222,8 +222,15 @@ export class AircraftParts {
     else if (ph === PHASE.HOLD) flapT = 0.55;
     else if (ph === PHASE.ROLLOUT) flapT = 1;
     else flapT = 0;
-    const rateG = snap ? 9 : Math.max(0, dtSim) / 9; // ~9 mp a futómű mozgása
-    const rateF = snap ? 9 : Math.max(0, dtSim) / 14;
+    // kézi vezetésnél a játékos B / V billentyűje adja a célértéket (a mozgás valós időben, ugyanolyan sebességgel)
+    let dtMove = Math.max(0, dtSim);
+    if (this.override) {
+      gearT = this.override.gear ? 1 : 0;
+      flapT = this.override.flap;
+      dtMove = dtSim > 0 ? Math.min(dtSim, 0.1) : 0.033;
+    }
+    const rateG = snap ? 9 : dtMove / 9; // ~9 mp a futómű mozgása
+    const rateF = snap ? 9 : dtMove / 14;
     const gt = 1 - gearT; // retract cél (0 kinn, 1 bent)
     const cur = 1 - this.gear;
     const nr = cur + Math.max(-rateG, Math.min(rateG, gt - cur));

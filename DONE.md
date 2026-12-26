@@ -107,6 +107,14 @@ Repó: https://github.com/vaktorsamuel-dot/repulos-jatek
 - **Földi szolgálat a kapunál** (`groundOps.js`, `groundModels.js`): tankautó tömlővel a szárnyhoz, poggyászvonat (vontató és három megrakott kocsi), szalagos rakodó a teherajtónál, rudas hátratoló vontató és négy földi dolgozó. A kapuállás 25 mp-ről 50 mp-re nőtt: közben a rakodó, a poggyászvonat és a tankautó elhúzódik a gép útjából, a vontató odagurul, a hátratolásnál ténylegesen a géphez kapcsolva tolja, a végén (8 mp-es pihenő) leválik és elhúzódik, a dolgozó vele megy.
 - Nem készült: földi szolgálat az érkezési kapunál és a terminálból látható gépeknél; a kiegészítők formája egyszerűsített (nem fényképszerű).
 
+## Vezetett kézi repülés (ellenőrzésre vár)
+- **P**: váltás kézi vezetés és robotpilóta között (alapból robotpilóta). A váltás sima: kézi módban az eltérések 0-ról indulnak, visszaváltáskor a gép fokozatosan visszatér az útvonalra.
+- Kézi mód: W/S emelkedés/süllyedés, A/D kanyar, Shift/Z gáz fel/le, B futómű, V fékszárny (0→1→2→teljes), K a kis térkép nagyítása. A gép a **tervezett útvonalra épül** (nincs szabad repülés, nincs teljes fizika): a játékos eltéréseket ad az útvonal fölé egy folyosón belül (marad ±300 m / ±250 m utazásnál, a leszállásnál a küszöb felé ±24 m-ig szűkül), a szélénél a gép finoman visszaterel.
+- Felszállás: a gép a vonalon gurul, a felemelést W-vel te végzed (a felemelkedési sebesség ~85%-ától). Ha nem húzod fel, magától felemelkedik. Leszállás: a letételt te végzed (a terv alapja a siklópálya), a végén pontszám (puhaság 50, tengelytől való eltérés 30, hossz 20; −10 fékszárny nélkül). Rossz megközelítésnél (nincs kint a futómű, túl magas/alacsony, túl gyors, nincs a tengelyben, túl nagy süllyedés, túlfutás) **átstartolás**: egyenesen emelkedik, majd a gép a leszállási útvonal elejére áll (ez egy ugrás).
+- Kis térkép a sarokban, iránymutató nyíl + rövid utasítás („Emelkedj”, „Fordulj balra”, „Engedd ki a futóművet”…), „itt kellene lenned” zöld pont a terv szerinti helyen. Az útvonaltérkép (N) háttere valódi világtérkép (Natural Earth II, a Cesium csomagból, nincs új letöltés), kézi módban a valódi gép és a terv szerinti pont külön látszik.
+- Időgyorsítás és L/J ugrás működik; kézi módban a talaj közelében (900 m alatt) az időgyorsítás automatikusan 1×.
+- Fájlok: `src/flight/manual.js`, `src/ui/minimap.js`, `src/ui/worldmap.js`.
+
 ## HÁTRA
 
 1. **A belső próbarésze** (2. lépés, jóváhagyásra vár): csak a check-in csarnok és 2–3 Rocketbox figura a Rocketbox saját animációival; a teljes terminálra csak jóváhagyásoddal terjesztem ki. A teljes terv:

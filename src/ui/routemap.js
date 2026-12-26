@@ -1,3 +1,4 @@
+import { loadWorld, drawWorldMercator } from './worldmap.js';
 // Útvonaltérkép: teljes képernyős réteg a repülés közben (N). Mercator-vetület, rács, az út, a gép helye, hátralévő táv és idő.
 const $ = (id) => document.getElementById(id);
 const R2D = 180 / Math.PI;
@@ -11,8 +12,9 @@ function hav(la1, lo1, la2, lo2) {
 
 export class RouteMap {
   /** @param {{plan:object, depAp:object, arrAp:object, airports:object, airline:object}} o */
-  constructor({ plan, depAp, arrAp, airports, airline }) {
+  constructor({ plan, depAp, arrAp, airports, airline, manual }) {
     this.plan = plan;
+    this.manual = manual;
     this.depAp = depAp;
     this.arrAp = arrAp;
     this.airline = airline;
@@ -44,6 +46,8 @@ export class RouteMap {
     this.airports = Object.entries(airports).filter(([k]) => !k.startsWith('_')).map(([k, a]) => ({ k, ...a }));
     this.unwrap = (lon) => { let x = lon; while (x - this.lon0 > 180) x -= 360; while (x - this.lon0 < -180) x += 360; return x; };
     $('route-close').onclick = () => this.toggle(false);
+    this.world = null;
+    loadWorld().then((w) => { this.world = w; if (this.open) this._t = 1; });
   }
 
   toggle(force) {
@@ -88,12 +92,14 @@ export class RouteMap {
     const X = (lon) => W / 2 + (this.unwrap(lon) - cx) * D2R * sc;
     const Y = (lat) => H / 2 + 30 * dpr - (merc(lat) - cyM) * sc;
     // háttér + rács
-    const g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#0b1730'); g.addColorStop(1, '#0a2a4a');
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#10305a'; c.fillRect(0, 0, W, H);
+    const rawX = (lon) => W / 2 + (lon - cx) * D2R * sc;
+    const latOfY = (y) => { const m = cyM + (H / 2 + 30 * dpr - y) / sc; return (2 * Math.atan(Math.exp(m)) - Math.PI / 2) * R2D; };
+    drawWorldMercator(c, this.world, H, rawX, latOfY, cx - (W / 2 / sc) * R2D, cx + (W / 2 / sc) * R2D);
+    c.fillStyle = 'rgba(6,16,34,0.30)'; c.fillRect(0, 0, W, H); // a térkép fölé sötét fátyol, hogy az útvonal jól látsszon
     c.lineWidth = dpr;
-    c.strokeStyle = 'rgba(159,208,255,0.12)';
-    c.fillStyle = 'rgba(159,208,255,0.35)';
+    c.strokeStyle = 'rgba(220,235,255,0.22)';
+    c.fillStyle = 'rgba(235,245,255,0.7)';
     c.font = `${11 * dpr}px Helvetica, Arial, sans-serif`;
     const stepDeg = (maxLo - minLo) > 100 ? 30 : (maxLo - minLo) > 40 ? 10 : 5;
     for (let lo = Math.floor((minLo - 60) / stepDeg) * stepDeg; lo <= maxLo + 60; lo += stepDeg) {
@@ -145,7 +151,16 @@ export class RouteMap {
     const la = this.lats[kc] + (this.lats[j] - this.lats[kc]) * f;
     const px = X(lo), py = Y(la);
     const ang = Math.atan2(Y(this.lats[j]) - Y(this.lats[kc]), X(this.lons[j]) - X(this.lons[kc]));
-    c.save(); c.translate(px, py); c.rotate(Number.isFinite(ang) && j !== kc ? ang : 0);
+    const man = this.manual?.active && st && Number.isFinite(st.lat);
+    if (man) {
+      // kézi módban a zöld pont a terv szerinti hely, a sárga gép a valódi
+      c.fillStyle = 'rgba(80,255,140,0.95)'; c.strokeStyle = '#06210f'; c.lineWidth = 1.5 * dpr;
+      c.beginPath(); c.arc(px, py, 6 * dpr, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = '#fff'; c.font = `${11 * dpr}px Helvetica, Arial, sans-serif`; c.fillText('itt kellene lenned', px + 10 * dpr, py + 18 * dpr);
+    }
+    const ax = man ? X(st.lon) : px, ay = man ? Y(st.lat) : py;
+    const aang = man ? (st.hdg - 90) * Math.PI / 180 : ang;
+    c.save(); c.translate(ax, ay); c.rotate(Number.isFinite(aang) && (man || j !== kc) ? aang : 0);
     c.fillStyle = '#ffd24a'; c.strokeStyle = '#1a1a1a'; c.lineWidth = 1.5 * dpr;
     c.beginPath(); c.moveTo(16 * dpr, 0); c.lineTo(-11 * dpr, -10 * dpr); c.lineTo(-6 * dpr, 0); c.lineTo(-11 * dpr, 10 * dpr); c.closePath(); c.fill(); c.stroke();
     c.restore();
@@ -159,6 +174,7 @@ export class RouteMap {
     $('route-rem').textContent = `Hátralévő távolság: ${Math.round(remKm).toLocaleString('hu-HU')} km`;
     $('route-time').textContent = `Hátralévő idő: ${h} óra ${String(m).padStart(2, '0')} perc`;
     $('route-bar').firstElementChild.style.width = `${Math.round(ci * 100)}%`;
-    $('route-alt').textContent = st && Number.isFinite(st.altMsl) ? `Magasság: ${Math.round(st.altMsl * 3.28084).toLocaleString('hu-HU')} láb · Sebesség: ${Math.round((st.v || 0) * 1.94384)} csomó` : '';
+    const ref = this.manual?.active ? ` · Terv szerint: ${Math.round(this.plan.h[Math.round(cur)] * 3.28084).toLocaleString('hu-HU')} láb (talaj felett), ${Math.round(this.plan.v[Math.round(cur)] * 1.94384)} csomó` : '';
+    $('route-alt').textContent = st && Number.isFinite(st.altMsl) ? `Magasság: ${Math.round(st.altMsl * 3.28084).toLocaleString('hu-HU')} láb · Sebesség: ${Math.round((st.v || 0) * 1.94384)} csomó` + ref : '';
   }
 }

@@ -9,6 +9,8 @@ import { Sound } from './audio.js';
 import { showMenu, SEAT_KIND, parseSeat } from './ui/menu.js';
 import { recordTrip, renderLog, initLogUi } from './ui/logbook.js';
 import { RouteMap } from './ui/routemap.js';
+import { MiniMap } from './ui/minimap.js';
+import { ManualFlight, FLAP_LEVELS, FLAP_NAMES } from './flight/manual.js';
 import { Environment, TOD, WX } from './flight/environment.js';
 import { AircraftParts } from './flight/aircraftParts.js';
 import { GroundOps } from './flight/groundOps.js';
@@ -36,6 +38,9 @@ let flights = null;
 let SEAT = '12A', SEAT_ROW = 12, SEAT_LETTER = 'A', PLAYER_NAME = '';
 let BAG = null; // a játékos bőröndje: { color, hex, tag, checked }
 let TOD_ID = 'noon', WX_ID = 'clear', TURB_ON = false, env = null;
+let manual = null, mini = null, guideT = 0, lsTimer = 0, tsNoted = false;
+const held = new Set(); // lenyomva tartott kézi vezérlő billentyűk
+const bsc = {}; // a terv aktuális mintája (kézi módhoz)
 let routeMap = null, jumpedTrip = false, tripLogged = false;
 
 const $ = (id) => document.getElementById(id);
@@ -86,6 +91,11 @@ function announce(phase) {
 }
 window.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) { lookKeys.add(e.key); if (mode === 'flight') e.preventDefault(); } });
 window.addEventListener('keyup', (e) => lookKeys.delete(e.key));
+const HELD_CODES = new Set(['KeyW', 'KeyS', 'KeyA', 'KeyD', 'ShiftLeft', 'ShiftRight', 'KeyZ']);
+window.addEventListener('keydown', (e) => { if (HELD_CODES.has(e.code) && !e.metaKey && !e.ctrlKey && !e.altKey) held.add(e.code); });
+window.addEventListener('keyup', (e) => held.delete(e.code));
+window.addEventListener('blur', () => held.clear());
+$('ls-close').onclick = () => land('hide');
 
 bootstrap().catch((err) => {
   console.error(err);
@@ -218,6 +228,7 @@ async function applyStage(stage) {
     if (stage === 'cruise') {
       const i = plan.phase.findIndex((p) => p === PHASE.CRUISE);
       if (i > 0) simT = i * plan.dt;
+      manual?.jumped();
     } else if (stage === 'final') {
       await jumpToLanding();
     } else if ((stage === 'arrival' || arrStage) && mode === 'flight') {
@@ -225,6 +236,7 @@ async function applyStage(stage) {
       hud.overlay('Leszállás előkészítése…\nA célreptér tájának betöltése.');
       try { await ensureArrivalGround(); } finally { busy = false; hud.overlay(''); }
       simT = plan.parkedIndex * plan.dt;
+      manual?.jumped();
       await sleep(300);
       await deplane();
       if (arrStage && terminal) {
@@ -509,7 +521,10 @@ async function board() {
   document.body.classList.add('in-flight');
 
   const f = flight;
-  if (!routeMap) routeMap = new RouteMap({ plan, depAp, arrAp, airports, airline });
+  if (!manual) manual = new ManualFlight(plan, { vrMS: cfg.performance?.vrMS ?? 72 });
+  else manual.reset();
+  if (!routeMap) routeMap = new RouteMap({ plan, depAp, arrAp, airports, airline, manual });
+  if (!mini) mini = new MiniMap({ plan, manual, depAp, arrAp });
   f.viewerEl.style.visibility = 'visible';
   f.viewer.resize();
   f.rig.look.yaw = (f.rig.side * cfg.windowEye.yawDeg * Math.PI) / 180;
@@ -525,9 +540,11 @@ async function board() {
   groundReady = true; // a gép csak a talajmagasság megmérése után jelenik meg, így nem ugrik és nem esik
   hud.overlay('');
   running = true;
+  $('mini-map').classList.add('on');
+  $('guide').classList.add('on');
   sound.setBus('flight');
   setControls('flight');
-  hud.toast('Jó repülést! Egérhúzással vagy a nyilakkal körbenézhetsz az utastérben · 1/2/3 nézet · T időgyorsítás · L ugrás a leszállásig', 8000);
+  hud.toast('Jó repülést! Egérhúzással vagy a nyilakkal körbenézhetsz az utastérben · 1/2/3 nézet · T időgyorsítás · L ugrás a leszállásig · P kézi vezetés / robotpilóta', 8000);
 }
 
 // ====================================================================== kiszállás (érkezés)
@@ -696,6 +713,11 @@ function setView(m) {
 function updateScene(dtReal) {
   const { viewer, aircraft, rig, tmp, overlay } = flight;
   sampleAt(plan, simT, st);
+  if (manual) {
+    manual.apply(st); // kézi vezetésnél a terv fölé írja a játékos eltéréseit (robotpilótánál nem csinál semmit)
+    const ov = manual.on || manual.mode === 'ga' || manual.mode === 'rollout';
+    if (flight.parts) flight.parts.override = ov ? { gear: manual.gearDown, flap: FLAP_LEVELS[manual.flapLvl] } : null;
+  }
   // Hibás érték (NaN) esetén a gép az utolsó jó helyén marad, a játék nem áll le.
   if (POSE_KEYS.every((k) => Number.isFinite(st[k]))) {
     for (const k of POSE_KEYS) lastGood[k] = st[k];
@@ -757,6 +779,7 @@ async function jumpToLanding() {
     await ensureArrivalGround();
   } finally {
     simT = plan.finalIndex;
+    afterJump();
     endShown = false;
     busy = false;
     hud.overlay('');
@@ -864,7 +887,17 @@ function onKey(e) {
   }
   if (mode !== 'flight' || !running) return;
   if (k === 'e' && endShown) return deplane();
-  if (k === '1' || k === '2' || k === '3') {
+  if (k === 'p') {
+    toggleManual();
+  } else if (k === 'k') {
+    mini?.toggleBig();
+  } else if (k === 'b' && manual?.on) {
+    manual.gearDown = !manual.gearDown;
+    hud.toast(`Futómű: ${manual.gearDown ? 'kiengedve' : 'behúzva'}`, 1800);
+  } else if (k === 'v' && manual?.on) {
+    manual.flapLvl = (manual.flapLvl + 1) % FLAP_LEVELS.length;
+    hud.toast(`Fékszárny: ${FLAP_NAMES[manual.flapLvl]}`, 1800);
+  } else if (k === '1' || k === '2' || k === '3') {
     setView(Number(k));
     hud.toast(`Nézet: ${VIEW_NAMES[k]}`);
   } else if (k === 't') {
@@ -877,6 +910,8 @@ function onKey(e) {
     paused = !paused;
   } else if (k === 'r') {
     simT = 0;
+    manual?.reset();
+    land('hide');
     tripLogged = false;
     jumpedTrip = false;
     announced.clear();
@@ -891,6 +926,101 @@ const frameMs = 1000 / TARGET_FPS;
 let last = performance.now();
 let hudT = 0;
 let goalT = 0;
+
+// ====================================================================== vezetett kézi repülés
+/** A terv idejének léptetése: robotpilótánál egyenletesen, kézi vezetésnél a gáz és az események szerint. */
+function stepSim(dtReal) {
+  let ts = timeScale;
+  if (!manual) { simT = Math.min(plan.durationS, simT + dtReal * ts); return; }
+  sampleAt(plan, simT, bsc);
+  // kézi vezetés közben a talaj közelében nincs időgyorsítás (a felszállás és a leszállás valós időben megy)
+  const near = (manual.on || manual.mode !== 'plan') && bsc.phase >= PHASE.ROLL && bsc.phase <= PHASE.ROLLOUT && (bsc.h < 900 || manual.mode !== 'plan');
+  if (near && ts > 1) {
+    ts = 1;
+    if (!tsNoted) { tsNoted = true; hud.toast('Kézi vezetésnél a talaj közelében az időgyorsítás ki van kapcsolva (1×).', 3500); }
+  } else if (!near) tsNoted = false;
+  const k = {
+    up: held.has('KeyW'), down: held.has('KeyS'), left: held.has('KeyA'), right: held.has('KeyD'),
+    thrUp: held.has('ShiftLeft') || held.has('ShiftRight'), thrDown: held.has('KeyZ'),
+  };
+  const adv = manual.step(dtReal, dtReal * ts, k, simT, bsc);
+  simT = Math.min(plan.durationS, simT + adv);
+  for (const ev of manual.popEvents()) manualEvent(ev);
+  if (manual.reposition != null) {
+    simT = manual.reposition;
+    manual.reposition = null;
+    hud.toast('Új megközelítés: a gép a leszállási útvonal elejére állt.', 4500);
+  }
+}
+
+function manualEvent(ev) {
+  if (ev.type === 'mode') hud.toast(ev.manual ? 'Kézi vezetés (P: vissza a robotpilótához)' : ev.done ? 'Robotpilóta: a gép visszaért az útvonalra' : 'Robotpilóta: a gép visszatér az útvonalra', 3000);
+  else if (ev.type === 'rotate') hud.toast('Felemelkedtél! Húzd be a futóművet (B), ha magasan vagy.', 3500);
+  else if (ev.type === 'assist') hud.toast(ev.text, 4000);
+  else if (ev.type === 'goaround') hud.toast(`Átstartolás! ${ev.why}. Emelkedj, a gép újra beáll.`, 6000);
+  else if (ev.type === 'touchdown') land('show', ev);
+}
+
+/** Az L / J ugrás után a kézi állapot nullázása, a futómű és a fékszárny a terv szerint. */
+function afterJump() {
+  if (!manual) return;
+  manual.jumped();
+  sampleAt(plan, simT, bsc);
+  manual.gearDown = bsc.h < 400;
+  manual.flapLvl = bsc.h < 1200 ? 1 : 0;
+}
+
+function toggleManual() {
+  if (!manual || !running || endShown) return;
+  sampleAt(plan, simT, bsc);
+  const ph = bsc.phase, h = bsc.h;
+  const gearDown = ph <= PHASE.ROLL || ph === PHASE.ROLLOUT || ph >= PHASE.TAXI_IN || (ph === PHASE.CLIMB && h < 100) || ((ph === PHASE.DESCENT || ph === PHASE.FINAL) && h < 330);
+  const flap = ph === PHASE.ROLL || ph === PHASE.HOLD ? 1 : ph === PHASE.ROLLOUT ? 3 : (ph === PHASE.FINAL || ph === PHASE.DESCENT) && h < 1500 ? (bsc.v < 90 ? 2 : 1) : ph === PHASE.CLIMB && bsc.v < 100 ? 1 : 0;
+  manual.toggle({ gearDown, flapLvl: flap });
+}
+
+function land(what, ev) {
+  const box = $('land-score');
+  clearTimeout(lsTimer);
+  if (what === 'hide') { box.classList.remove('on'); return; }
+  $('ls-title').textContent = `Leszállás: ${ev.grade}`;
+  $('ls-pts').textContent = `${ev.pts} / 100`;
+  const f = (n, d = 1) => n.toLocaleString('hu-HU', { maximumFractionDigits: d });
+  $('ls-rows').innerHTML = `<span>Puhaság (süllyedés ${f(ev.vs * 196.85, 0)} láb/perc)</span><b>${ev.soft} / 50</b><span>Pontosság: tengelytől ${f(Math.abs(ev.cross), 0)} m ${ev.cross > 0 ? 'jobbra' : 'balra'}</span><b>${ev.centre} / 30</b><span>Hossz: ${ev.dU >= 0 ? f(ev.dU, 0) + ' m-rel a célponton túl' : f(-ev.dU, 0) + ' m-rel a célpont előtt'}</span><b>${ev.pos} / 20</b>`;
+  $('ls-notes').textContent = ev.notes.length ? `Megjegyzés: ${ev.notes.join(', ')}.` : 'A célpont a küszöb után kb. 300 m.';
+  box.classList.add('on');
+  lsTimer = setTimeout(() => box.classList.remove('on'), 16000);
+}
+
+/** Iránymutató nyíl és rövid utasítás (0,1 mp-enként frissül). */
+function guideTick(dt) {
+  guideT += dt;
+  if (guideT < 0.1 || !manual) return;
+  guideT = 0;
+  const a = manual.advice;
+  const box = $('guide');
+  box.classList.toggle('warn', a.tone === 'warn');
+  box.classList.toggle('alert', a.tone === 'alert');
+  $('guide-text').textContent = a.text;
+  const active = manual.on || manual.mode !== 'plan';
+  $('guide-mode').textContent = manual.mode === 'ga' ? 'Átstartolás' : active ? 'Kézi vezetés' : manual.ret ? 'Visszatérés' : 'Robotpilót';
+  const thr = Math.round(manual.thr * 100);
+  $('guide-sub').textContent = active ? `Futómű: ${manual.gearDown ? 'ki' : 'be'} (B) · Fékszárny: ${FLAP_NAMES[manual.flapLvl]} (V) · Gáz: ${thr > 0 ? '+' : ''}${thr}%` : 'P – kézi vezetés';
+  const cv = $('guide-arrow'), c = cv.getContext('2d');
+  c.clearRect(0, 0, 96, 96);
+  const dx = a.ex, dy = a.ey, m = Math.hypot(dx, dy);
+  c.save(); c.translate(48, 48);
+  if (m < 0.18 || manual.mode !== 'plan') {
+    c.strokeStyle = a.tone === 'ok' ? '#5cff9a' : '#ffb43c'; c.lineWidth = 7; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(-22, 2); c.lineTo(-7, 18); c.lineTo(24, -18); c.stroke();
+  } else {
+    c.rotate(Math.atan2(dx, dy)); // 0 = felfelé (emelkedj), + = jobbra
+    c.fillStyle = a.tone === 'alert' ? '#ff5a4e' : a.tone === 'warn' ? '#ffb43c' : '#6aa5ff';
+    const L = 20 + 20 * Math.min(1, m);
+    c.beginPath(); c.moveTo(0, -L); c.lineTo(20, -L + 22); c.lineTo(8, -L + 22); c.lineTo(8, L - 8); c.lineTo(-8, L - 8); c.lineTo(-8, -L + 22); c.lineTo(-20, -L + 22); c.closePath(); c.fill();
+  }
+  c.restore();
+}
 
 function loop(now) {
   requestAnimationFrame(loop);
@@ -922,7 +1052,7 @@ function loop(now) {
         const sp = dtReal * 1.6;
         if (k.size) flight.rig.nudge(((k.has('ArrowLeft') ? 1 : 0) - (k.has('ArrowRight') ? 1 : 0)) * sp, ((k.has('ArrowUp') ? 1 : 0) - (k.has('ArrowDown') ? 1 : 0)) * sp);
       }
-      if (running && !paused && !busy) simT = Math.min(plan.durationS, simT + dtReal * timeScale);
+      if (running && !paused && !busy) stepSim(dtReal);
       updateScene(dtReal);
       if (running) {
         sound.flightTick(dtReal, { phase: st.phase, speed: st.v, view: flight.rig.mode, timeScale: paused ? 1 : timeScale });
@@ -930,6 +1060,7 @@ function loop(now) {
       }
       flight.viewer.render();
       routeMap?.update(dtReal, simT, st);
+      if (running) { mini?.update(dtReal, simT, st, st.hdg); guideTick(dtReal); }
       flight.overlay.tick(dtReal, {
         pitch: st.pitch, roll: st.roll, hdg: st.hdg,
         speedKt: st.v * 1.94384, altFt: (st.altMsl || 0) * 3.28084, vsFpm: st.vs * 196.85,
