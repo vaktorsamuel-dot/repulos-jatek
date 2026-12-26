@@ -6,5 +6,7 @@
 | CesiumJS | npm: `cesium` | Apache-2.0 | |
 | Vite, vite-plugin-cesium | npm | MIT | |
 | Reptéradatok (kifutók iránya, hossza, koordinátái, reptér magassága) | OurAirports, https://ourairports.com/data/ | Közkincs (public domain) | Csak a LHBP és EGLL sorai kerültek az `src/data/airports.json`-ba. |
+| Three.js | npm: `three` | MIT | Terminál, pilótafülke és utastér megjelenítése. |
+| Terminál, pilótafülke, utastér, textúrák | Saját készítés (kódból generálva: `src/terminal/`, `src/interior/`) | Nincs külső szerző, nincs letöltött anyag | A textúrák canvasra rajzoltak, nincs külső kép. |
 | Ideiglenes A320-szerű modell | Saját készítés (`scripts/make-placeholder.mjs`) | Nincs külső szerző, szabadon használható | Csak addig látszik, amíg nincs `public/models/a320.glb`. |
 | A320 modell (próba) | Sketchfab, „Airbus A320neo" (coderxx): https://sketchfab.com/3d-models/airbus-a320neo-665566f4a21a422fbf34eae4c4010eb2 | CC Attribution (CC-BY), a Sketchfab oldal szerint | **Még nincs a mappában.** Ha beteszed `public/models/a320.glb` néven, a licenc és a méret ellenőrzése után az `aircraft.json` `credit` mezőjébe kerül a szerző neve, hogy a játékban látszódjon. |

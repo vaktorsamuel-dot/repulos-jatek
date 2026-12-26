@@ -10,6 +10,8 @@ const _t = new Cartesian3();
 const _m = new Matrix4();
 
 export const VIEW_NAMES = { 1: 'külső', 2: 'pilótafülke', 3: 'utasablak' };
+// vízszintes látószög (fok) nézetenként; a belső (Three) réteg ugyanezt használja
+export const VIEW_FOV = { 1: 60, 2: 80, 3: 70 };
 
 export class CameraRig {
   constructor(viewer, cfg) {
@@ -24,8 +26,7 @@ export class CameraRig {
 
   setMode(m) {
     this.mode = m;
-    const fov = m === 1 ? 60 : m === 2 ? 75 : 62;
-    this.viewer.camera.frustum.fov = CMath.toRadians(fov);
+    this.viewer.camera.frustum.fov = CMath.toRadians(VIEW_FOV[m]);
   }
 
   /** A külső nézetben az egér húzásával körbe lehet nézni, a görgővel közelíthető. */

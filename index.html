@@ -6,7 +6,9 @@
     <title>Repülős játék</title>
   </head>
   <body>
+    <div id="three-host"></div>
     <div id="cesium"></div>
+    <div id="interior-host"></div>
 
     <div id="hud">
       <div id="hud-top-left" class="panel">
@@ -33,6 +35,23 @@
       <div id="hud-credit"></div>
     </div>
 
+    <div id="term-ui">
+      <div id="term-cross"></div>
+      <div id="term-goal"></div>
+      <div id="term-prompt"></div>
+      <div id="term-pass" class="panel"></div>
+      <div id="term-help" class="panel">WASD vagy nyilak: mozgás · egér: nézelődés · Shift: gyorsabban · E: használat · Esc: az egér elengedése · G grafika · F FPS</div>
+      <div id="term-progress"><div></div></div>
+      <div id="term-click"><div>Kattints ide a bejárás indításához<br /><small>Az egér a játékba kapcsolódik. Az Esc kilép belőle.</small></div></div>
+      <div id="pass-card">
+        <div class="pc-head">BESZÁLLÓKÁRTYA <span id="pass-aircraft"></span></div>
+        <div class="pc-row"><span>Utas</span><b>UTAS / JÁTÉKOS</b></div>
+        <div class="pc-row"><span>Járat</span><b id="pass-flight"></b></div>
+        <div class="pc-row"><span>Útvonal</span><b id="pass-route"></b></div>
+        <div class="pc-row"><span>Kapu</span><b id="pass-gate"></b><span>Ülés</span><b id="pass-seat"></b></div>
+      </div>
+    </div>
+    <div id="fps-badge"></div>
     <div id="toast"></div>
     <div id="overlay"><div id="overlay-text"></div></div>
 

@@ -18,3 +18,36 @@ html, body { margin: 0; height: 100%; background: #0b1020; overflow: hidden; fon
 #toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: rgba(8, 12, 24, 0.8); color: #fff; padding: 8px 16px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity 0.3s; z-index: 30; pointer-events: none; }
 #overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8, 12, 24, 0.82); z-index: 40; color: #fff; text-align: center; padding: 24px; }
 #overlay-text { max-width: 560px; font-size: 18px; line-height: 1.6; white-space: pre-line; }
+
+/* ---- rétegek: terminál (Three) / térkép (Cesium) / belső (Three, átlátszó) ---- */
+#three-host { position: fixed; inset: 0; z-index: 1; }
+#three-host canvas { display: block; width: 100%; height: 100%; }
+#cesium { z-index: 2; }
+#interior-host { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+#interior-host canvas { display: block; width: 100%; height: 100%; }
+body.in-flight #three-host { display: none; }
+body:not(.in-flight) #cesium { pointer-events: none; }
+#hud { display: none; }
+body.in-flight #hud { display: block; }
+#fps-badge { position: fixed; top: 54px; right: 14px; z-index: 50; color: #fff; font-size: 12px; text-shadow: 0 0 3px #000; pointer-events: none; }
+
+/* ---- terminál felület ---- */
+#term-ui { position: fixed; inset: 0; z-index: 20; pointer-events: none; color: #fff; display: block; }
+body.in-flight #term-ui, body.boarding #term-ui { display: none; }
+#term-cross { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,0.8); box-shadow: 0 0 3px #000; }
+#term-goal { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); max-width: 720px; background: rgba(8,12,24,0.6); padding: 8px 16px; border-radius: 8px; font-size: 14px; line-height: 1.5; text-align: center; backdrop-filter: blur(4px); }
+#term-prompt { display: none; position: absolute; left: 50%; top: 58%; transform: translateX(-50%); background: rgba(8,12,24,0.78); padding: 8px 18px; border-radius: 8px; font-size: 16px; font-weight: 600; border: 1px solid rgba(255,198,26,0.7); }
+#term-pass { display: none; top: 70px; right: 14px; font-size: 12px; }
+#term-help { left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 12px; opacity: 0.75; white-space: nowrap; }
+#term-progress { display: none; position: absolute; left: 50%; top: 66%; width: 280px; height: 12px; margin-left: -140px; background: rgba(0,0,0,0.5); border-radius: 6px; overflow: hidden; }
+#term-progress > div { width: 0; height: 100%; background: #ffc61a; }
+#term-click { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,12,24,0.55); pointer-events: auto; cursor: pointer; text-align: center; font-size: 22px; line-height: 1.6; }
+#term-click small { font-size: 14px; opacity: 0.8; }
+body.boarding #term-click { display: none !important; }
+#pass-card { position: absolute; left: 50%; top: 22%; transform: translate(-50%, -20px); opacity: 0; transition: all 0.4s; background: #f6f3ea; color: #12233b; border-radius: 10px; padding: 14px 20px; min-width: 360px; box-shadow: 0 8px 30px rgba(0,0,0,0.5); border-left: 10px solid #143b6b; }
+#pass-card.show { opacity: 1; transform: translate(-50%, 0); }
+.pc-head { font-weight: 800; letter-spacing: 1px; margin-bottom: 8px; display: flex; justify-content: space-between; font-size: 14px; }
+.pc-head span { font-weight: 600; opacity: 0.7; }
+.pc-row { display: flex; gap: 10px; align-items: baseline; font-size: 14px; margin: 3px 0; }
+.pc-row span { opacity: 0.6; min-width: 56px; }
+.pc-row b { font-size: 16px; margin-right: 18px; }
