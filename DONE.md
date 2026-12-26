@@ -70,6 +70,14 @@ Repó: https://github.com/vaktorsamuel-dot/repulos-jatek
 - Fénycsíkok a mennyezeten, nagy ablakok az égbolttal a check-in csarnok oldalfalán.
 - Bútorok (Poly Haven, CC0): váró-sarkok fotelekkel és asztalokkal a csarnok szőnyegén, székek a kávéházban, kávékocsi, „csúszós a padló” táblák. Alacsony grafikán nem töltődnek be. Reptéri sorpad, korlát, szkenner és check-in pult nincs ingyenes forrásban, ezek a dobozos modellek maradtak.
 
+## Betöltés gyorsítása és a frissítési hiba (ellenőrzésre vár)
+- Hiba: egy visszafelé ugrás után az oldal címében `?autostart=1` maradt, ezért frissítéskor (F5) kimaradt a menü. Most az `autostart` egyszeri: beolvasás után törlődik a címből. A kezdő szint sem öröklődik: frissítés után a „reptér előtt” az alap.
+- Felmérés: a Cesium-motor (6 MB, gzippel kb. 1,5 MB) és a Google csempék a nagy tételek; a Cesium csak repüléskor rajzolt, így a csempék a repülés kezdetén kezdtek töltődni. A bútorok textúrái 7,4 MB-ot tettek ki, a terminál-textúrák 3,9 MB-ot.
+- Térkép: előbb durva (3× nagyobb megengedett hiba), a repülés kezdetén élesedik a grafikai szint szerinti értékre; a Magas grafika élessége megmaradt.
+- Előtöltés: a terminálban töltés közben a program a háttérben (másodpercenként kétszer, láthatatlanul) a felszállási és a célreptér csempéit is betölti.
+- Tömörítés: bútor-textúrák 512 px, terminál-textúrák újratömörítve: a közzétett fájlok 19,3 MB-ról 9,8 MB-ra csökkentek. A GitHub Pages a szövegfájlokat (js, gltf) magától tömöríti.
+- Késleltetett betöltés: a Rocketbox figurák 1,2 mp, a bútorok 2,5 mp után töltődnek, hogy a terminál előbb megjelenjen.
+
 ## HÁTRA
 
 1. **A belső próbarésze** (2. lépés, jóváhagyásra vár): csak a check-in csarnok és 2–3 Rocketbox figura a Rocketbox saját animációival; a teljes terminálra csak jóváhagyásoddal terjesztem ki. A teljes terv:

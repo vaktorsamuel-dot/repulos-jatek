@@ -109,8 +109,9 @@ export class Terminal {
     if (container) {
       this.resize();
       this._loadApronAircraft();
-      this._loadRocketbox();
-      if (this.o.reflect) this._loadFurniture(); // Alacsony grafikán a régi egyszerű bútorok maradnak
+      // a nehezebb elemek (figurák, bútorok) csak az első képkockák után töltődnek, hogy a terminál gyorsabban megjelenjen
+      setTimeout(() => { if (!this.disposed) this._loadRocketbox(); }, 1200);
+      if (this.o.reflect) setTimeout(() => { if (!this.disposed) this._loadFurniture(); }, 2500); // Alacsony grafikán a régi egyszerű bútorok maradnak
     }
   }
 

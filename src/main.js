@@ -51,6 +51,7 @@ let flightError = null;
 // repülés
 let simT = 0, timeScale = 1, paused = false, running = false, busy = false, endShown = false;
 let groundReady = false;
+let mapCoarse = false, warmStep = 0, warmT = 0, warmOk = 0, warmClock = 0;
 let arrSampling = false, arrPromise = null, renderErrors = 0, lastAlt = 0;
 const st = {};
 const POSE_KEYS = ['lat', 'lon', 'h', 'hdg', 'pitch', 'roll', 'v', 'vs', 'dRem', 'w', 'uDep', 'uArr'];
@@ -85,6 +86,9 @@ bootstrap().catch((err) => {
 /** Főmenü, majd a játék indítása a választott reptérrel, légitársasággal és géppel. */
 async function bootstrap() {
   const q = new URLSearchParams(location.search);
+  // Az „autostart” csak egyszer él: frissítéskor (F5) újra a menü jön, ahol választhatsz reptéret, gépet, beállításokat.
+  const auto = !!q.get('autostart');
+  if (auto) history.replaceState(null, '', location.pathname);
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('menuSel') || '{}'); } catch { /* üres */ }
   const pick = (v, ok, fallback) => (v && ok(v) ? v : fallback);
@@ -93,11 +97,11 @@ async function bootstrap() {
     to: pick(q.get('to')?.toUpperCase() || saved.to, (v) => airports[v], 'EGLL'),
     airline: pick(q.get('airline') || saved.airline, (v) => airlineData[v], 'wizz'),
     aircraft: pick(q.get('aircraft') || saved.aircraft, (v) => aircraftData[v], 'a320'),
-    stage: q.get('stage') || saved.stage || 'terminal',
+    stage: q.get('stage') || 'terminal', // a kezdő szint nem öröklődik: frissítés után a „reptér előtt” az alap
   };
   initControls();
   await showStart();
-  const sel = q.get('autostart') ? { ...defaults, graphics: loadGraphicsLevel(), sound: sound.enabled } : await showMenu({ airports, airlines: airlineData, aircraft: aircraftData, soundOn: sound.enabled, defaults });
+  const sel = auto ? { ...defaults, graphics: loadGraphicsLevel(), sound: sound.enabled } : await showMenu({ airports, airlines: airlineData, aircraft: aircraftData, soundOn: sound.enabled, defaults });
   depCode = sel.from;
   arrCode = sel.to;
   airlineId = sel.airline;
@@ -527,6 +531,10 @@ async function initFlight() {
   }
   scene.primitives.add(tileset);
   applyGraphics(viewer, tileset, graphics);
+  // Előbb durva térkép (gyorsan megjelenik), a részletes csempék utána töltődnek (refineMap)
+  tileset.maximumScreenSpaceError = Math.max(GRAPHICS[graphics].maxSSE * 3, 48);
+  tileset.dynamicScreenSpaceError = true;
+  mapCoarse = true;
 
   const aircraft = await loadAircraftModel(scene, cfg, airline);
   const rig = new CameraRig(viewer, cfg);
@@ -640,6 +648,39 @@ function waitForTiles(tileset, timeoutMs) {
   });
 }
 
+/** A részletes (éles) csempék engedélyezése: a grafikai szint szerinti élesség, miután a durva kép megvan. */
+function refineMap() {
+  if (!mapCoarse || !flight) return;
+  mapCoarse = false;
+  applyGraphics(flight.viewer, flight.tileset, graphics);
+}
+
+/**
+ * Amíg a játékos a terminálban van, a háttérben (láthatatlanul, másodpercenként kétszer) betöltjük a
+ * felszállás előtti és a célreptér csempéit, hogy a repülés kezdetén már ott legyenek.
+ */
+function warmTiles(dt) {
+  if (!flight || warmStep >= 2 || !plan) return;
+  warmClock += dt;
+  if (warmClock < 0.5) return;
+  warmClock = 0;
+  const first = warmT === 0;
+  warmT += 0.5;
+  const ap = warmStep === 0 ? { lat: plan.dep.lat, lon: plan.dep.lon, hdg: plan.dep.headingDeg } : { lat: plan.arr.landingLat, lon: plan.arr.landingLon, hdg: plan.arr.headingDeg };
+  const cam = flight.viewer.camera;
+  if (first) {
+    cam.setView({ destination: Cesium.Cartesian3.fromDegrees(ap.lon, ap.lat, 260), orientation: { heading: Cesium.Math.toRadians(ap.hdg), pitch: Cesium.Math.toRadians(-14), roll: 0 } });
+  }
+  try { flight.viewer.render(); } catch { /* a játék nem áll le miatta */ }
+  warmOk = flight.tileset.tilesLoaded ? warmOk + 1 : 0;
+  if (warmOk >= 3 || warmT > 25) {
+    warmStep++;
+    warmT = 0;
+    warmOk = 0;
+    if (warmStep >= 2) console.info('A térkép előtöltése kész (felszállás és célreptér).');
+  }
+}
+
 // ====================================================================== billentyűk
 function cycleGraphics() {
   if (!flight && !terminal) return;
@@ -733,7 +774,9 @@ function loop(now) {
       p.textContent = n ? n.text : '';
       p.style.display = n ? 'block' : 'none';
       terminal.render();
+      warmTiles(dtReal);
     } else if (mode === 'flight' && flight) {
+      refineMap();
       if (flight.rig.mode === 3) {
         const k = lookKeys;
         const sp = dtReal * 1.6;
