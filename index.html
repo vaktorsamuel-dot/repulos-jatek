@@ -3,13 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Repülős játék</title>
+    <title>Flight Simulator</title>
   </head>
   <body>
+    <div id="start">
+      <canvas id="start-globe"></canvas>
+      <div class="start-shade"></div>
+      <div class="start-box">
+        <div class="start-label">Repülésszimulátor</div>
+        <h1>Flight Simulator</h1>
+        <button id="start-btn">Betöltés…</button>
+        <div class="start-note">Térkép: Google Photorealistic 3D Tiles a Cesiumon keresztül</div>
+      </div>
+    </div>
+    <button id="ctrl-btn">Irányítás <kbd>H</kbd></button>
+    <aside id="ctrl-panel"><div class="ctrl-head"><b>Irányítás</b><button id="ctrl-close" aria-label="Bezár">×</button></div><div id="ctrl-list"></div></aside>
     <div id="menu">
       <div class="menu-box">
-        <h1>Repülős játék</h1>
-        <p class="sub">Válaszd ki az utad, sétálj végig a reptéren, szállj be, és repülj.</p>
+        <div class="start-label sm">Útvonal</div>
+        <h1>Válaszd ki az utad</h1>
+        <p class="sub">Sétálj végig a reptéren, szállj be, és repülj.</p>
         <label>Indulás<select id="m-from"></select></label>
         <label>Cél<select id="m-to"></select></label>
         <label>Légitársaság<select id="m-airline"></select></label>
@@ -44,9 +57,6 @@
         </div>
         <div id="hud-left"></div>
       </div>
-      <div id="hud-help" class="panel">
-        1 külső · 2 pilótafülke · 3 ülés (egérhúzás vagy nyilak: körbenézés) · T időgyorsítás · L ugrás a leszállásig · Szóköz szünet · R újraindítás · G grafika · M hang · F FPS
-      </div>
       <div id="hud-credit"></div>
     </div>
 
@@ -55,7 +65,6 @@
       <div id="term-goal"></div>
       <div id="term-prompt"></div>
       <div id="term-pass" class="panel"></div>
-      <div id="term-help" class="panel">WASD vagy nyilak: mozgás · egér: nézelődés · Shift: gyorsabban · E: használat · Szóköz: ugrás · Esc: az egér elengedése · G grafika · M hang · F FPS</div>
       <div id="term-progress"><div></div></div>
       <div id="term-click"><div>Kattints ide a bejárás indításához<br /><small>Az egér a játékba kapcsolódik. Az Esc kilép belőle.</small></div></div>
       <div id="pass-card">

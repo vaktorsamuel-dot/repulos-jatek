@@ -7,6 +7,8 @@ import aircraftData from './data/aircraft.json';
 import airlineData from './data/airlines.json';
 import { Sound } from './audio.js';
 import { showMenu } from './ui/menu.js';
+import { showStart } from './ui/start.js';
+import { setControls, toggleControls, initControls } from './ui/controls.js';
 import { planFlight, sampleAt, PHASE } from './flight/sim.js';
 import { RunwayGround } from './flight/groundProfile.js';
 import { sampleRunwayGround } from './flight/ground.js';
@@ -85,6 +87,8 @@ async function bootstrap() {
     airline: pick(q.get('airline') || saved.airline, (v) => airlineData[v], 'rj'),
     aircraft: pick(q.get('aircraft') || saved.aircraft, (v) => aircraftData[v], 'a320'),
   };
+  initControls();
+  await showStart();
   const sel = await showMenu({ airports, airlines: airlineData, aircraft: aircraftData, soundOn: sound.enabled, defaults });
   depCode = sel.from;
   arrCode = sel.to;
@@ -93,6 +97,7 @@ async function bootstrap() {
   graphics = loadGraphicsLevel();
   sound.start();
   sound.setEnabled(sel.sound);
+  document.body.classList.add('playing');
   await main();
 }
 
@@ -153,6 +158,7 @@ function startTerminal(tmode) {
   };
   $('term-click').style.display = 'flex';
   sound.setBus('terminal');
+  setControls('terminal');
   updateGoal();
 }
 
@@ -304,6 +310,7 @@ async function board() {
   hud.overlay('');
   running = true;
   sound.setBus('flight');
+  setControls('flight');
   hud.toast('Jó repülést! Egérhúzással vagy a nyilakkal körbenézhetsz az utastérben · 1/2/3 nézet · T időgyorsítás · L ugrás a leszállásig', 8000);
 }
 
@@ -496,6 +503,10 @@ function onKey(e) {
   const k = e.key.toLowerCase();
   if (k === 'f') {
     showFps = !showFps;
+    return;
+  }
+  if (k === 'h') {
+    toggleControls();
     return;
   }
   if (k === 'm') {

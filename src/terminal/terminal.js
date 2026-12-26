@@ -506,8 +506,10 @@ export class Terminal {
     this.box(len, 0.1, 2.9, bridgeM, cx, 2.55, DOOR_Z);
     // tartóoszlop a bejáratnál (a híd alatt) és a gép felőli végén
     for (const x of [X0 + 3.5, X1 - 2.5]) this.box(0.4, -(APRON_Y) - 0.1, 0.4, metalM, x, (APRON_Y - 0.1) / 2, DOOR_Z);
-    // a híd végén a gumi-harmonika a gép törzséhez
-    this.box(0.5, 2.6, 3.0, this.mat(0x2b2f35), X1 + 0.05, 1.2, DOOR_Z);
+    // a híd végén a gumi-harmonika a gép törzséhez: keret az ajtónyílás körül (a nyílás szabad marad)
+    const rubberM = this.mat(0x2b2f35);
+    for (const sz of [-1, 1]) this.box(0.5, 2.6, 0.55, rubberM, X1 + 0.05, 1.2, DOOR_Z + sz * 1.17);
+    this.box(0.5, 0.65, 3.0, rubberM, X1 + 0.05, 2.25, DOOR_Z);
   }
 
   _buildPassport(wallM, metalM, darkM, glassM, redM) {

@@ -11,7 +11,6 @@ html, body { margin: 0; height: 100%; background: #0b1020; overflow: hidden; fon
 #hud-bottom-left .grid { display: grid; grid-template-columns: auto auto; gap: 2px 18px; }
 #hud-bottom-left b { text-align: right; font-variant-numeric: tabular-nums; }
 #hud-left { margin-top: 6px; font-size: 12px; opacity: 0.85; }
-#hud-help { left: 50%; transform: translateX(-50%); bottom: 44px; font-size: 12px; opacity: 0.75; white-space: nowrap; }
 #hud-credit { position: absolute; left: 12px; bottom: 14px; font-size: 11px; opacity: 0.7; text-shadow: 0 0 3px #000; }
 #hud-fps:empty { display: none; }
 
@@ -36,11 +35,10 @@ body.in-flight #hud { display: block; }
 body.in-flight #term-ui, body.boarding #term-ui { display: none; }
 #term-cross { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,0.8); box-shadow: 0 0 3px #000; }
 #term-goal { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); max-width: 720px; background: rgba(8,12,24,0.6); padding: 8px 16px; border-radius: 8px; font-size: 14px; line-height: 1.5; text-align: center; backdrop-filter: blur(4px); }
-#term-prompt { display: none; position: absolute; left: 50%; top: 58%; transform: translateX(-50%); background: rgba(8,12,24,0.78); padding: 8px 18px; border-radius: 8px; font-size: 16px; font-weight: 600; border: 1px solid rgba(255,198,26,0.7); }
+#term-prompt { display: none; position: absolute; left: 50%; top: 58%; transform: translateX(-50%); background: rgba(8,12,24,0.78); padding: 8px 18px; border-radius: 8px; font-size: 16px; font-weight: 600; border: 1px solid rgba(47,123,255,0.8); }
 #term-pass { display: none; top: 70px; right: 14px; font-size: 12px; }
-#term-help { left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 12px; opacity: 0.75; white-space: nowrap; }
 #term-progress { display: none; position: absolute; left: 50%; top: 66%; width: 280px; height: 12px; margin-left: -140px; background: rgba(0,0,0,0.5); border-radius: 6px; overflow: hidden; }
-#term-progress > div { width: 0; height: 100%; background: #ffc61a; }
+#term-progress > div { width: 0; height: 100%; background: #2f7bff; }
 #term-click { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,12,24,0.55); pointer-events: auto; cursor: pointer; text-align: center; font-size: 22px; line-height: 1.6; }
 #term-click small { font-size: 14px; opacity: 0.8; }
 body.boarding #term-click { display: none !important; }
@@ -53,12 +51,12 @@ body.boarding #term-click { display: none !important; }
 .pc-row b { font-size: 16px; margin-right: 18px; }
 
 /* ---- érkezés, vége képernyő ---- */
-#arrive-prompt { display: none; position: fixed; left: 50%; top: 36%; transform: translateX(-50%); z-index: 35; background: rgba(8,12,24,0.82); color: #fff; padding: 14px 24px; border-radius: 10px; font-size: 20px; border: 1px solid rgba(255,198,26,0.8); pointer-events: none; }
+#arrive-prompt { display: none; position: fixed; left: 50%; top: 36%; transform: translateX(-50%); z-index: 35; background: rgba(8,12,24,0.82); color: #fff; padding: 14px 24px; border-radius: 10px; font-size: 20px; border: 1px solid rgba(47,123,255,0.85); pointer-events: none; }
 #end-screen { display: none; position: fixed; inset: 0; z-index: 60; align-items: center; justify-content: center; background: rgba(8,12,24,0.88); color: #fff; text-align: center; }
 #end-screen > div { max-width: 560px; padding: 24px; }
 #end-screen h2 { font-size: 34px; margin: 0 0 12px; }
 #end-screen p { font-size: 18px; line-height: 1.6; }
-#end-screen button { margin-top: 18px; font-size: 18px; padding: 10px 26px; border-radius: 8px; border: 0; background: #ffc61a; color: #111; cursor: pointer; font-weight: 700; }
+#end-screen button { margin-top: 18px; font-size: 18px; padding: 10px 26px; border-radius: 8px; border: 0; background: #2f7bff; color: #fff; cursor: pointer; font-weight: 700; }
 body.in-flight #term-ui { display: none; }
 
 /* ---- főmenü ---- */
@@ -71,9 +69,72 @@ body.in-flight #term-ui { display: none; }
 .m-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
 #m-graphics { display: flex; gap: 6px; }
 #m-graphics button { font-size: 14px; padding: 6px 14px; border-radius: 8px; border: 1px solid #3a4a66; background: #14203a; color: #fff; cursor: pointer; }
-#m-graphics button.on { background: #ffc61a; color: #111; border-color: #ffc61a; font-weight: 700; }
+#m-graphics button.on { background: #2f7bff; color: #fff; border-color: #2f7bff; font-weight: 700; }
 .menu-box .chk { flex-direction: row; align-items: center; gap: 8px; }
 #m-info { font-size: 13px; min-height: 36px; opacity: 0.85; line-height: 1.4; }
-#m-start { font-size: 18px; padding: 12px; border-radius: 10px; border: 0; background: #ffc61a; color: #111; font-weight: 800; cursor: pointer; }
+#m-start { font-size: 18px; padding: 12px; border-radius: 10px; border: 0; background: #2f7bff; color: #fff; font-weight: 800; cursor: pointer; }
 #m-start:disabled { opacity: 0.4; cursor: not-allowed; }
 .menu-box small { opacity: 0.55; font-size: 11px; line-height: 1.4; }
+
+/* ================= egységes téma: sötét, áttetsző, elmosott panelek, kék kiemelés ================= */
+:root { --blue: #2f7bff; --blue2: #1a4fc9; --ice: #9fd0ff; --panel: rgba(10, 16, 32, 0.62); --line: rgba(159, 208, 255, 0.18); }
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
+.panel, #term-goal, #term-prompt, #arrive-prompt, #toast, #ctrl-panel, .menu-box {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+#term-prompt, #arrive-prompt { border-color: rgba(47, 123, 255, 0.7); box-shadow: 0 0 22px rgba(47, 123, 255, 0.35); }
+#toast { color: #fff; }
+#overlay, #end-screen { background: radial-gradient(ellipse at center, rgba(8, 14, 30, 0.9) 0%, rgba(4, 7, 16, 0.96) 80%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+#term-progress { background: rgba(10, 16, 32, 0.7); border: 1px solid var(--line); height: 10px; }
+#term-progress > div { background: linear-gradient(90deg, var(--blue), #6aa5ff); box-shadow: 0 0 12px var(--blue); }
+#term-click { background: rgba(6, 10, 22, 0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+#pass-card { background: rgba(236, 243, 255, 0.96); color: #0d1b36; border-left-color: var(--blue); }
+#fps-badge { color: var(--ice); }
+
+/* gombok */
+#end-screen button, #m-start, #start-btn {
+  border: 0; border-radius: 999px; color: #fff; font-weight: 700; cursor: pointer; letter-spacing: 0.02em;
+  background: linear-gradient(180deg, var(--blue), var(--blue2)); box-shadow: 0 0 26px rgba(47, 123, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+}
+#end-screen button:hover, #m-start:hover:not(:disabled), #start-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 0 38px rgba(47, 123, 255, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+#end-screen button { padding: 12px 34px; font-size: 18px; }
+#m-start { font-size: 18px; padding: 14px; }
+#m-start:disabled, #start-btn:disabled { opacity: 0.55; cursor: default; }
+
+/* ---- nyitóképernyő ---- */
+#start { display: none; position: fixed; inset: 0; z-index: 120; align-items: center; justify-content: center; background: #04070f; overflow: hidden; transition: opacity 0.4s; }
+#start.out { opacity: 0; }
+#start-globe { position: absolute; width: min(78vh, 78vw); height: min(78vh, 78vw); left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0.9; }
+.start-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(4, 7, 15, 0.82) 0%, rgba(4, 7, 15, 0.55) 38%, rgba(4, 7, 15, 0.9) 100%); }
+.start-box { position: relative; text-align: center; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.start-label { font-size: 13px; letter-spacing: 0.5em; text-transform: uppercase; color: #9fd0ff; padding-left: 0.5em; }
+.start-label.sm { font-size: 11px; letter-spacing: 0.4em; padding-left: 0; }
+.start-box h1 { margin: 0; font-size: clamp(44px, 9vw, 104px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.02; color: #fff; text-shadow: 0 0 24px rgba(47, 123, 255, 0.85), 0 0 70px rgba(47, 123, 255, 0.55); }
+#start-btn { margin-top: 26px; font-size: 24px; padding: 16px 64px; min-width: 240px; }
+.start-note { margin-top: 30px; font-size: 11px; color: rgba(159, 208, 255, 0.55); }
+
+/* ---- főmenü ---- */
+#menu { background: radial-gradient(ellipse at 50% 30%, rgba(16, 36, 78, 0.95) 0%, #05080f 75%); }
+.menu-box { width: 480px; padding: 28px 32px; gap: 13px; }
+.menu-box h1 { font-size: 30px; font-weight: 800; text-shadow: 0 0 22px rgba(47, 123, 255, 0.6); }
+.menu-box label { color: #cfe3ff; }
+.menu-box select { border-radius: 10px; border: 1px solid var(--line); background: rgba(20, 32, 62, 0.8); }
+.menu-box select:focus { outline: 2px solid var(--blue); }
+#m-graphics button { border-radius: 999px; border: 1px solid var(--line); background: rgba(20, 32, 62, 0.8); }
+#m-graphics button.on { background: linear-gradient(180deg, var(--blue), var(--blue2)); color: #fff; border-color: var(--blue); box-shadow: 0 0 14px rgba(47, 123, 255, 0.5); }
+.menu-box input[type=checkbox] { accent-color: var(--blue); }
+
+/* ---- irányítás-panel (jobb oldalon) ---- */
+#ctrl-btn { display: none; position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 45; padding: 10px 14px; font-size: 13px; color: #cfe3ff; cursor: pointer; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+#ctrl-btn:hover { border-color: var(--blue); color: #fff; }
+body.playing #ctrl-btn { display: block; }
+#ctrl-btn kbd { font-family: inherit; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(47,123,255,0.2); border: 1px solid rgba(47,123,255,0.5); }
+#ctrl-panel { position: fixed; right: 14px; top: 50%; width: 300px; max-height: 80vh; overflow: auto; z-index: 46; padding: 14px 16px; color: #fff; transform: translate(340px, -50%); transition: transform 0.25s ease; pointer-events: none; }
+#ctrl-panel.open { transform: translate(0, -50%); pointer-events: auto; }
+.ctrl-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 15px; }
+#ctrl-close { background: none; border: 0; color: #9fd0ff; font-size: 24px; line-height: 1; cursor: pointer; }
+#ctrl-list > div { display: grid; grid-template-columns: 118px 1fr; gap: 10px; align-items: center; padding: 5px 0; font-size: 12.5px; border-top: 1px solid rgba(159, 208, 255, 0.08); }
+#ctrl-list kbd { font-family: inherit; font-size: 11.5px; padding: 3px 7px; border-radius: 7px; background: rgba(47, 123, 255, 0.18); border: 1px solid rgba(47, 123, 255, 0.5); color: #cfe3ff; text-align: center; }
