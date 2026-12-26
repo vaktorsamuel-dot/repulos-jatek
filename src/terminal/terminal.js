@@ -27,8 +27,8 @@ export const GATE_X = [48, 104, 160, 216];
 const NOSE_S = -36; // déli kapuk: a gép orra a mólótól 4 m-re
 const NOSE_N = -54;
 const BASE = () => import.meta.env.BASE_URL.replace(/\/$/, '');
-const TYPES_S = ['a320', 'b777', 'a320', 'a320'];
-const TYPES_N = ['b777', 'a320', 'a320', 'a380'];
+const TYPES_S = ['a320', 'a350', 'b738', 'a320'];
+const TYPES_N = ['a350', 'b738', 'a320', 'a350'];
 
 /** Egy kapu geometriája. A déli kapuknál a gép orra −z felé néz (bal oldalán, a −x oldalon az ajtó), az északiaknál +z felé. */
 export function gateGeom(i) {
@@ -626,7 +626,8 @@ export class Terminal {
       });
     } else {
       this.box(2.5, 2.9, 0.15, this.mat(0x44525f, { roughness: 0.6 }), ox, 1.45, wallZ + (south ? -0.05 : 0.05)); // zárt ajtó (díszlet)
-      const plane = makeStaticPlane((south ? TYPES_S : TYPES_N)[i % 4], color);
+      const al = row ? this.o.airlines[row.id] : null;
+      const plane = makeStaticPlane((south ? TYPES_S : TYPES_N)[i % 4], al?.tail || color, al?.body);
       plane.position.set(gx, APRON_Y - plane.userData.minY, G.nose);
       if (!south) plane.rotation.y = Math.PI;
       this.scene.add(plane);

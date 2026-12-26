@@ -17,8 +17,11 @@ const hash = (str) => {
  * @returns {{rows:Array, my:object, myGate:number}} sorok légitársaság-sorrendben (az airlines.json sorrendje = a pultsorok sorrendje)
  */
 export function buildFlights({ depCode, depCity, destCity, destIata, airlines, myAirline, flightNo, airports }) {
-  const ids = Object.keys(airlines).filter((k) => !k.startsWith('_'));
+  const all = Object.keys(airlines).filter((k) => !k.startsWith('_'));
   const seed = hash(depCode + myAirline + destCity);
+  // a terminálban 8 pultsor és 8 kapu van: a te légitársaságod + 7 másik (reptértől függően más-más)
+  const others = all.filter((k) => k !== myAirline).sort((a, b) => hash(depCode + a) - hash(depCode + b)).slice(0, GATE_COUNT - 1);
+  const ids = all.filter((k) => k === myAirline || others.includes(k));
   // az én kapum a déli oldali kapuk egyike (A1…A4), reptértől és járattól függően
   const myGate = seed % 4;
   const free = [];

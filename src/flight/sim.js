@@ -262,7 +262,8 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
       let desired;
       if (h < 250 && !latch && tAir < 60) desired = dep.headingDeg;
       else {
-        if (!latch && dGC < P.interceptRangeM && u < -20000) latch = true;
+        // rááll a leszállási tengelyre, ha még elég hosszú a szakasz a ~30°-os beforduláshoz; különben a beállási pont felé tart
+          if (!latch && dGC < P.interceptRangeM && u < -20000 && Math.abs(cross) < 0.3 * (-u - 45000) + 1500) latch = true;
         if (latch) {
           const L = Math.max(8000, 1.8 * Math.abs(cross));
           const te = rx * (u + L), tn = ry * (u + L);

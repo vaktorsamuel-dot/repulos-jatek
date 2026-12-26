@@ -15,8 +15,8 @@ const airports = JSON.parse(readFileSync(new URL('../src/data/airports.json', im
 const aircraft = JSON.parse(readFileSync(new URL('../src/data/aircraft.json', import.meta.url)));
 const airlines = JSON.parse(readFileSync(new URL('../src/data/airlines.json', import.meta.url)));
 const mkFlights = (dep, dest, air) => buildFlights({ depCode: dep, depCity: airports[dep].city, destCity: airports[dest].city, destIata: airports[dest].iata, airlines, myAirline: air, flightNo: 'XX 2026', airports });
-let FL = mkFlights('LHBP', 'EGLL', 'rj');
-const o = (mode) => ({ airport: airports.LHBP, dest: airports.EGLL, aircraft: aircraft.a320, airlines, flights: FL, airline: airlines.rj, flightNo: 'XX 2026', seat: '12A', gate: FL.my.gateLabel, mode });
+let FL = mkFlights('LHBP', 'EGLL', 'wizz');
+const o = (mode) => ({ airport: airports.LHBP, dest: airports.EGLL, aircraft: aircraft.a320, airlines, flights: FL, airline: airlines.wizz, flightNo: 'XX 2026', seat: '12A', gate: FL.my.gateLabel, mode });
 
 const R = 0.32, STEP = 0.4;
 const X0 = -56, X1 = 240, Z0 = -80, Z1 = 64;
@@ -147,7 +147,7 @@ const runMode = (label, dep, dest, air) => {
   expect('A kijárat elérhető', r(ex.x, ex.z, 1.2), true);
   expect('Az előtér elérhető', r(0, FRONT + 5), true);
 };
-runMode('INDULÁS + ÉRKEZÉS', 'LHBP', 'EGLL', 'rj');
+runMode('INDULÁS + ÉRKEZÉS', 'LHBP', 'EGLL', 'wizz');
 runMode('INDULÁS + ÉRKEZÉS', 'EGLL', 'LHBP', 'ba');
 runMode('INDULÁS + ÉRKEZÉS', 'LHBP', 'EGLL', 'tk');
 

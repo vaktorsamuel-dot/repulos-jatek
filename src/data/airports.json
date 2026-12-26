@@ -14,16 +14,40 @@
         "id": "13L/31R",
         "lengthM": 3707,
         "ends": [
-          { "ident": "13L", "lat": 47.4454, "lon": 19.2575, "headingDeg": 132, "displacedM": 0 },
-          { "ident": "31R", "lat": 47.423, "lon": 19.2939, "headingDeg": 312, "displacedM": 0 }
+          {
+            "ident": "13L",
+            "lat": 47.4454,
+            "lon": 19.2575,
+            "headingDeg": 132,
+            "displacedM": 0
+          },
+          {
+            "ident": "31R",
+            "lat": 47.423,
+            "lon": 19.2939,
+            "headingDeg": 312,
+            "displacedM": 0
+          }
         ]
       },
       {
         "id": "13R/31L",
         "lengthM": 3010,
         "ends": [
-          { "ident": "13R", "lat": 47.4487, "lon": 19.2208, "headingDeg": 132, "displacedM": 0 },
-          { "ident": "31L", "lat": 47.4305, "lon": 19.2502, "headingDeg": 312, "displacedM": 0 }
+          {
+            "ident": "13R",
+            "lat": 47.4487,
+            "lon": 19.2208,
+            "headingDeg": 132,
+            "displacedM": 0
+          },
+          {
+            "ident": "31L",
+            "lat": 47.4305,
+            "lon": 19.2502,
+            "headingDeg": 312,
+            "displacedM": 0
+          }
         ]
       }
     ]
@@ -42,16 +66,420 @@
         "id": "09L/27R",
         "lengthM": 3901,
         "ends": [
-          { "ident": "09L", "lat": 51.47749, "lon": -0.489439, "headingDeg": 90, "displacedM": 307 },
-          { "ident": "27R", "lat": 51.477681, "lon": -0.433227, "headingDeg": 270, "displacedM": 0 }
+          {
+            "ident": "09L",
+            "lat": 51.47749,
+            "lon": -0.489439,
+            "headingDeg": 90,
+            "displacedM": 307
+          },
+          {
+            "ident": "27R",
+            "lat": 51.477681,
+            "lon": -0.433227,
+            "headingDeg": 270,
+            "displacedM": 0
+          }
         ]
       },
       {
         "id": "09R/27L",
         "lengthM": 3658,
         "ends": [
-          { "ident": "09R", "lat": 51.46478, "lon": -0.486808, "headingDeg": 90, "displacedM": 309 },
-          { "ident": "27L", "lat": 51.464957, "lon": -0.434048, "headingDeg": 270, "displacedM": 0 }
+          {
+            "ident": "09R",
+            "lat": 51.46478,
+            "lon": -0.486808,
+            "headingDeg": 90,
+            "displacedM": 309
+          },
+          {
+            "ident": "27L",
+            "lat": 51.464957,
+            "lon": -0.434048,
+            "headingDeg": 270,
+            "displacedM": 0
+          }
+        ]
+      }
+    ]
+  },
+  "LIRF": {
+    "icao": "LIRF",
+    "iata": "FCO",
+    "name": "Róma Fiumicino Leonardo da Vinci repülőtér",
+    "city": "Róma",
+    "lat": 41.804532,
+    "lon": 12.251998,
+    "elevationFt": 13,
+    "geoidM": 48,
+    "runways": [
+      {
+        "id": "07/25",
+        "lengthM": 3300,
+        "ends": [
+          {
+            "ident": "07",
+            "lat": 41.799332,
+            "lon": 12.232144,
+            "headingDeg": 70,
+            "displacedM": 411
+          },
+          {
+            "ident": "25",
+            "lat": 41.809631,
+            "lon": 12.269483,
+            "headingDeg": 250,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "16L/34R",
+        "lengthM": 3902,
+        "ends": [
+          {
+            "ident": "16L",
+            "lat": 41.846001,
+            "lon": 12.2615,
+            "headingDeg": 163,
+            "displacedM": 0
+          },
+          {
+            "ident": "34R",
+            "lat": 41.812401,
+            "lon": 12.2755,
+            "headingDeg": 343,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "16R/34L",
+        "lengthM": 3902,
+        "ends": [
+          {
+            "ident": "16R",
+            "lat": 41.815498,
+            "lon": 12.2264,
+            "headingDeg": 163,
+            "displacedM": 0
+          },
+          {
+            "ident": "34L",
+            "lat": 41.782001,
+            "lon": 12.2404,
+            "headingDeg": 343,
+            "displacedM": 0
+          }
+        ]
+      }
+    ]
+  },
+  "EDDM": {
+    "icao": "EDDM",
+    "iata": "MUC",
+    "name": "München Franz Josef Strauss repülőtér",
+    "city": "München",
+    "lat": 48.353802,
+    "lon": 11.7861,
+    "elevationFt": 1487,
+    "geoidM": 47,
+    "runways": [
+      {
+        "id": "08L/26R",
+        "lengthM": 4000,
+        "ends": [
+          {
+            "ident": "08L",
+            "lat": 48.362801,
+            "lon": 11.7676,
+            "headingDeg": 83,
+            "displacedM": 0
+          },
+          {
+            "ident": "26R",
+            "lat": 48.366901,
+            "lon": 11.8212,
+            "headingDeg": 263,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "08R/26L",
+        "lengthM": 4000,
+        "ends": [
+          {
+            "ident": "08R",
+            "lat": 48.340698,
+            "lon": 11.751,
+            "headingDeg": 83,
+            "displacedM": 0
+          },
+          {
+            "ident": "26L",
+            "lat": 48.344799,
+            "lon": 11.8046,
+            "headingDeg": 263,
+            "displacedM": 0
+          }
+        ]
+      }
+    ]
+  },
+  "LFPG": {
+    "icao": "LFPG",
+    "iata": "CDG",
+    "name": "Párizs Charles de Gaulle repülőtér",
+    "city": "Párizs",
+    "lat": 49.00896,
+    "lon": 2.554117,
+    "elevationFt": 392,
+    "geoidM": 44,
+    "runways": [
+      {
+        "id": "08L/26R",
+        "lengthM": 4215,
+        "ends": [
+          {
+            "ident": "08L",
+            "lat": 48.995701,
+            "lon": 2.55274,
+            "headingDeg": 85,
+            "displacedM": 0
+          },
+          {
+            "ident": "26R",
+            "lat": 48.998798,
+            "lon": 2.61018,
+            "headingDeg": 265,
+            "displacedM": 600
+          }
+        ]
+      },
+      {
+        "id": "08R/26L",
+        "lengthM": 2700,
+        "ends": [
+          {
+            "ident": "08R",
+            "lat": 48.992901,
+            "lon": 2.56566,
+            "headingDeg": 85,
+            "displacedM": 0
+          },
+          {
+            "ident": "26L",
+            "lat": 48.9949,
+            "lon": 2.60243,
+            "headingDeg": 265,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "09L/27R",
+        "lengthM": 2700,
+        "ends": [
+          {
+            "ident": "09L",
+            "lat": 49.0247,
+            "lon": 2.52489,
+            "headingDeg": 85,
+            "displacedM": 0
+          },
+          {
+            "ident": "27R",
+            "lat": 49.026699,
+            "lon": 2.56169,
+            "headingDeg": 265,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "09R/27L",
+        "lengthM": 4200,
+        "ends": [
+          {
+            "ident": "09R",
+            "lat": 49.020599,
+            "lon": 2.51306,
+            "headingDeg": 86,
+            "displacedM": 0
+          },
+          {
+            "ident": "27L",
+            "lat": 49.023701,
+            "lon": 2.57029,
+            "headingDeg": 266,
+            "displacedM": 600
+          }
+        ]
+      }
+    ]
+  },
+  "LEMD": {
+    "icao": "LEMD",
+    "iata": "MAD",
+    "name": "Madrid Adolfo Suárez–Barajas repülőtér",
+    "city": "Madrid",
+    "lat": 40.493407,
+    "lon": -3.572249,
+    "elevationFt": 1998,
+    "geoidM": 50,
+    "runways": [
+      {
+        "id": "14L/32R",
+        "lengthM": 3500,
+        "ends": [
+          {
+            "ident": "14L",
+            "lat": 40.4949,
+            "lon": -3.55787,
+            "headingDeg": 144,
+            "displacedM": 0
+          },
+          {
+            "ident": "32R",
+            "lat": 40.470001,
+            "lon": -3.53258,
+            "headingDeg": 324,
+            "displacedM": 500
+          }
+        ]
+      },
+      {
+        "id": "14R/32L",
+        "lengthM": 3988,
+        "ends": [
+          {
+            "ident": "14R",
+            "lat": 40.484901,
+            "lon": -3.57601,
+            "headingDeg": 144,
+            "displacedM": 0
+          },
+          {
+            "ident": "32L",
+            "lat": 40.4557,
+            "lon": -3.54638,
+            "headingDeg": 324,
+            "displacedM": 1050
+          }
+        ]
+      },
+      {
+        "id": "18L/36R",
+        "lengthM": 3500,
+        "ends": [
+          {
+            "ident": "18L",
+            "lat": 40.5326,
+            "lon": -3.55938,
+            "headingDeg": 181,
+            "displacedM": 500
+          },
+          {
+            "ident": "36R",
+            "lat": 40.501099,
+            "lon": -3.55921,
+            "headingDeg": 1,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "18R/36L",
+        "lengthM": 4350,
+        "ends": [
+          {
+            "ident": "18R",
+            "lat": 40.531799,
+            "lon": -3.57485,
+            "headingDeg": 181,
+            "displacedM": 985
+          },
+          {
+            "ident": "36L",
+            "lat": 40.492599,
+            "lon": -3.57463,
+            "headingDeg": 2,
+            "displacedM": 0
+          }
+        ]
+      }
+    ]
+  },
+  "LEBL": {
+    "icao": "LEBL",
+    "iata": "BCN",
+    "name": "Barcelona El Prat repülőtér",
+    "city": "Barcelona",
+    "lat": 41.2971,
+    "lon": 2.07846,
+    "elevationFt": 12,
+    "geoidM": 51,
+    "runways": [
+      {
+        "id": "02/20",
+        "lengthM": 2530,
+        "ends": [
+          {
+            "ident": "02",
+            "lat": 41.287737,
+            "lon": 2.08483,
+            "headingDeg": 19,
+            "displacedM": 0
+          },
+          {
+            "ident": "20",
+            "lat": 41.309293,
+            "lon": 2.094668,
+            "headingDeg": 199,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "06L/24R",
+        "lengthM": 3353,
+        "ends": [
+          {
+            "ident": "06L",
+            "lat": 41.293244,
+            "lon": 2.067251,
+            "headingDeg": 66,
+            "displacedM": 427
+          },
+          {
+            "ident": "24R",
+            "lat": 41.305735,
+            "lon": 2.103751,
+            "headingDeg": 246,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "06R/24L",
+        "lengthM": 2660,
+        "ends": [
+          {
+            "ident": "06R",
+            "lat": 41.282311,
+            "lon": 2.074342,
+            "headingDeg": 66,
+            "displacedM": 0
+          },
+          {
+            "ident": "24L",
+            "lat": 41.292218,
+            "lon": 2.103282,
+            "headingDeg": 246,
+            "displacedM": 0
+          }
         ]
       }
     ]

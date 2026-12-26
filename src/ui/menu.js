@@ -3,8 +3,20 @@ import { planFlight } from '../flight/sim.js';
 import { GRAPHICS, GRAPHICS_ORDER, loadGraphicsLevel } from '../perf.js';
 
 const $ = (id) => document.getElementById(id);
-// A játékban pontosan ez a 3 gép lesz; amelyiknek még nincs adata az aircraft.json-ban, az szürke.
-const ALL_AIRCRAFT = [['a320', 'Airbus A320'], ['a380', 'Airbus A380'], ['b777', 'Boeing 777']];
+// Rövid utakra (SHORT_MAX_KM-ig) az A320 és a Boeing 737-800, hosszú utakra az Airbus A350 választható.
+const SHORT_MAX_KM = 4500;
+// Honnan induljon a játék (ugorhatsz a szintek között, nem kell mindenen végigmenni)
+export const STAGES = [
+  ['terminal', '1 · A reptér előtt (alapértelmezett)'],
+  ['checkin', '2 · Check-in kész, a csarnokban'],
+  ['security', '3 · A biztonsági ellenőrzés után, a mólón'],
+  ['gate', '4 · A kapunál, a híd nyitva'],
+  ['seat', '5 · A gép ülésében, indulás előtt'],
+  ['cruise', '6 · Utazómagasságban, repülés közben'],
+  ['final', '7 · Leszállás előtt (végső beállás)'],
+  ['arrival', '8 · Leszállás után, a célreptér terminálja'],
+  ['exit', '9 · A célreptéren az útlevél után, a kijáratnál'],
+];
 
 export function showMenu({ airports, airlines, aircraft, soundOn, defaults }) {
   return new Promise((resolve) => {
@@ -24,7 +36,8 @@ export function showMenu({ airports, airlines, aircraft, soundOn, defaults }) {
     fill($('m-from'), aps, sel.from);
     fill($('m-to'), aps, sel.to);
     fill($('m-airline'), Object.entries(airlines).filter(([k]) => !k.startsWith('_')).map(([k, a]) => [k, `${a.name} (${a.code})`]), sel.airline);
-    fill($('m-aircraft'), ALL_AIRCRAFT.map(([id, name]) => [id, aircraft[id] ? name : `${name} – hamarosan (még nincs modell)`, !aircraft[id]]), sel.aircraft);
+    fill($('m-aircraft'), Object.entries(aircraft).filter(([k]) => !k.startsWith('_')).map(([id, a]) => [id, a.name]), sel.aircraft);
+    fill($('m-stage'), STAGES, sel.stage || 'terminal');
 
     const gb = $('m-graphics');
     gb.innerHTML = '';
@@ -45,6 +58,15 @@ export function showMenu({ airports, airlines, aircraft, soundOn, defaults }) {
       sel.from = $('m-from').value;
       sel.to = $('m-to').value;
       sel.airline = $('m-airline').value;
+      sel.stage = $('m-stage').value;
+      // a távolság szerint csak a megfelelő gép választható
+      try {
+        const km = planFlight(airports[sel.from], airports[sel.to], aircraft.a320.performance).totalDistM / 1000;
+        const needLong = km > SHORT_MAX_KM;
+        for (const o of $('m-aircraft').options) o.disabled = (aircraft[o.value].range === 'long') !== needLong;
+        const cur = $('m-aircraft').selectedOptions[0];
+        if (!cur || cur.disabled) $('m-aircraft').value = [...$('m-aircraft').options].find((o) => !o.disabled)?.value || $('m-aircraft').value;
+      } catch { /* a két reptér azonos: lent kezeljük */ }
       sel.aircraft = $('m-aircraft').value;
       const same = sel.from === sel.to;
       $('m-start').disabled = same;
@@ -61,14 +83,14 @@ export function showMenu({ airports, airlines, aircraft, soundOn, defaults }) {
         $('m-info').textContent = '';
       }
     };
-    for (const id of ['m-from', 'm-to', 'm-airline', 'm-aircraft']) $(id).onchange = info;
+    for (const id of ['m-from', 'm-to', 'm-airline', 'm-aircraft', 'm-stage']) $(id).onchange = info;
     $('m-sound').onchange = () => { sel.sound = $('m-sound').checked; };
     mark();
     info();
     $('menu').style.display = 'flex';
     $('m-start').onclick = () => {
       localStorage.setItem('graphics', sel.graphics);
-      localStorage.setItem('menuSel', JSON.stringify({ from: sel.from, to: sel.to, airline: sel.airline, aircraft: sel.aircraft }));
+      localStorage.setItem('menuSel', JSON.stringify({ from: sel.from, to: sel.to, airline: sel.airline, aircraft: sel.aircraft, stage: sel.stage }));
       $('menu').style.display = 'none';
       resolve(sel);
     };

@@ -16,7 +16,7 @@ import { loadAircraftModel } from './flight/aircraftModel.js';
 import { CameraRig, VIEW_NAMES, VIEW_FOV } from './flight/cameras.js';
 import { GRAPHICS, GRAPHICS_ORDER, TARGET_FPS, applyGraphics, loadGraphicsLevel } from './perf.js';
 import { Hud } from './ui/hud.js';
-import { Terminal, startPos } from './terminal/terminal.js';
+import { Terminal, startPos, PIER, FRONT } from './terminal/terminal.js';
 import { buildFlights } from './data/flights.js';
 import { Player } from './terminal/player.js';
 import { InteriorOverlay } from './interior/interior.js';
@@ -33,7 +33,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const hud = new Hud();
 const sound = new Sound();
-let depCode, arrCode, aircraftId, airlineId, airline;
+let depCode, arrCode, aircraftId, airlineId, airline, startStage = 'terminal';
 
 // ---- állapot ----
 let mode = 'terminal'; // terminal | boarding | flight
@@ -90,8 +90,9 @@ async function bootstrap() {
   const defaults = {
     from: pick(q.get('from')?.toUpperCase() || saved.from, (v) => airports[v], 'LHBP'),
     to: pick(q.get('to')?.toUpperCase() || saved.to, (v) => airports[v], 'EGLL'),
-    airline: pick(q.get('airline') || saved.airline, (v) => airlineData[v], 'rj'),
+    airline: pick(q.get('airline') || saved.airline, (v) => airlineData[v], 'wizz'),
     aircraft: pick(q.get('aircraft') || saved.aircraft, (v) => aircraftData[v], 'a320'),
+    stage: q.get('stage') || saved.stage || 'terminal',
   };
   initControls();
   await showStart();
@@ -100,6 +101,7 @@ async function bootstrap() {
   arrCode = sel.to;
   airlineId = sel.airline;
   aircraftId = sel.aircraft;
+  startStage = sel.stage || 'terminal';
   graphics = loadGraphicsLevel();
   sound.start();
   sound.setEnabled(sel.sound);
@@ -142,6 +144,60 @@ async function main() {
     flight?.overlay.resize();
   });
   requestAnimationFrame(loop);
+  if (startStage !== 'terminal') await applyStage(startStage);
+}
+
+// ====================================================================== kezdés a választott szintről
+function teleport(x, z, yaw) {
+  player.pos.x = x;
+  player.pos.z = z;
+  player.yaw = yaw;
+  player.pitch = 0;
+}
+
+async function applyStage(stage) {
+  const s = terminal.state;
+  const G = terminal.gate;
+  const unlock = (security, gate) => {
+    s.pass = true;
+    if (security) terminal.openSecurity();
+    if (gate) terminal.openGate();
+  };
+  if (stage === 'checkin') {
+    unlock(false, false);
+    teleport(0, 12, 0);
+    showPassCard();
+  } else if (stage === 'security') {
+    unlock(true, false);
+    teleport(PIER.x0 + 8, PIER.zc, -Math.PI / 2);
+  } else if (stage === 'gate') {
+    unlock(true, true);
+    teleport(G.gx - 5, PIER.z1 - 2.5, Math.PI);
+  } else if (stage === 'seat' || stage === 'cruise' || stage === 'final' || stage === 'arrival' || stage === 'exit') {
+    unlock(true, true);
+    s.seated = true;
+    await board();
+    if (mode !== 'flight') return;
+    if (stage === 'cruise') {
+      const i = plan.phase.findIndex((p) => p === PHASE.CRUISE);
+      if (i > 0) simT = i * plan.dt;
+    } else if (stage === 'final') {
+      await jumpToLanding();
+    } else if (stage === 'arrival' || stage === 'exit') {
+      busy = true;
+      hud.overlay('Leszállás előkészítése…\nA célreptér tájának betöltése.');
+      try { await ensureArrivalGround(); } finally { busy = false; hud.overlay(''); }
+      simT = plan.parkedIndex * plan.dt;
+      await sleep(300);
+      await deplane();
+      if (stage === 'exit' && terminal) {
+        terminal.openPassport();
+        teleport(0, FRONT - 8, Math.PI);
+        updateGoal();
+      }
+    }
+  }
+  updateGoal();
 }
 
 // ====================================================================== terminál

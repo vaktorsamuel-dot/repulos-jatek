@@ -33,6 +33,82 @@
     "cabin": {
       "doorX": 13.1,
       "floorZ": 3.0
-    }
-  }
+    },
+    "range": "short"
+  },
+  "b738": {
+    "name": "Boeing 737-800",
+    "model": "/models/a320.glb",
+    "placeholder": "/models/a320_placeholder.glb",
+    "credit": null,
+    "forwardAxis": "Z",
+    "headingOffsetDeg": 0,
+    "lengthM": 39.5,
+    "wingspanM": 35.8,
+    "cockpitEye": {
+      "x": 15.3,
+      "y": 0.55,
+      "z": 4.65
+    },
+    "windowEye": {
+      "x": 1.8,
+      "y": 1.95,
+      "z": 4.15,
+      "yawDeg": 75,
+      "pitchDeg": -6
+    },
+    "performance": {
+      "vrMS": 74,
+      "vApproachMS": 71,
+      "vClimbLowMS": 129,
+      "vCruiseMS": 232,
+      "cruiseAltM": 10668,
+      "vsClimbMS": 11,
+      "rollAccelMS2": 2.0,
+      "brakeDecelMS2": 2.4
+    },
+    "cabin": {
+      "doorX": 13.1,
+      "floorZ": 3.0
+    },
+    "range": "short"
+  },
+  "a350": {
+    "name": "Airbus A350-900",
+    "model": "/models/a320.glb",
+    "placeholder": "/models/a320_placeholder.glb",
+    "credit": null,
+    "forwardAxis": "Z",
+    "headingOffsetDeg": 0,
+    "lengthM": 66.8,
+    "wingspanM": 64.75,
+    "cockpitEye": {
+      "x": 27.0,
+      "y": 0.8,
+      "z": 4.65
+    },
+    "windowEye": {
+      "x": 1.8,
+      "y": 1.95,
+      "z": 4.15,
+      "yawDeg": 75,
+      "pitchDeg": -6
+    },
+    "performance": {
+      "vrMS": 78,
+      "vApproachMS": 75,
+      "vClimbLowMS": 135,
+      "vCruiseMS": 250,
+      "cruiseAltM": 12000,
+      "vsClimbMS": 10,
+      "rollAccelMS2": 1.9,
+      "brakeDecelMS2": 2.4
+    },
+    "cabin": {
+      "doorX": 13.1,
+      "floorZ": 3.0
+    },
+    "range": "long"
+  },
+  "_megjegyzes": "Géptípusok: rövid utakra A320 és Boeing 737-800, hosszú utakra Airbus A350. Csak az A320-nak van külön külső modellje (ideiglenes); a másik kettő ugyanazt az ideiglenes modellt használja a saját méretére nagyítva. A belső (utastér, pilótafülke) mindegyiknél közös."
 }

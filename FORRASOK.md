@@ -20,3 +20,7 @@ Csak név, kód és közelítő szín az `src/data/airlines.json`-ban, logó né
 ## Kódból készült elemek (nincs letöltés)
 - A kapuknál álló többi gép (A320, A380, Boeing 777) egyszerű, kódból generált modell (`src/terminal/staticPlanes.js`), nincs hozzá külső forrás.
 - Az indulási tábla járatai a `src/data/airlines.json` légitársaságaiból és a játék reptereiből, valamint kitalált nagyvárosokból állnak (`src/data/flights.js`).
+
+## 4. lépés, 1. adag: reptér-adatok
+- Róma (LIRF), München (EDDM), Párizs (LFPG), Madrid (LEMD), Barcelona (LEBL): kifutók és vonatkoztatási pontok az OurAirports nyílt adatából (közkincs), `airports.csv` és `runways.csv`, https://davidmegginson.github.io/ourairports-data/ . Csak az adatok kerültek be az `airports.json`-ba, a fájlok nem.
+- A légitársaságok színei a festésük ismert színeihez közelítenek (nem hivatalos márkakönyvből), logó nélkül.

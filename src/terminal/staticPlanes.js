@@ -1,4 +1,4 @@
-// Egyszerű, álló repülőgép-modellek a többi kapuhoz (A320, A380, Boeing 777). Kódból készülnek, légitársasági farokszínnel.
+// Egyszerű, álló repülőgép-modellek a többi kapuhoz (A320, Boeing 737-800, A350). Kódból készülnek, légitársasági farokszínnel.
 // Szándékosan kevés háromszög: egy gép 3 rajzolási hívás (törzs, farok/csíkok, hajtóművek).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -6,8 +6,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 // hossz, fesztávolság, törzsátmérő, hajtóművek (x oldalirányú helyzet, hossz-eltolás az orrtól), szárnygyök-távolság az orrtól
 export const TYPES = {
   a320: { name: 'Airbus A320', len: 37.6, span: 35.8, dia: 4.1, engines: [[5.6, 14.5]], wingRoot: 13.5, wingChord: 6.5, sweep: 6.5, finH: 6.0 },
-  a380: { name: 'Airbus A380', len: 72.7, span: 79.8, dia: 7.1, engines: [[12, 26], [22, 29]], wingRoot: 27, wingChord: 13, sweep: 14, finH: 10.5, double: true },
-  b777: { name: 'Boeing 777', len: 63.7, span: 64.8, dia: 6.2, engines: [[9.5, 24]], wingRoot: 24, wingChord: 11, sweep: 11, finH: 8.8 },
+  b738: { name: 'Boeing 737-800', len: 39.5, span: 35.8, dia: 3.9, engines: [[5.3, 15.5]], wingRoot: 15, wingChord: 6.3, sweep: 6, finH: 6.2 },
+  a350: { name: 'Airbus A350-900', len: 66.8, span: 64.8, dia: 5.96, engines: [[9.8, 24.5]], wingRoot: 25, wingChord: 10.5, sweep: 11, finH: 8.6 },
 };
 
 const cache = {};
@@ -17,7 +17,7 @@ function build(typeId) {
   if (cache[typeId]) return cache[typeId];
   const t = TYPES[typeId];
   const R = t.dia / 2;
-  const cy = R + (typeId === 'a380' ? 2.2 : 1.8); // a törzs középvonala a talaj fölött
+  const cy = R + (typeId === 'a350' ? 2.1 : 1.8); // a törzs középvonala a talaj fölött
   const body = [], tail = [], eng = [];
   const move = (g, x, y, z) => { g.translate(x, y, z); return g; };
   // törzs: henger + orr + farok-kúp
@@ -89,15 +89,17 @@ const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf3f4f6, roughness: 0.4
 const engMat = new THREE.MeshStandardMaterial({ color: 0x8c939b, roughness: 0.4, metalness: 0.5 });
 
 /**
- * @param {string} typeId 'a320' | 'a380' | 'b777'
+ * @param {string} typeId 'a320' | 'b738' | 'a350'
  * @param {string} color légitársasági szín (css)
  * @returns {THREE.Group} az orr −z felé néz; a csoport origója a törzs tengelyén, az orr magasságában (z = 0 az orrnál)
  */
-export function makeStaticPlane(typeId, color) {
+export function makeStaticPlane(typeId, color, bodyColor = null) {
   const g = build(typeId);
   const grp = new THREE.Group();
   const tailMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness: 0.5, side: THREE.DoubleSide });
-  grp.add(new THREE.Mesh(g.body, bodyMat), new THREE.Mesh(g.tail, tailMat), new THREE.Mesh(g.eng, engMat));
+  const bm = bodyColor ? bodyMat.clone() : bodyMat;
+  if (bodyColor) bm.color = new THREE.Color(bodyColor);
+  grp.add(new THREE.Mesh(g.body, bm), new THREE.Mesh(g.tail, tailMat), new THREE.Mesh(g.eng, engMat));
   // az orr a z = 0 helyen legyen (az építés a törzs közepét az origóba teszi)
   for (const m of grp.children) m.position.z = g.t.len / 2;
   let minY = Infinity;

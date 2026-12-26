@@ -1,11 +1,93 @@
 {
-  "_megjegyzes": "Csak név, kód és közelítő színek (logó nélkül). primary: fő szín (jelzések, egyenruha), seat: az ülések huzata az utastérben. Új légitársaság felvétele: új bejegyzés, kód nem kell hozzá.",
-  "rj": { "name": "Repülős Játék Air", "code": "RJ", "primary": "#143b6b", "secondary": "#ffc61a", "seat": "#24466e" },
-  "wizz": { "name": "Wizz Air", "code": "W6", "primary": "#c6007e", "secondary": "#ffffff", "seat": "#7b1050" },
-  "ba": { "name": "British Airways", "code": "BA", "primary": "#1b2b6b", "secondary": "#d1232a", "seat": "#283a78" },
-  "lh": { "name": "Lufthansa", "code": "LH", "primary": "#0b2a5b", "secondary": "#ffb900", "seat": "#1c3f7a" },
-  "af": { "name": "Air France", "code": "AF", "primary": "#0a2c6c", "secondary": "#e2001a", "seat": "#233a6e" },
-  "klm": { "name": "KLM", "code": "KL", "primary": "#00a1de", "secondary": "#ffffff", "seat": "#1d6f98" },
-  "tk": { "name": "Turkish Airlines", "code": "TK", "primary": "#c8102e", "secondary": "#ffffff", "seat": "#7a1624" },
-  "fr": { "name": "Ryanair", "code": "FR", "primary": "#073590", "secondary": "#f1c933", "seat": "#0f3f9c" }
+  "_megjegyzes": "Csak név, kód és közelítő festés (logó nélkül). primary: fő márkaszín (jelzések, egyenruha), secondary: kiegészítő szín, tail: a függőleges vezérsík színe, body: a törzs színe (a kapunál álló gépeken), seat: az ülések huzata az utastérben. A színek a légitársaságok ismert festéséhez közelítenek, nem hivatalos márkakönyvből valók. Új légitársaság: új bejegyzés.",
+  "wizz": {
+    "name": "Wizz Air",
+    "code": "W6",
+    "primary": "#c6007e",
+    "secondary": "#ffffff",
+    "tail": "#c6007e",
+    "body": "#f3f4f6",
+    "seat": "#7b1050"
+  },
+  "fr": {
+    "name": "Ryanair",
+    "code": "FR",
+    "primary": "#073590",
+    "secondary": "#f1c933",
+    "tail": "#073590",
+    "body": "#f3f4f6",
+    "seat": "#0f3f9c"
+  },
+  "ezy": {
+    "name": "easyJet",
+    "code": "U2",
+    "primary": "#ff6600",
+    "secondary": "#ffffff",
+    "tail": "#ff6600",
+    "body": "#f3f4f6",
+    "seat": "#3a3a3c"
+  },
+  "ek": {
+    "name": "Emirates",
+    "code": "EK",
+    "primary": "#d71920",
+    "secondary": "#c9a96a",
+    "tail": "#d71920",
+    "body": "#eceff1",
+    "seat": "#8a7a62"
+  },
+  "qr": {
+    "name": "Qatar Airways",
+    "code": "QR",
+    "primary": "#5c0632",
+    "secondary": "#9a9ea3",
+    "tail": "#5c0632",
+    "body": "#eceff1",
+    "seat": "#5c0632"
+  },
+  "aa": {
+    "name": "American Airlines",
+    "code": "AA",
+    "primary": "#0078d2",
+    "secondary": "#c30019",
+    "tail": "#1c4f8f",
+    "body": "#c9ced4",
+    "seat": "#33414f"
+  },
+  "af": {
+    "name": "Air France",
+    "code": "AF",
+    "primary": "#0a2c6c",
+    "secondary": "#e2001a",
+    "tail": "#0a2c6c",
+    "body": "#f3f4f6",
+    "seat": "#233a6e"
+  },
+  "ba": {
+    "name": "British Airways",
+    "code": "BA",
+    "primary": "#1b2b6b",
+    "secondary": "#d1232a",
+    "tail": "#1b2b6b",
+    "body": "#f3f4f6",
+    "seat": "#283a78"
+  },
+  "tk": {
+    "name": "Turkish Airlines",
+    "code": "TK",
+    "primary": "#c8102e",
+    "secondary": "#ffffff",
+    "tail": "#c8102e",
+    "body": "#f3f4f6",
+    "seat": "#7a1624"
+  },
+  "ib": {
+    "name": "Iberia",
+    "code": "IB",
+    "primary": "#d7192d",
+    "secondary": "#ffc20e",
+    "tail": "#d7192d",
+    "body": "#f3f4f6",
+    "seat": "#a3121f"
+  }
 }
