@@ -48,6 +48,15 @@ Repó: https://github.com/vaktorsamuel-dot/repulos-jatek
 - CLAUDE.md: a „ne publikáld” sor javítva (a GitHub Pages publikálás engedélyezett, a token nem kerülhet a repóba).
 - A beillesztett kérésben a hibalista helye üres maradt („[mit, melyik reptéren…]”), ezért konkrét hibát nem tudtam javítani. Írd meg, mit találtál (melyik reptér, nézet, fázis, irány), és javítom.
 
+## Legutóbbi lépés (2. lépés – Rocketbox próbarész, ellenőrzésre vár)
+- A check-in csarnokban 3 Microsoft Rocketbox figura, a Rocketbox saját animációival (MIT licenc, `CREDITS.md`):
+  - női dolgozó álldogál a **saját légitársaságod pultja mögött** (középső pult),
+  - egy férfi oda-vissza sétál a csarnok közepén, a játékos előtt megáll,
+  - egy férfi ül a padon a nyugati fal mellett (a bejárattól balra).
+- A többi ember marad az egyszerű, példányosított alak. A teljes terminálra csak jóváhagyásoddal terjesztem ki.
+- Amit tesztelj: a figurák betöltődnek-e, helyes irányba néznek-e, jól mozognak-e (járás, álldogálás, ülés), és közepes grafikán folyamatos-e (cél: 30 FPS, M2). Ha nem tölt be, a böngésző konzoljában „Rocketbox” figyelmeztetés lesz; a terminál ilyenkor is használható.
+- Nem csináltam meg: tükröződő padló és új padló/fal anyagok (Poly Haven), HDRI (ezek külön lépésben jönnének, ha kéred).
+
 ## HÁTRA
 
 1. **A belső próbarésze** (2. lépés, jóváhagyásra vár): csak a check-in csarnok és 2–3 Rocketbox figura a Rocketbox saját animációival; a teljes terminálra csak jóváhagyásoddal terjesztem ki. A teljes terv:

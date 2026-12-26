@@ -14,6 +14,7 @@ import * as T from './textures.js';
 import { Crowd } from './crowd.js';
 import { makeStaticPlane } from './staticPlanes.js';
 import { Flow } from './flow.js';
+import { loadRocketbox, spawn as spawnRB, WALK_SPEED } from './rocketbox.js';
 import { buildCabinInterior, rowZ, aisleSpot } from '../interior/cabin.js';
 import { GATE_LABELS, DESKS_PER_AIRLINE } from '../data/flights.js';
 
@@ -106,6 +107,7 @@ export class Terminal {
     if (container) {
       this.resize();
       this._loadApronAircraft();
+      this._loadRocketbox();
     }
   }
 
@@ -810,7 +812,7 @@ export class Terminal {
       const color = new THREE.Color(this.o.airlines[fl.id].primary).getHex();
       for (let d = 0; d < DESKS_PER_AIRLINE; d++) {
         const x = cx + (d - 1) * 2.8;
-        staffOf(color)(x + 0.4, zr - 0.95, Math.PI);
+        if (!(fl.mine && d === 1 && this.container)) staffOf(color)(x + 0.4, zr - 0.95, Math.PI); // a saját pultnál a középső dolgozó Rocketbox figura
       }
     }
     // csarnok: járkálók és beszélgető csoportok
@@ -859,6 +861,65 @@ export class Terminal {
     this.flow.makePool(130);
     crowd.finalize();
     this.flow.prefill();
+  }
+
+  /** Próbarész: Rocketbox figurák a check-in csarnokban (a saját pultnál álló dolgozó, egy sétáló, egy ülő utas). */
+  async _loadRocketbox() {
+    try {
+      const rb = await loadRocketbox();
+      if (this.disposed) return;
+      const fl = this.flights.my;
+      const cx = BLOCK_X[fl.block % 4];
+      const zr = fl.block < 4 ? -1.5 : 12;
+      this._rb = { items: [], rb };
+      // 1) dolgozó a saját pult mögött, a Rocketbox álldogáló animációjával
+      const staff = spawnRB(rb, 'f01', 'idle', { time: 2.5 });
+      staff.holder.position.set(cx + 0.4, 0, zr - 0.95);
+      staff.holder.rotation.y = Math.PI; // az ügyfelek felé (+z)
+      this.scene.add(staff.holder);
+      this._rb.items.push(staff);
+      // 2) sétáló férfi a csarnokban, oda-vissza
+      const walker = spawnRB(rb, 'm01', 'walk', { speed: 0.9 / WALK_SPEED });
+      walker.path = { x0: -9, x1: 9, z: 19.6, dir: 1, x: -9 };
+      walker.holder.position.set(-9, 0, 19.6);
+      walker.holder.rotation.y = -Math.PI / 2;
+      this.scene.add(walker.holder);
+      this._rb.items.push(walker);
+      // 3) ülő férfi a padon a nyugati fal mellett
+      const sit = spawnRB(rb, 'm02', 'sit', { time: 1 });
+      sit.holder.position.set(-34.0, 0, 9);
+      sit.holder.rotation.y = -Math.PI / 2; // +x felé néz, a terem felé
+      this.scene.add(sit.holder);
+      this._rb.items.push(sit);
+      this.box(0.55, 0.06, 1.7, this.mat(0x7a5a38), -34.35, 0.45, 9);
+      this.box(0.08, 0.5, 1.7, this.mat(0x7a5a38), -34.75, 0.72, 9);
+      for (const dz of [-0.7, 0.7]) this.box(0.06, 0.45, 0.06, this._mats.metalM, -34.3, 0.225, 9 + dz);
+      this.solid(-35.1, -33.5, 8.1, 9.9);
+    } catch (e) {
+      console.warn('A Rocketbox figurák betöltése nem sikerült (a terminál így is használható):', e?.message || e);
+    }
+  }
+
+  _updateRB(dt) {
+    if (!this._rb) return;
+    for (const it of this._rb.items) {
+      const p = it.path;
+      if (p) {
+        const near = Math.hypot(this.avoid.x - it.holder.position.x, this.avoid.z - it.holder.position.z) < 1.1;
+        it.action.paused = near; // a játékos előtt megáll
+        if (!near) {
+          p.x += p.dir * 0.9 * dt;
+          if (p.x > p.x1) { p.x = p.x1; p.dir = -1; }
+          if (p.x < p.x0) { p.x = p.x0; p.dir = 1; }
+          it.holder.position.x = p.x;
+          const want = p.dir > 0 ? -Math.PI / 2 : Math.PI / 2;
+          let d = want - it.holder.rotation.y;
+          d = Math.atan2(Math.sin(d), Math.cos(d));
+          it.holder.rotation.y += d * Math.min(1, dt * 6);
+        }
+      }
+      it.mixer.update(dt);
+    }
   }
 
   async _loadApronAircraft() {
@@ -937,6 +998,7 @@ export class Terminal {
     this.avoid.z = pz;
     this.crowd?.update(dt, this.avoid);
     this.flow?.update(dt, this.avoid);
+    this._updateRB(dt);
     this.updateCars(dt);
   }
 

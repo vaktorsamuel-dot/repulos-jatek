@@ -33,3 +33,6 @@ Csak név, kód és közelítő szín az `src/data/airlines.json`-ban, logó né
 
 ## 4. lépés, 4. adag: reptér-adatok
 - Miami (KMIA), Santiago de Chile (SCEL), São Paulo (SBGR), Johannesburg (FAOR): OurAirports nyílt adat (közkincs).
+
+## 2. lépés: Rocketbox próbarész
+- Microsoft Rocketbox (MIT): 3 figura és 3 animáció, részletek a `CREDITS.md`-ben. Letöltve: kb. 137 MB (a scratchpadbe), a játékba kerül: kb. 5 MB.
