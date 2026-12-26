@@ -72,6 +72,14 @@ function makeFrame(lat0, lon0, headingDeg) {
 const uvToEN = (f, u, v) => ({ e: u * f.fx + v * f.rx, n: u * f.fy + v * f.ry });
 const ENtoUV = (f, e, n) => ({ u: e * f.fx + n * f.fy, v: e * f.rx + n * f.ry });
 
+/** A reptér vonatkoztatási pontja (a terminálok felőli oldal) a kifutóvég keretében: v>0 jobbra, v<0 balra. */
+function terminalSide(ap, end) {
+  const f = makeFrame(end.lat, end.lon, end.headingDeg);
+  const p = toENU(end.lat, end.lon, ap.lat, ap.lon);
+  const { u, v } = ENtoUV(f, p.e, p.n);
+  return { s: v >= 0 ? 1 : -1, u, v };
+}
+
 export function planFlight(depAp, arrAp, perfIn = {}) {
   const P = { ...DEFAULTS, ...perfIn };
   const tanGlide = Math.tan(P.glideDeg * D2R);
@@ -101,9 +109,14 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
 
   // ---- gurulás a kifutóra: a kapu a kifutótól jobbra, 880 m-re, a kifutó eleje mögött 520 m-rel (közelítő, kitalált útvonal)
   const depFrame = makeFrame(dep.lat, dep.lon, dep.headingDeg);
-  const depStandUV = { u: 520, v: 880 };
+  // a kapu abban az oldalon van, ahol a reptér termináljai (a vonatkoztatási pont oldala), nem mindig jobbra
+  const depSide = terminalSide(depAp, dep);
+  const sD = depSide.s;
+  const standU = clamp(depSide.u, 300, 1200);
+  const standV = clamp(Math.abs(depSide.v), 600, 950);
+  const depStandUV = { u: standU, v: sD * standV };
   const depWps = [
-    { u: 520, v: 300 }, { u: 160, v: 255 }, { u: -70, v: 130 }, { u: -45, v: 25 }, { u: 75, v: 0 },
+    { u: standU, v: sD * 300 }, { u: 160, v: sD * 255 }, { u: -70, v: sD * 130 }, { u: -45, v: sD * 25 }, { u: 75, v: 0 },
   ];
   const standEN = uvToEN(depFrame, depStandUV.u, depStandUV.v);
   const stand = fromENU(dep.lat, dep.lon, standEN.e, standEN.n);
@@ -111,7 +124,7 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
 
   let lat = stand.lat, lon = stand.lon;
   // a kapunál az orr a terminál felé néz (a kifutóhoz képest jobbra), a gép hátratolással jön le róla
-  let hdg = wrap360(dep.headingDeg + 90);
+  let hdg = wrap360(dep.headingDeg + 90 * sD);
   let pushed = 0;
   let v = 0, h = 0, omega = 0;
   let airborne = false, landed = false, latch = false, descMode = false;
@@ -232,9 +245,10 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
           taxiIn = true;
           // a lekanyarodás és a gurulás a kapuhoz (kitalált útvonal, a kifutótól jobbra)
           arrFrame = makeFrame(arr.landingLat, arr.landingLon, arr.headingDeg);
+          const sA = terminalSide(arrAp, arr).s;
           const base = Math.max(u + 200, 1100);
           arrWps = [
-            { u: base + 150, v: 55 }, { u: base + 380, v: 245 }, { u: base + 120, v: 560 }, { u: base - 330, v: 800 }, { u: base - 520, v: 880 },
+            { u: base + 150, v: sA * 55 }, { u: base + 380, v: sA * 245 }, { u: base + 120, v: sA * 560 }, { u: base - 330, v: sA * 800 }, { u: base - 520, v: sA * 880 },
           ];
         }
       } else {
