@@ -13,6 +13,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as T from './textures.js';
 import { Crowd } from './crowd.js';
 import { makeStaticPlane } from './staticPlanes.js';
+import { paintGlb } from '../flight/livery.js';
 import { Flow } from './flow.js';
 import { loadRocketbox, spawn as spawnRB, RBCrowd, WALK_SPEED } from './rocketbox.js';
 import { buildCabinInterior, rowZ, aisleSpot } from '../interior/cabin.js';
@@ -545,6 +546,22 @@ export class Terminal {
     }
     this.scene.add(lights);
 
+    // melyik kapunál milyen gép áll: a szomszédos gépek szárnyvége ne érjen össze (a kapuk 56 m-re vannak egymástól)
+    const SPAN = { a320: 35.8, b777: 64.8, a380: 79.8 };
+    const spans = {};
+    this._gatePlane = {};
+    spans[this.flights.myGate] = this.o.aircraft?.wingspanM || 36;
+    for (let i = 0; i < 8; i++) {
+      if (i === this.flights.myGate) continue;
+      const pref = (i < 4 ? TYPES_S : TYPES_N)[i % 4];
+      const order = [pref, 'a320', 'b777', 'a380'].filter((v, k, a) => a.indexOf(v) === k);
+      const left = i % 4 > 0 ? spans[i - 1] : null;
+      const right = i % 4 < 3 ? spans[i + 1] : null;
+      const ok = (t) => (left == null || SPAN[t] + left <= 104) && (right == null || SPAN[t] + right <= 104);
+      const pick = order.find(ok);
+      this._gatePlane[i] = pick || null; // nincs elég hely: üres állóhely
+      if (pick) spans[i] = SPAN[pick];
+    }
     for (let i = 0; i < 8; i++) this._buildGate(i, byGate[i], i === this.flights.myGate, metalM);
 
     // a saját kapuhoz vezető út: kék fénysáv a padlón és a hídban
@@ -630,10 +647,13 @@ export class Terminal {
     } else {
       this.box(2.5, 2.9, 0.15, this.mat(0x44525f, { roughness: 0.6 }), ox, 1.45, wallZ + (south ? -0.05 : 0.05)); // zárt ajtó (díszlet)
       const al = row ? this.o.airlines[row.id] : null;
-      const plane = makeStaticPlane((south ? TYPES_S : TYPES_N)[i % 4], al?.tail || color, al?.body);
-      plane.position.set(gx, APRON_Y - plane.userData.minY, G.nose);
-      if (!south) plane.rotation.y = Math.PI;
-      this.scene.add(plane);
+      const ptype = this._gatePlane?.[i];
+      if (ptype) {
+        const plane = makeStaticPlane(ptype, al?.tail || color, al?.body);
+        plane.position.set(gx, APRON_Y - plane.userData.minY, G.nose);
+        if (!south) plane.rotation.y = Math.PI;
+        this.scene.add(plane);
+      }
     }
   }
 
@@ -929,7 +949,11 @@ export class Terminal {
       const loader = new GLTFLoader();
       let gltf;
       try {
-        gltf = await loader.loadAsync(BASE() + cfg.model);
+        const r = await fetch(BASE() + cfg.model);
+        if (!r.ok) throw new Error(String(r.status));
+        let buf = await r.arrayBuffer();
+        if (cfg.liveryType && this.o.airline) buf = await paintGlb(buf, cfg.liveryType, this.o.airline); // ugyanaz a festés, mint a levegőben
+        gltf = await loader.parseAsync(buf, '');
       } catch {
         gltf = await loader.loadAsync(BASE() + cfg.placeholder);
       }
@@ -941,7 +965,8 @@ export class Terminal {
       obj.scale.setScalar(fwdLen > 0 ? cfg.lengthM / fwdLen : 1);
       const holder = new THREE.Group();
       holder.add(obj);
-      holder.rotation.y = Math.PI + THREE.MathUtils.degToRad(cfg.headingOffsetDeg || 0); // az orr −z felé, a bal oldal −x felé
+      // az orr −z felé: Z-előre modellnél π, X-előre modellnél π/2 forgatás kell
+      holder.rotation.y = (cfg.forwardAxis === 'X' ? Math.PI / 2 : Math.PI) + THREE.MathUtils.degToRad(cfg.headingOffsetDeg || 0);
       this.scene.add(holder);
       const b = new THREE.Box3().setFromObject(holder);
       const c = b.getCenter(new THREE.Vector3());
