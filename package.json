@@ -1,0 +1,18 @@
+{
+  "name": "repulos-jatek",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "sim:check": "node scripts/sim-check.mjs",
+    "model:placeholder": "node scripts/make-placeholder.mjs",
+    "model:check": "node scripts/glb-check.mjs"
+  },
+  "dependencies": {
+    "cesium": "^1.148.1",
+    "vite": "^8.4.6",
+    "vite-plugin-cesium": "^1.2.23"
+  }
+}

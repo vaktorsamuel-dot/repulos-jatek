@@ -1,0 +1,59 @@
+{
+  "_forras": "OurAirports (nyílt adat, közkincs): airports.csv és runways.csv, a kifutóvégek koordinátái és iránya. A geoidM a tengerszint és az ellipszoid közti eltérés (közelítő, EGM96), ez csak tartalék, a játék a Google 3D felszínéből méri a valós magasságot.",
+  "LHBP": {
+    "icao": "LHBP",
+    "iata": "BUD",
+    "name": "Budapest Liszt Ferenc nemzetközi repülőtér",
+    "city": "Budapest",
+    "lat": 47.43018,
+    "lon": 19.262393,
+    "elevationFt": 495,
+    "geoidM": 43,
+    "runways": [
+      {
+        "id": "13L/31R",
+        "lengthM": 3707,
+        "ends": [
+          { "ident": "13L", "lat": 47.4454, "lon": 19.2575, "headingDeg": 132, "displacedM": 0 },
+          { "ident": "31R", "lat": 47.423, "lon": 19.2939, "headingDeg": 312, "displacedM": 0 }
+        ]
+      },
+      {
+        "id": "13R/31L",
+        "lengthM": 3010,
+        "ends": [
+          { "ident": "13R", "lat": 47.4487, "lon": 19.2208, "headingDeg": 132, "displacedM": 0 },
+          { "ident": "31L", "lat": 47.4305, "lon": 19.2502, "headingDeg": 312, "displacedM": 0 }
+        ]
+      }
+    ]
+  },
+  "EGLL": {
+    "icao": "EGLL",
+    "iata": "LHR",
+    "name": "London Heathrow repülőtér",
+    "city": "London",
+    "lat": 51.470748,
+    "lon": -0.459909,
+    "elevationFt": 83,
+    "geoidM": 47,
+    "runways": [
+      {
+        "id": "09L/27R",
+        "lengthM": 3901,
+        "ends": [
+          { "ident": "09L", "lat": 51.47749, "lon": -0.489439, "headingDeg": 90, "displacedM": 307 },
+          { "ident": "27R", "lat": 51.477681, "lon": -0.433227, "headingDeg": 270, "displacedM": 0 }
+        ]
+      },
+      {
+        "id": "09R/27L",
+        "lengthM": 3658,
+        "ends": [
+          { "ident": "09R", "lat": 51.46478, "lon": -0.486808, "headingDeg": 90, "displacedM": 309 },
+          { "ident": "27L", "lat": 51.464957, "lon": -0.434048, "headingDeg": 270, "displacedM": 0 }
+        ]
+      }
+    ]
+  }
+}

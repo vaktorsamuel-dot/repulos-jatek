@@ -1,0 +1,20 @@
+html, body { margin: 0; height: 100%; background: #0b1020; overflow: hidden; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+#cesium { position: fixed; inset: 0; }
+#cesium .cesium-viewer-bottom { z-index: 20; } /* a Google és Cesium forrásmegjelölés mindig látszik */
+
+#hud { position: fixed; inset: 0; pointer-events: none; color: #fff; z-index: 10; }
+.panel { position: absolute; background: rgba(8, 12, 24, 0.55); border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.5; backdrop-filter: blur(4px); }
+#hud-top-left { top: 12px; left: 12px; }
+#hud-title { font-weight: 700; font-size: 15px; }
+#hud-top-right { top: 12px; right: 12px; text-align: right; }
+#hud-bottom-left { left: 12px; bottom: 44px; min-width: 250px; }
+#hud-bottom-left .grid { display: grid; grid-template-columns: auto auto; gap: 2px 18px; }
+#hud-bottom-left b { text-align: right; font-variant-numeric: tabular-nums; }
+#hud-left { margin-top: 6px; font-size: 12px; opacity: 0.85; }
+#hud-help { left: 50%; transform: translateX(-50%); bottom: 44px; font-size: 12px; opacity: 0.75; white-space: nowrap; }
+#hud-credit { position: absolute; left: 12px; bottom: 14px; font-size: 11px; opacity: 0.7; text-shadow: 0 0 3px #000; }
+#hud-fps:empty { display: none; }
+
+#toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: rgba(8, 12, 24, 0.8); color: #fff; padding: 8px 16px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity 0.3s; z-index: 30; pointer-events: none; }
+#overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8, 12, 24, 0.82); z-index: 40; color: #fff; text-align: center; padding: 24px; }
+#overlay-text { max-width: 560px; font-size: 18px; line-height: 1.6; white-space: pre-line; }

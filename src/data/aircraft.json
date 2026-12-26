@@ -1,0 +1,24 @@
+{
+  "a320": {
+    "name": "Airbus A320",
+    "model": "/models/a320.glb",
+    "placeholder": "/models/a320_placeholder.glb",
+    "credit": null,
+    "forwardAxis": "Z",
+    "headingOffsetDeg": 0,
+    "lengthM": 37.57,
+    "wingspanM": 35.8,
+    "cockpitEye": { "x": 15.4, "y": 0.0, "z": 4.7 },
+    "windowEye": { "x": -2.0, "y": 2.3, "z": 3.7, "yawDeg": 80, "pitchDeg": -8 },
+    "performance": {
+      "vrMS": 72,
+      "vApproachMS": 70,
+      "vClimbLowMS": 129,
+      "vCruiseMS": 230,
+      "cruiseAltM": 10668,
+      "vsClimbMS": 11,
+      "rollAccelMS2": 2.0,
+      "brakeDecelMS2": 2.4
+    }
+  }
+}

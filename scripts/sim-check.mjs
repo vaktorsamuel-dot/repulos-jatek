@@ -1,0 +1,51 @@
+// Ellenőrzés böngésző nélkül: lefuttatja a repülés tervezőjét és kiírja a fő számokat.
+// Használat: npm run sim:check
+import { readFileSync } from 'node:fs';
+import { planFlight, PHASE_NAMES } from '../src/flight/sim.js';
+import { toENU } from '../src/flight/geo.js';
+
+const airports = JSON.parse(readFileSync(new URL('../src/data/airports.json', import.meta.url)));
+const aircraft = JSON.parse(readFileSync(new URL('../src/data/aircraft.json', import.meta.url)));
+const perf = aircraft.a320.performance;
+
+function report(fromCode, toCode) {
+  const plan = planFlight(airports[fromCode], airports[toCode], perf);
+  const kt = (ms) => (ms * 1.94384).toFixed(0);
+  console.log(`\n=== ${fromCode} → ${toCode} ===`);
+  console.log(`Kifutó: ${plan.dep.ident} (${plan.dep.headingDeg}°) → ${plan.arr.ident} (${plan.arr.headingDeg}°)`);
+  console.log(`Táv: ${(plan.totalDistM / 1000).toFixed(0)} km, teljes idő: ${(plan.durationS / 60).toFixed(1)} perc, ugrás a leszálláshoz: ${(plan.finalIndex / 60).toFixed(1)} perc`);
+
+  let prev = -1, minH = 1e9, maxH = 0, maxBank = 0, maxVs = 0, minVs = 0;
+  for (let i = 0; i < plan.n; i++) {
+    if (plan.phase[i] !== prev) {
+      console.log(`  ${String(i).padStart(5)} s  ${PHASE_NAMES[plan.phase[i]].padEnd(15)} v=${kt(plan.v[i])} kt  h=${plan.h[i].toFixed(0)} m`);
+      prev = plan.phase[i];
+    }
+    maxH = Math.max(maxH, plan.h[i]);
+    maxBank = Math.max(maxBank, Math.abs(plan.roll[i]));
+    maxVs = Math.max(maxVs, plan.vs[i]);
+    minVs = Math.min(minVs, plan.vs[i]);
+  }
+  // földetérés: az első sor, ahol a fázis kifutás
+  const td = plan.phase.findIndex((p) => p === 6);
+  const T = plan.arr;
+  const e = toENU(T.landingLat, T.landingLon, plan.lat[td], plan.lon[td]);
+  const rx = Math.sin((T.headingDeg * Math.PI) / 180), ry = Math.cos((T.headingDeg * Math.PI) / 180);
+  const u = e.e * rx + e.n * ry, cross = -e.e * ry + e.n * rx;
+  console.log(`Földetérés: ${u.toFixed(0)} m a küszöb után, oldaleltérés ${cross.toFixed(1)} m, sebesség ${kt(plan.v[td])} kt, süllyedés ${plan.vs[td].toFixed(2)} m/s`);
+  const last = plan.n - 1;
+  const e2 = toENU(T.landingLat, T.landingLon, plan.lat[last], plan.lon[last]);
+  const u2 = e2.e * rx + e2.n * ry;
+  console.log(`Megállás: ${u2.toFixed(0)} m a küszöb után (kifutó hossza ${T.runwayLengthM - T.displacedM} m)`);
+  console.log(`Max magasság ${maxH.toFixed(0)} m, max dőlés ${maxBank.toFixed(1)}°, függőleges seb. ${minVs.toFixed(1)} … ${maxVs.toFixed(1)} m/s`);
+  // ugrások keresése (hirtelen változás két minta között)
+  let worst = 0, worstAt = 0;
+  for (let i = 1; i < plan.n; i++) {
+    const dh = Math.abs(plan.h[i] - plan.h[i - 1]);
+    if (dh > worst) { worst = dh; worstAt = i; }
+  }
+  console.log(`Legnagyobb magasságugrás két másodperc között: ${worst.toFixed(1)} m (${worstAt}. mp)`);
+}
+
+report('LHBP', 'EGLL');
+report('EGLL', 'LHBP');
