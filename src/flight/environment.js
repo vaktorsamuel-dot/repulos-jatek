@@ -79,6 +79,7 @@ export class Environment {
     this.viewer = o.viewer;
     this.tileset = o.tileset;
     this.model = o.model;
+    this.extra = []; // további Cesium-modellek (földi járművek), amelyek ugyanazt a fényt kapják
     this.tod = o.tod in TOD ? o.tod : 'noon';
     this.wx = o.wx in WX ? o.wx : 'clear';
     this.turb = !!o.turb;
@@ -158,9 +159,10 @@ export class Environment {
     sc.moon && (sc.moon.show = wx === 'clear' && d < 0.4);
     if (sc.skyBox) sc.skyBox.show = wx === 'clear' && d < 0.7;
     // ---- a gép modelljének fénye
-    if (this.model) {
+    {
       const k = lerp(0.5, 1, d) * (1 - ov * 0.2);
-      this.model.lightColor = rgb(k * lerp(1, 1.1, warm), k * lerp(1, 0.88, warm), k * lerp(1, 0.75, warm));
+      const lc = rgb(k * lerp(1, 1.1, warm), k * lerp(1, 0.88, warm), k * lerp(1, 0.75, warm));
+      for (const m of this.model ? [this.model, ...this.extra] : this.extra) m.lightColor = lc;
     }
     // ---- eső
     const aboveRain = 1 - smooth(3500, 6500, agl);

@@ -90,7 +90,7 @@ export class CameraRig {
       Matrix4.multiplyByPointAsVector(levelFrame, _t, _u);
     } else if (this.mode === 2) {
       const e = this.cfg.cockpitEye;
-      Cartesian3.fromElements(e.x, e.y, e.z, _t);
+      Cartesian3.fromElements(e.x, e.y, e.z + (this.cfg.liftM || 0), _t);
       Matrix4.multiplyByPoint(frame, _t, _p);
       Cartesian3.fromElements(1, 0, 0, _t);
       Matrix4.multiplyByPointAsVector(frame, _t, _d);
@@ -104,7 +104,8 @@ export class CameraRig {
       const w = this.cfg.windowEye;
       const sx = w.x - (this.seat.row - 12) * 0.79; // sorok közötti távolság (az utastér 12. sora a mérési alap)
       const inner = -SEAT_X[this.seat.letter];
-      const seat = leftSide ? { x: sx, y: this.side * w.y, z: w.z } : { x: sx, y: inner, z: w.z };
+      const wz = w.z + (this.cfg.liftM || 0);
+      const seat = leftSide ? { x: sx, y: this.side * w.y, z: wz } : { x: sx, y: inner, z: wz };
       Cartesian3.fromElements(seat.x, seat.y, seat.z, _t);
       Matrix4.multiplyByPoint(frame, _t, _p);
       const cp = Math.cos(pitch), sp = Math.sin(pitch);

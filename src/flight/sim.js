@@ -23,7 +23,8 @@ export const DEFAULTS = {
   thresholdCrossM: 15,
   pushbackM: 60, // hátratolás hossza
   pushbackMS: 1.4,
-  gateHoldS: 25, // állás a kapunál indulás előtt (idő körülnézni az utastérben)
+  gateHoldS: 50, // állás a kapunál indulás előtt (a földi szolgálat dolgozik, majd elvonul)
+  pushHoldS: 8, // a hátratolás végén: a vontató leakad és elhúzódik, mielőtt a gép elindul
   lineupHoldS: 6, // felállás a kifutón
   fixDistM: 60000,
   interceptRangeM: 150000,
@@ -131,7 +132,7 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
   let tAir = 0, tLand = 0, stopCount = 0;
   let pitchS = 0, rollS = 0, vs = 0;
   let gmode = 'gate'; // gate | push | taxi | hold | roll
-  let gateT = 0, holdT = 0;
+  let gateT = 0, holdT = 0, pushHoldT = 0;
   const depIdx = { i: 0 };
   let taxiIn = false;
   let arrFrame = null, arrWps = null, arrWpIdx = { i: 0 };
@@ -214,7 +215,8 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
         pushed += -0.5 * (v + vNew) * dt;
         if (pushed >= P.pushbackM && Math.abs(vNew) < 0.05) {
           vNew = 0;
-          gmode = 'taxi';
+          pushHoldT += dt;
+          if (pushHoldT >= P.pushHoldS) gmode = 'taxi';
         }
       } else if (gmode === 'taxi') {
         const c = taxiControl(depFrame, depWps, depIdx, P.taxiSpeedMS);

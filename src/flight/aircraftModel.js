@@ -52,7 +52,7 @@ export async function loadAircraftModel(scene, cfg, airline = null) {
   const off = Cesium.Math.toRadians(cfg.headingOffsetDeg || 0);
   const localMatrix = Cesium.Matrix4.multiplyTransformation(
     Cesium.Matrix4.fromRotationTranslation(Cesium.Matrix3.fromRotationZ(off)),
-    Cesium.Matrix4.fromTranslation(new Cesium.Cartesian3(-centerF, 0, -bottom)),
+    Cesium.Matrix4.fromTranslation(new Cesium.Cartesian3(-centerF, 0, -bottom + (cfg.liftM || 0))), // a hajtóművek alja a futómű fölött
     new Cesium.Matrix4(),
   );
 
@@ -62,7 +62,7 @@ export async function loadAircraftModel(scene, cfg, airline = null) {
     scale,
     sizeM: bounds.size.map((v) => v * scale),
     centerForwardM: centerF,
-    groundOffsetM: -bottom,
+    groundOffsetM: -bottom + (cfg.liftM || 0),
   };
 
   // a gép keretének (x előre, y balra, z fel) mátrixából a modell mátrixa

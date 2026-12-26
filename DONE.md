@@ -99,6 +99,14 @@ Repó: https://github.com/vaktorsamuel-dot/repulos-jatek
 - Szintek: új „9 · poggyászkiadó” szint, a kijárat 10. A check-in utáni kezdőszinteknél és előre ugrásnál a bőrönd leadottnak számít (az érkezéskor ott kering). A „kijárat” szintre ugrás a bőröndöt felvettnek veszi. Visszafelé ugrás újraindítja a játékot, új bőrönddel.
 - Nem készült: a bőrönd nem látszik a gép poggyásztartályában (nincs rakodás).
 
+## Futómű, fékszárnyak, fények és földi szolgálat (ellenőrzésre vár)
+- **Vizsgálat:** az amvlab modellek egyetlen összefüggő hálók, nincs bennük külön futómű, fékszárny vagy lécek (az A320-nál csak a hajtómű különálló rész). Nem mozgathatók, ezért kódból készült kiegészítő elemekkel oldottam meg (`src/flight/aircraftParts.js`, `glbBuilder.js`); nem kellett letöltés.
+- **Futómű:** orrfutó és főfutók (A380: szárny- és törzsfutók, 777: hatkerekű forgóvázak). A felszállás után behúzódik, süllyedéskor 330–450 m között kinyílik, a földön végig kint van. A gép modelljét emeltem (`liftM`), hogy a hajtóművek a kerekeken álljanak.
+- **Fékszárnyak és lécek:** a gép fázisa és sebessége szerint: felszálláskor és nekifutáskor részben, emelkedéskor sebesség szerint behúzódnak, leszálláshoz sebességgel arányosan kinyílnak, kifutásnál teljesen.
+- **Fények:** navigációs (piros bal, zöld jobb, fehér farok), villogó (strobe, kettős villanás), piros beacon (hajtóműindítástól), leszálló fények (3000 m alatt, nekifutás, kifutás) és gurulófény. Éjszaka fényesebbek, nappal halványabbak.
+- **Földi szolgálat a kapunál** (`groundOps.js`, `groundModels.js`): tankautó tömlővel a szárnyhoz, poggyászvonat (vontató és három megrakott kocsi), szalagos rakodó a teherajtónál, rudas hátratoló vontató és négy földi dolgozó. A kapuállás 25 mp-ről 50 mp-re nőtt: közben a rakodó, a poggyászvonat és a tankautó elhúzódik a gép útjából, a vontató odagurul, a hátratolásnál ténylegesen a géphez kapcsolva tolja, a végén (8 mp-es pihenő) leválik és elhúzódik, a dolgozó vele megy.
+- Nem készült: földi szolgálat az érkezési kapunál és a terminálból látható gépeknél; a kiegészítők formája egyszerűsített (nem fényképszerű).
+
 ## HÁTRA
 
 1. **A belső próbarésze** (2. lépés, jóváhagyásra vár): csak a check-in csarnok és 2–3 Rocketbox figura a Rocketbox saját animációival; a teljes terminálra csak jóváhagyásoddal terjesztem ki. A teljes terv:

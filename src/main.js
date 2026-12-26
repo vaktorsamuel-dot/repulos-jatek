@@ -10,6 +10,8 @@ import { showMenu, SEAT_KIND, parseSeat } from './ui/menu.js';
 import { recordTrip, renderLog, initLogUi } from './ui/logbook.js';
 import { RouteMap } from './ui/routemap.js';
 import { Environment, TOD, WX } from './flight/environment.js';
+import { AircraftParts } from './flight/aircraftParts.js';
+import { GroundOps } from './flight/groundOps.js';
 import { showStart } from './ui/start.js';
 import { setControls, toggleControls, initControls } from './ui/controls.js';
 import { planFlight, sampleAt, PHASE } from './flight/sim.js';
@@ -653,6 +655,15 @@ async function initFlight() {
     parkedS: plan.parkedIndex * plan.dt, arrLon: arrAp.lon,
     rainCanvas: $('rain-canvas'), interiorHost: $('interior-host'), drops: GRAPHICS[graphics].figures >= 28 ? 170 : 90,
   });
+  // futómű, fékszárnyak, fények (kódból épített kiegészítők) és a földi szolgálat a kapunál
+  let parts = null, ops = null;
+  try {
+    parts = await AircraftParts.create(scene, cfg.partsType || 'a320');
+    env.extra.push(parts.model);
+    ops = new GroundOps({ scene, plan, typeId: cfg.partsType || 'a320', env });
+  } catch (e) {
+    console.warn('A gép kiegészítő elemei nem töltődtek be:', e.message || e);
+  }
   const credit = aircraft.usedPlaceholder ? 'Ideiglenes, saját készítésű modell' : cfg.credit || '';
   hud.setStatic({
     aircraftName: `${airline.name} · ${cfg.name}`,
@@ -663,7 +674,7 @@ async function initFlight() {
     credit,
   });
   console.info('Modell:', aircraft.usedPlaceholder ? 'ideiglenes' : cfg.model, aircraft.info);
-  return { viewer, viewerEl, tileset, aircraft, rig, overlay, tmp: makeTmp() };
+  return { viewer, viewerEl, tileset, aircraft, rig, overlay, parts, ops, tmp: makeTmp() };
 }
 
 function makeTmp() {
@@ -719,6 +730,8 @@ function updateScene(dtReal) {
   // pilótafülke nézetben a saját külső modell nem látszik
   rig.update(tmp.frame, tmp.levelFrame);
   aircraft.model.show = rig.modelVisible && groundReady;
+  flight.parts?.update(tmp.frame, st, simT, env ? env.daylight : 1, rig.modelVisible && groundReady);
+  flight.ops?.update(simT, st, depGround.at(plan.uDep[0] || 0), groundReady);
   flight.overlay.setLook(rig.look.yaw, rig.look.pitch);
 
   // az érkezési reptér talajmagasságát időben megmérjük (a Google csempék ott töltődnek be)

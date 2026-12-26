@@ -34,7 +34,9 @@
       "doorX": 13.1,
       "floorZ": 3.0
     },
-    "liveryType": "a320"
+    "liveryType": "a320",
+    "liftM": 0.7,
+    "partsType": "a320"
   },
   "_megjegyzes": "Pontosan 3 géptípus: Airbus A320, Airbus A380, Boeing 777. Bármelyik légitársaság használhatja bármelyiket. Csak az A320-nak van külön külső modellje (ideiglenes, saját készítésű); az A380 és a 777 ugyanazt az ideiglenes modellt használja a saját méretére nagyítva, amíg nem lesz valódi modell. A belső (utastér, pilótafülke) mindhárom gépnél közös.",
   "a380": {
@@ -72,7 +74,9 @@
       "doorX": 13.1,
       "floorZ": 3.0
     },
-    "liveryType": "a380"
+    "liveryType": "a380",
+    "liftM": 1.6,
+    "partsType": "a380"
   },
   "b777": {
     "name": "Boeing 777-300ER",
@@ -109,6 +113,8 @@
       "doorX": 13.1,
       "floorZ": 3.0
     },
-    "liveryType": "b787"
+    "liveryType": "b787",
+    "liftM": 1.0,
+    "partsType": "b777"
   }
 }
