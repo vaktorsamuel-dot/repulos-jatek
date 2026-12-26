@@ -11,3 +11,8 @@ dist.nosync
 CLAUDE.md
 JATEK_TERV.md
 LEPESEK.md
+
+# Képernyőképek (hibajelentések) nem kerülnek fel
+Screenshot*.png
+Screenshot*.jpg
+*.heic

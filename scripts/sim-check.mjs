@@ -49,3 +49,38 @@ function report(fromCode, toCode) {
 
 report('LHBP', 'EGLL');
 report('EGLL', 'LHBP');
+
+// ---- Talajmagasság: nem lehet NaN, sem tartalék, sem mért értékekkel ----
+import { RunwayGround } from '../src/flight/groundProfile.js';
+import { sampleAt } from '../src/flight/sim.js';
+
+function nanCheck(withSamples) {
+  const plan = planFlight(airports.LHBP, airports.EGLL, perf);
+  const dg = new RunwayGround({ lat: plan.dep.lat, lon: plan.dep.lon, headingDeg: plan.dep.headingDeg }, plan.dep.runwayLengthM, airports.LHBP);
+  const ag = new RunwayGround({ lat: plan.arr.landingLat, lon: plan.arr.landingLon, headingDeg: plan.arr.headingDeg }, plan.arr.runwayLengthM - plan.arr.displacedM, airports.EGLL);
+  let accepted = [];
+  if (withSamples) {
+    // 17 mért pont, kis hullámzással a tartalék körül (ugyanúgy, mint a Google 3D mérésnél)
+    for (const [g, ap, len] of [[dg, airports.LHBP, plan.dep.runwayLengthM], [ag, airports.EGLL, plan.arr.runwayLengthM]]) {
+      const us = Array.from({ length: 17 }, (_, i) => (i / 16) * len);
+      const hs = us.map((_, i) => g.fallback + 5 * Math.sin(i / 3));
+      accepted.push(g.setSamples(us, hs));
+    }
+    // hibás adat elutasítása
+    console.log('  NaN-os mérés elutasítva:', !dg.setSamples([0, 1, 2], [1, NaN, 3]), '| eltérő hossz elutasítva:', !dg.setSamples([0, 1], [1, 2, 3]));
+  }
+  dg.k = ag.k = 1;
+  const st = {};
+  let bad = 0, minAlt = 1e9;
+  for (let t = 0; t <= plan.durationS; t += 0.5) {
+    sampleAt(plan, t, st);
+    const alt = st.h + (1 - st.w) * dg.at(st.uDep) + st.w * ag.at(st.uArr);
+    if (!Number.isFinite(alt)) bad++;
+    if (st.phase === 1 || st.phase === 6) minAlt = Math.min(minAlt, alt - ((1 - st.w) * dg.at(st.uDep) + st.w * ag.at(st.uArr)));
+  }
+  console.log(`\n=== Magasság-ellenőrzés (${withSamples ? 'mért talajjal' : 'tartalék talajjal'}) ===`);
+  console.log(`  Elfogadva: ${accepted.join(', ') || '-'} | NaN értékek: ${bad} | legkisebb gépmagasság a talaj felett gurulás közben: ${minAlt.toFixed(2)} m`);
+  if (bad) process.exitCode = 1;
+}
+nanCheck(false);
+nanCheck(true);

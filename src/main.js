@@ -5,7 +5,8 @@ import './style.css';
 import airports from './data/airports.json';
 import aircraftData from './data/aircraft.json';
 import { planFlight, sampleAt, PHASE } from './flight/sim.js';
-import { RunwayGround } from './flight/ground.js';
+import { RunwayGround } from './flight/groundProfile.js';
+import { sampleRunwayGround } from './flight/ground.js';
 import { loadAircraftModel } from './flight/aircraftModel.js';
 import { CameraRig, VIEW_NAMES } from './flight/cameras.js';
 import { GRAPHICS, GRAPHICS_ORDER, TARGET_FPS, applyGraphics, loadGraphicsLevel } from './perf.js';
@@ -64,6 +65,7 @@ async function start() {
     scene3DOnly: true,
     useDefaultRenderLoop: false, // a saját, 30 FPS-re korlátozott ciklus rajzol
     requestRenderMode: false,
+    showRenderLoopErrors: false, // hiba esetén sem áll le a játék és nem jön fel a Cesium hibaablaka
   });
   const scene = viewer.scene;
   scene.globe.show = false; // a Google 3D csempék a földfelszínt is tartalmazzák
@@ -113,6 +115,13 @@ async function start() {
   let endShown = false;
 
   const st = {};
+  let lastAlt = depGround.at(0);
+  let renderErrors = 0;
+  scene.renderError.addEventListener((_s, err) => {
+    renderErrors++;
+    if (renderErrors <= 5) console.error('Megjelenítési hiba (a játék fut tovább):', err);
+    if (renderErrors === 1) hud.toast('Megjelenítési hiba történt, a játék fut tovább.', 5000);
+  });
   const pos = new Cesium.Cartesian3();
   const frame = new Cesium.Matrix4();
   const levelFrame = new Cesium.Matrix4();
@@ -126,7 +135,9 @@ async function start() {
     arrGround.update(dtReal);
     const gDep = depGround.at(st.uDep);
     const gArr = arrGround.at(st.uArr);
-    const alt = st.h + (1 - st.w) * gDep + st.w * gArr;
+    let alt = st.h + (1 - st.w) * gDep + st.w * gArr;
+    if (Number.isFinite(alt)) lastAlt = alt;
+    else alt = lastAlt; // sosem engedünk NaN magasságot a kamerához és a modellhez
 
     Cesium.Cartesian3.fromDegrees(st.lon, st.lat, alt, Cesium.Ellipsoid.WGS84, pos);
     hpr.heading = Cesium.Math.toRadians(st.hdg - 90); // Cesium: 0 = kelet felé néz
@@ -151,7 +162,7 @@ async function start() {
   function ensureArrivalGround() {
     if (arrSampling) return arrPromise;
     arrSampling = true;
-    arrPromise = arrGround.sample(scene);
+    arrPromise = sampleRunwayGround(scene, arrGround);
     return arrPromise;
   }
   let arrPromise = null;
@@ -209,8 +220,13 @@ async function start() {
     const dtReal = Math.min(elapsed / 1000, 0.1);
     last = now;
     if (running && !paused && !busy) simT = Math.min(plan.durationS, simT + dtReal * timeScale);
-    updateScene(dtReal);
-    viewer.render();
+    try {
+      updateScene(dtReal);
+      viewer.render();
+    } catch (err) {
+      renderErrors++;
+      if (renderErrors <= 5) console.error('Hiba a képkockában (a játék fut tovább):', err);
+    }
 
     frames++;
     if (now - fpsT >= 1000) {
@@ -234,7 +250,7 @@ async function start() {
   hud.overlay('Táj betöltése…\nA Google 3D csempék érkeznek a kifutó környékére.');
   await waitForTiles(tileset, 45000);
   hud.overlay('Kifutó magasságának mérése…');
-  await depGround.sample(scene);
+  await sampleRunwayGround(scene, depGround);
   hud.overlay('');
   running = true;
   hud.toast('Jó repülést! 1/2/3 nézet · T időgyorsítás · L ugrás a leszállásig', 6000);
