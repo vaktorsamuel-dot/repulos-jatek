@@ -2,9 +2,9 @@
 const MB = 1024 * 1024;
 
 export const GRAPHICS = {
-  low: { label: 'Alacsony', figures: 12, resolutionScale: 0.75, maxSSE: 32, cacheBytes: 192 * MB, overflowBytes: 96 * MB, msaa: 1 },
-  mid: { label: 'Közepes', figures: 28, resolutionScale: 1.0, maxSSE: 24, cacheBytes: 320 * MB, overflowBytes: 128 * MB, msaa: 1 },
-  high: { label: 'Magas', figures: 40, resolutionScale: 1.25, maxSSE: 16, cacheBytes: 512 * MB, overflowBytes: 192 * MB, msaa: 4 },
+  low: { label: 'Alacsony', figures: 12, reflect: 0, resolutionScale: 0.75, maxSSE: 32, cacheBytes: 192 * MB, overflowBytes: 96 * MB, msaa: 1 },
+  mid: { label: 'Közepes', figures: 28, reflect: 384, resolutionScale: 1.0, maxSSE: 24, cacheBytes: 320 * MB, overflowBytes: 128 * MB, msaa: 1 },
+  high: { label: 'Magas', figures: 40, reflect: 768, resolutionScale: 1.25, maxSSE: 16, cacheBytes: 512 * MB, overflowBytes: 192 * MB, msaa: 4 },
 };
 export const GRAPHICS_ORDER = ['low', 'mid', 'high'];
 export const TARGET_FPS = 30;

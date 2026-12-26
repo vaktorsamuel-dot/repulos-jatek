@@ -14,6 +14,7 @@ import * as T from './textures.js';
 import { Crowd } from './crowd.js';
 import { makeStaticPlane } from './staticPlanes.js';
 import { paintGlb } from '../flight/livery.js';
+import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { Flow } from './flow.js';
 import { loadRocketbox, spawn as spawnRB, RBCrowd, WALK_SPEED } from './rocketbox.js';
 import { buildCabinInterior, rowZ, aisleSpot } from '../interior/cabin.js';
@@ -130,6 +131,60 @@ export class Terminal {
     return m;
   }
 
+  /** Poly Haven fotótextúra (szín + normál + érdesség), CC0. */
+  _pbr(name) {
+    const L = new THREE.TextureLoader();
+    const base = BASE() + '/textures/terminal/' + name;
+    const mk = (suffix, srgb) => {
+      const t = L.load(`${base}_${suffix}.jpg`);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = 8;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      this.fixedTextures.push(t);
+      return t;
+    };
+    return { map: mk('diff', true), normal: mk('nor', false), rough: mk('rough', false) };
+  }
+
+  /** Tükröződő padló: a padlólap alatt egy tükör; a tükör képe félig átlátszó lapon át látszik. Fele sebességgel frissül. */
+  _mirror(x0, x1, z0, z1) {
+    const size = this.o.reflect;
+    const r = new Reflector(new THREE.PlaneGeometry(x1 - x0, z1 - z0), { textureWidth: size, textureHeight: size, color: 0x9a9a9a, clipBias: 0.003 });
+    r.rotation.x = -Math.PI / 2;
+    r.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
+    const orig = r.onBeforeRender;
+    let n = 0;
+    r.onBeforeRender = (...a) => { if ((n++ & 1) === 0) orig.apply(r, a); };
+    this.scene.add(r);
+    (this._mirrors ||= []).push(r);
+  }
+
+  /** Mennyezeti fénycsíkok és nagy ablakok (nincs hozzá letöltés). */
+  _buildLights() {
+    const lamp = new THREE.MeshBasicMaterial({ color: 0xfff4e0, toneMapped: false });
+    const frame = this.mat(0x2a2f36, { roughness: 0.5, metalness: 0.5 });
+    // check-in csarnok: hosszanti fénycsíkok
+    for (const x of [-30, -18, -6, 6, 18, 30]) this.box(0.5, 0.06, 32, lamp, x, H1 - 0.06, FRONT / 2 - 3);
+    // csarnok: két fénysáv + keresztcsíkok
+    for (const x of [-9, 0, 9]) this.box(0.5, 0.06, 56, lamp, x, H2 - 0.06, -46);
+    for (let z = -70; z < -18; z += 13) this.box(24, 0.05, 0.3, lamp, 0, H2 - 0.07, z);
+    // nagy ablakok a csarnok oldalfalán (az égbolt képével)
+    const sky = this.tex(T.skyTex());
+    const win = new THREE.MeshBasicMaterial({ map: sky, toneMapped: false });
+    for (const sx of [-1, 1]) {
+      for (let z = -2; z <= 26; z += 7) {
+        const x = sx * 35.82;
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 4.6), win);
+        p.position.set(x, 4.6, z);
+        p.rotation.y = sx * -Math.PI / 2;
+        this.scene.add(p);
+        for (const [w, h, dy, dz] of [[5.8, 0.18, 2.4, 0], [5.8, 0.18, -2.4, 0], [0.18, 4.8, 0, 2.8], [0.18, 4.8, 0, -2.8]]) {
+          this.box(0.12, h, w === 5.8 ? w : 0.18, frame, sx * 35.78, 4.6 + dy, z + dz);
+        }
+      }
+    }
+  }
+
   /** Csak ütköző (nem látszik). */
   solid(x0, x1, z0, z1) {
     const c = { x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), active: true };
@@ -202,18 +257,30 @@ export class Terminal {
 
     // anyagok
     const floorT = this.tex(T.floorTex());
+    const photo = !!this.container; // fotó-textúrák (Poly Haven, CC0) csak a megjelenítő módban
+    const floorPBR = photo ? this._pbr('large_floor_tiles_02') : null;
     const floorM = () => {
+      if (floorPBR) {
+        return this.mat(0xffffff, { map: floorPBR.map, normalMap: floorPBR.normal, roughnessMap: floorPBR.rough, roughness: 1, normalScale: new THREE.Vector2(0.6, 0.6),
+          transparent: !!this.o.reflect, opacity: this.o.reflect ? 0.84 : 1 });
+      }
       const t = floorT.clone();
       t.needsUpdate = true;
       this.fixedTextures.push(t);
       return this.mat(0xffffff, { map: t, roughness: 0.35 });
     };
-    const wallM = this.mat(0xffffff, { map: this.tex(T.wallTex()) });
+    const wallPBR = photo ? this._pbr('concrete_wall_006') : null;
+    const wallM = wallPBR
+      ? this.mat(0xe9e4da, { map: wallPBR.map, normalMap: wallPBR.normal, roughnessMap: wallPBR.rough, roughness: 1 })
+      : this.mat(0xffffff, { map: this.tex(T.wallTex()) });
     const darkWallM = this.mat(0xffffff, { map: this.tex(T.wallTex('#3b4a5e')) });
     const ceilM = this.mat(0xffffff, { map: this.tex(T.ceilingTex()), roughness: 0.9 });
     const metalM = this.mat(0x9aa2aa, { roughness: 0.35, metalness: 0.7 });
     const darkM = this.mat(0x23272d, { roughness: 0.6 });
-    const deskM = this.mat(0xffffff, { map: this.tex(T.woodTex('#cfd3d8')), roughness: 0.5 });
+    const marblePBR = photo ? this._pbr('marble_01') : null;
+    const deskM = marblePBR
+      ? this.mat(0xffffff, { map: marblePBR.map, normalMap: marblePBR.normal, roughnessMap: marblePBR.rough, roughness: 1 })
+      : this.mat(0xffffff, { map: this.tex(T.woodTex('#cfd3d8')), roughness: 0.5 });
     const glassM = new THREE.MeshStandardMaterial({ color: 0x9ec7db, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.16, depthWrite: false });
     const carpetM = this.mat(0xffffff, { map: this.tex(T.carpetTex('#27405e')) });
     const redM = new THREE.MeshBasicMaterial({ color: 0xd62a1c, toneMapped: false });
@@ -221,9 +288,15 @@ export class Terminal {
     this._mats = { wallM, metalM, darkM, deskM, glassM, carpetM, darkWallM, redM, blueM };
 
     // ---- padló, mennyezet
-    this.plane(-36, 36, -6, FRONT, 0, floorM(), 2);
-    this.plane(-8, 8, -14, -6, 0, floorM(), 2);
-    this.plane(-16, 16, -76, -14, 0, floorM(), 2);
+    const FT = floorPBR ? 3 : 2; // a nagy lapok mérete (m)
+    this.plane(-36, 36, -6, FRONT, 0.004, floorM(), FT);
+    this.plane(-8, 8, -14, -6, 0.004, floorM(), FT);
+    this.plane(-16, 16, -76, -14, 0.004, floorM(), FT);
+    if (photo && this.o.reflect) {
+      this._mirror(-36, 36, -6, FRONT);
+      this._mirror(-16, 16, -76, -14);
+    }
+    this._buildLights();
     this.plane(-36, 36, -6, FRONT, H1, ceilM, 2, false);
     this.plane(-8, 8, -14, -6, H1, ceilM, 2, false);
     this.plane(-16, 16, -76, -14, H2, ceilM, 2, false);
@@ -1058,6 +1131,7 @@ export class Terminal {
       }
     });
     for (const t of this.fixedTextures) t.dispose();
+    for (const r of this._mirrors || []) r.getRenderTarget().dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     this.renderer.domElement.remove();

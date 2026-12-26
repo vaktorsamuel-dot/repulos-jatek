@@ -16,3 +16,7 @@
 - Használt fájlok: `A320_nologo.glb` (250 KB), `A380_nologo.glb` (239 KB) → `public/models/a320.glb`, `a380.glb`.
 - Módosítás: a textúrát a játék futás közben átfesti a légitársaság színeire (törzs, farok, díszcsík, felirat). A légitársasági logók és emblémák nincsenek másolva.
 - Ideiglenes „777” modell: `B787_nologo.glb` (200 KB, ugyanonnan, CC BY 4.0) → `public/models/b787.glb`, amíg nincs valódi 777 fájl.
+
+## Poly Haven textúrák (CC0)
+- Forrás: https://polyhaven.com (szerző: Rob Tuytel és mások), licenc: CC0 (közkincs), nincs kötelező megjelölés.
+- Használt: `large_floor_tiles_02` (padló), `concrete_wall_006` (fal), `marble_01` (pultok); 1k JPG: szín, normál (GL), érdesség. Összesen kb. 3,8 MB, `public/textures/terminal/`.

@@ -63,6 +63,13 @@ Repó: https://github.com/vaktorsamuel-dot/repulos-jatek
 - Boeing 777: ideiglenesen az amvlab Boeing 787 modellje (CC BY 4.0), átfestve; a valódi 777 még hiányzik. Ha a Sketchfab-ról letöltött GLB-t `public/models/b777.glb` néven beteszed és az `aircraft.json`-ban átírod a modellt, az kerül be.
 - Sorok: az utasok a check-in, biztonság, útlevél és beszállás során gyorsabban haladnak (rövidebb kiszolgálási idők, a kapuknál gyakoribb beszállási ablak).
 
+## Terminál belseje (ellenőrzésre vár)
+- Hibajavítás: a kapunál álló saját gép iránya (X-előre modell oldalra állt), festés a kapunál is, a szomszédos gépek szárnyvége nem érhet össze (ha nincs hely, üres állóhely).
+- Fotótextúrák (Poly Haven, CC0): padló (nagy kőlapok), fal (beton), pultok (márvány); normál- és érdességtérképpel.
+- Tükröződő padló a check-in csarnokban és a nagy csarnokban (Közepes: 384 px, Magas: 768 px, Alacsony: nincs). Fele sebességgel frissül, hogy az FPS ne essen vissza.
+- Fénycsíkok a mennyezeten, nagy ablakok az égbolttal a check-in csarnok oldalfalán.
+- Hátra: bútorok cseréje jobb modellekre (külön letöltési lista, jóváhagyással).
+
 ## HÁTRA
 
 1. **A belső próbarésze** (2. lépés, jóváhagyásra vár): csak a check-in csarnok és 2–3 Rocketbox figura a Rocketbox saját animációival; a teljes terminálra csak jóváhagyásoddal terjesztem ki. A teljes terv:
