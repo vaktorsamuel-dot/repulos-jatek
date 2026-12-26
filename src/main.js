@@ -527,7 +527,7 @@ async function initFlight() {
   scene.primitives.add(tileset);
   applyGraphics(viewer, tileset, graphics);
 
-  const aircraft = await loadAircraftModel(scene, cfg);
+  const aircraft = await loadAircraftModel(scene, cfg, airline);
   const rig = new CameraRig(viewer, cfg);
   const overlay = new InteriorOverlay($('interior-host'), {
     routeText: `${depAp.icao} → ${arrAp.icao}`,

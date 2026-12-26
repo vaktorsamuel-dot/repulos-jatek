@@ -36,3 +36,6 @@ Csak név, kód és közelítő szín az `src/data/airlines.json`-ban, logó né
 
 ## 2. lépés: Rocketbox próbarész
 - Microsoft Rocketbox (MIT): 3 figura és 3 animáció, részletek a `CREDITS.md`-ben. Letöltve: kb. 137 MB (a scratchpadbe), a játékba kerül: kb. 5 MB.
+
+## 3. lépés: gépmodellek
+- amvlab A320 és A380 (CC BY 4.0), lásd `CREDITS.md`. Letöltve: kb. 0,5 MB. A 777 modellt a felhasználó adja (Sketchfab-fiók kell hozzá), addig az A320 modell áll a helyén.

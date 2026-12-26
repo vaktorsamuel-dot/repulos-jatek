@@ -3,8 +3,8 @@
     "name": "Airbus A320",
     "model": "/models/a320.glb",
     "placeholder": "/models/a320_placeholder.glb",
-    "credit": null,
-    "forwardAxis": "Z",
+    "credit": "Modell: amvlab, CC BY 4.0 (átfestve)",
+    "forwardAxis": "X",
     "headingOffsetDeg": 0,
     "lengthM": 37.57,
     "wingspanM": 35.8,
@@ -33,15 +33,16 @@
     "cabin": {
       "doorX": 13.1,
       "floorZ": 3.0
-    }
+    },
+    "liveryType": "a320"
   },
   "_megjegyzes": "Pontosan 3 géptípus: Airbus A320, Airbus A380, Boeing 777. Bármelyik légitársaság használhatja bármelyiket. Csak az A320-nak van külön külső modellje (ideiglenes, saját készítésű); az A380 és a 777 ugyanazt az ideiglenes modellt használja a saját méretére nagyítva, amíg nem lesz valódi modell. A belső (utastér, pilótafülke) mindhárom gépnél közös.",
   "a380": {
     "name": "Airbus A380",
-    "model": "/models/a320.glb",
+    "model": "/models/a380.glb",
     "placeholder": "/models/a320_placeholder.glb",
-    "credit": null,
-    "forwardAxis": "Z",
+    "credit": "Modell: amvlab, CC BY 4.0 (átfestve)",
+    "forwardAxis": "X",
     "headingOffsetDeg": 0,
     "lengthM": 72.7,
     "wingspanM": 79.8,
@@ -70,14 +71,15 @@
     "cabin": {
       "doorX": 13.1,
       "floorZ": 3.0
-    }
+    },
+    "liveryType": "a380"
   },
   "b777": {
     "name": "Boeing 777-300ER",
     "model": "/models/a320.glb",
     "placeholder": "/models/a320_placeholder.glb",
-    "credit": null,
-    "forwardAxis": "Z",
+    "credit": "Ideiglenes: A320-modell (amvlab, CC BY 4.0) a 777 helyett",
+    "forwardAxis": "X",
     "headingOffsetDeg": 0,
     "lengthM": 73.9,
     "wingspanM": 64.8,
@@ -106,6 +108,7 @@
     "cabin": {
       "doorX": 13.1,
       "floorZ": 3.0
-    }
+    },
+    "liveryType": "a320"
   }
 }

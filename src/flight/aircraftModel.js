@@ -2,6 +2,7 @@
 // elég a fájlt lecserélni (public/models/a320.glb), a méretezés és a talajhoz igazítás automatikus.
 import * as Cesium from 'cesium';
 import { parseGlb, computeBounds } from './glbInfo.js';
+import { paintGlb } from './livery.js';
 
 // A /models/... útvonal elé kerül az oldal alapútvonala (GitHub Pagesen almappa: /repulos-jatek/)
 const withBase = (p) => import.meta.env.BASE_URL.replace(/\/$/, '') + p;
@@ -18,7 +19,7 @@ async function fetchGlb(path) {
 /**
  * @returns {Promise<{model: Cesium.Model, usedPlaceholder: boolean, info: object, setPose: Function}>}
  */
-export async function loadAircraftModel(scene, cfg) {
+export async function loadAircraftModel(scene, cfg, airline = null) {
   let loaded;
   let usedPlaceholder = false;
   try {
@@ -28,6 +29,7 @@ export async function loadAircraftModel(scene, cfg) {
     usedPlaceholder = true;
     loaded = await fetchGlb(cfg.placeholder);
   }
+  if (!usedPlaceholder && cfg.liveryType && airline) loaded.buf = await paintGlb(loaded.buf, cfg.liveryType, airline);
   const bounds = computeBounds(loaded.parsed.json);
   const fwd = cfg.forwardAxis === 'X' ? 0 : 2; // glTF-ben előre: Z (alap) vagy X
   const fwdLen = bounds.size[fwd];

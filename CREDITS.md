@@ -9,3 +9,10 @@
 
 ## OurAirports (nyílt adat, közkincs)
 - Reptér-koordináták és kifutók, lásd `FORRASOK.md`.
+
+## amvlab 3D Aircraft Models (A320, A380)
+- Forrás: https://github.com/amvlab/aircraft-models (https://amvlab.eu/projects/aircraft-models/)
+- Licenc: Creative Commons Attribution 4.0 (CC BY 4.0), szerző: amvlab. https://creativecommons.org/licenses/by/4.0/
+- Használt fájlok: `A320_nologo.glb` (250 KB), `A380_nologo.glb` (239 KB) → `public/models/a320.glb`, `a380.glb`.
+- Módosítás: a textúrát a játék futás közben átfesti a légitársaság színeire (törzs, farok, díszcsík, felirat). A légitársasági logók és emblémák nincsenek másolva.
+- A Boeing 777-hez ideiglenesen az A320 modell van használva, amíg nincs 777 fájl.
