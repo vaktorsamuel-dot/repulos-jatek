@@ -24,3 +24,6 @@ Csak név, kód és közelítő szín az `src/data/airlines.json`-ban, logó né
 ## 4. lépés, 1. adag: reptér-adatok
 - Róma (LIRF), München (EDDM), Párizs (LFPG), Madrid (LEMD), Barcelona (LEBL): kifutók és vonatkoztatási pontok az OurAirports nyílt adatából (közkincs), `airports.csv` és `runways.csv`, https://davidmegginson.github.io/ourairports-data/ . Csak az adatok kerültek be az `airports.json`-ba, a fájlok nem.
 - A légitársaságok színei a festésük ismert színeihez közelítenek (nem hivatalos márkakönyvből), logó nélkül.
+
+## 4. lépés, 2. adag: reptér-adatok
+- Athén (LGAV), Isztambul (LTFM), Dubaj (OMDB), Abu-Dzabi (OMAA), Sanghaj (ZSPD): az OurAirports nyílt adataiból (közkincs), ugyanúgy, mint az 1. adagnál.

@@ -483,5 +483,385 @@
         ]
       }
     ]
+  },
+  "LGAV": {
+    "icao": "LGAV",
+    "iata": "ATH",
+    "name": "Athén Eleftherios Venizelos repülőtér",
+    "city": "Athén",
+    "lat": 37.936401,
+    "lon": 23.9445,
+    "elevationFt": 308,
+    "geoidM": 40,
+    "runways": [
+      {
+        "id": "03L/21R",
+        "lengthM": 3800,
+        "ends": [
+          {
+            "ident": "03L",
+            "lat": 37.921001,
+            "lon": 23.919201,
+            "headingDeg": 37,
+            "displacedM": 300
+          },
+          {
+            "ident": "21R",
+            "lat": 37.948502,
+            "lon": 23.945,
+            "headingDeg": 217,
+            "displacedM": 300
+          }
+        ]
+      },
+      {
+        "id": "03R/21L",
+        "lengthM": 4000,
+        "ends": [
+          {
+            "ident": "03R",
+            "lat": 37.9235,
+            "lon": 23.9433,
+            "headingDeg": 37,
+            "displacedM": 300
+          },
+          {
+            "ident": "21L",
+            "lat": 37.9524,
+            "lon": 23.9704,
+            "headingDeg": 217,
+            "displacedM": 300
+          }
+        ]
+      }
+    ]
+  },
+  "LTFM": {
+    "icao": "LTFM",
+    "iata": "IST",
+    "name": "Isztambul repülőtér",
+    "city": "Isztambul",
+    "lat": 41.274874,
+    "lon": 28.732136,
+    "elevationFt": 325,
+    "geoidM": 37,
+    "runways": [
+      {
+        "id": "09/27",
+        "lengthM": 2819,
+        "ends": [
+          {
+            "ident": "09",
+            "lat": 41.253693,
+            "lon": 28.766272,
+            "headingDeg": 89,
+            "displacedM": 0
+          },
+          {
+            "ident": "27",
+            "lat": 41.254063,
+            "lon": 28.800018,
+            "headingDeg": 269,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "16L/34R",
+        "lengthM": 3750,
+        "ends": [
+          {
+            "ident": "16L",
+            "lat": 41.298599,
+            "lon": 28.7092,
+            "headingDeg": 174,
+            "displacedM": 0
+          },
+          {
+            "ident": "34R",
+            "lat": 41.2649,
+            "lon": 28.7099,
+            "headingDeg": 354,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "16R/34L",
+        "lengthM": 3750,
+        "ends": [
+          {
+            "ident": "16R",
+            "lat": 41.298599,
+            "lon": 28.706751,
+            "headingDeg": 174,
+            "displacedM": 0
+          },
+          {
+            "ident": "34L",
+            "lat": 41.264839,
+            "lon": 28.707411,
+            "headingDeg": 354,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "17L/35R",
+        "lengthM": 4100,
+        "ends": [
+          {
+            "ident": "17L",
+            "lat": 41.298828,
+            "lon": 28.727039,
+            "headingDeg": 174,
+            "displacedM": 0
+          },
+          {
+            "ident": "35R",
+            "lat": 41.261921,
+            "lon": 28.72776,
+            "headingDeg": 354,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "17R/35L",
+        "lengthM": 4100,
+        "ends": [
+          {
+            "ident": "17R",
+            "lat": 41.298801,
+            "lon": 28.724501,
+            "headingDeg": 174,
+            "displacedM": 0
+          },
+          {
+            "ident": "35L",
+            "lat": 41.261902,
+            "lon": 28.7253,
+            "headingDeg": 354,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "18/36",
+        "lengthM": 3060,
+        "ends": [
+          {
+            "ident": "18",
+            "lat": 41.289799,
+            "lon": 28.756201,
+            "headingDeg": 179,
+            "displacedM": 0
+          },
+          {
+            "ident": "36",
+            "lat": 41.262199,
+            "lon": 28.756701,
+            "headingDeg": 354,
+            "displacedM": 0
+          }
+        ]
+      }
+    ]
+  },
+  "OMDB": {
+    "icao": "OMDB",
+    "iata": "DXB",
+    "name": "Dubaj nemzetközi repülőtér",
+    "city": "Dubaj",
+    "lat": 25.24979,
+    "lon": 55.370992,
+    "elevationFt": 62,
+    "geoidM": -19,
+    "runways": [
+      {
+        "id": "12L/30R",
+        "lengthM": 4351,
+        "ends": [
+          {
+            "ident": "12L",
+            "lat": 25.264627,
+            "lon": 55.350422,
+            "headingDeg": 121,
+            "displacedM": 450
+          },
+          {
+            "ident": "30R",
+            "lat": 25.247709,
+            "lon": 55.380932,
+            "headingDeg": 301,
+            "displacedM": 300
+          }
+        ]
+      },
+      {
+        "id": "12R/30L",
+        "lengthM": 4447,
+        "ends": [
+          {
+            "ident": "12R",
+            "lat": 25.252836,
+            "lon": 55.364376,
+            "headingDeg": 121,
+            "displacedM": 715
+          },
+          {
+            "ident": "30L",
+            "lat": 25.23592,
+            "lon": 55.394882,
+            "headingDeg": 301,
+            "displacedM": 132
+          }
+        ]
+      }
+    ]
+  },
+  "OMAA": {
+    "icao": "OMAA",
+    "iata": "AUH",
+    "name": "Abu-Dzabi Zayed nemzetközi repülőtér",
+    "city": "Abu-Dzabi",
+    "lat": 24.440966,
+    "lon": 54.649237,
+    "elevationFt": 88,
+    "geoidM": -18,
+    "runways": [
+      {
+        "id": "13L/31R",
+        "lengthM": 4100,
+        "ends": [
+          {
+            "ident": "13L",
+            "lat": 24.465,
+            "lon": 54.638329,
+            "headingDeg": 128,
+            "displacedM": 0
+          },
+          {
+            "ident": "31R",
+            "lat": 24.442329,
+            "lon": 54.67017,
+            "headingDeg": 308,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "13R/31L",
+        "lengthM": 4106,
+        "ends": [
+          {
+            "ident": "13R",
+            "lat": 24.444401,
+            "lon": 54.635201,
+            "headingDeg": 128,
+            "displacedM": 0
+          },
+          {
+            "ident": "31L",
+            "lat": 24.4217,
+            "lon": 54.667198,
+            "headingDeg": 308,
+            "displacedM": 0
+          }
+        ]
+      }
+    ]
+  },
+  "ZSPD": {
+    "icao": "ZSPD",
+    "iata": "PVG",
+    "name": "Sanghaj Pudong nemzetközi repülőtér",
+    "city": "Sanghaj",
+    "lat": 31.1434,
+    "lon": 121.805,
+    "elevationFt": 13,
+    "geoidM": 0,
+    "runways": [
+      {
+        "id": "16L/34R",
+        "lengthM": 3800,
+        "ends": [
+          {
+            "ident": "16L",
+            "lat": 31.160175,
+            "lon": 121.816162,
+            "headingDeg": 162,
+            "displacedM": 0
+          },
+          {
+            "ident": "34R",
+            "lat": 31.127575,
+            "lon": 121.828461,
+            "headingDeg": 342,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "16R/34L",
+        "lengthM": 3800,
+        "ends": [
+          {
+            "ident": "16R",
+            "lat": 31.159,
+            "lon": 121.811996,
+            "headingDeg": 162,
+            "displacedM": 0
+          },
+          {
+            "ident": "34L",
+            "lat": 31.1264,
+            "lon": 121.823997,
+            "headingDeg": 342,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "17L/35R",
+        "lengthM": 4000,
+        "ends": [
+          {
+            "ident": "17L",
+            "lat": 31.161301,
+            "lon": 121.786003,
+            "headingDeg": 162,
+            "displacedM": 0
+          },
+          {
+            "ident": "35R",
+            "lat": 31.127001,
+            "lon": 121.799004,
+            "headingDeg": 342,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "17R/35L",
+        "lengthM": 3400,
+        "ends": [
+          {
+            "ident": "17R",
+            "lat": 31.154833,
+            "lon": 121.783165,
+            "headingDeg": 162,
+            "displacedM": 0
+          },
+          {
+            "ident": "35L",
+            "lat": 31.125666,
+            "lon": 121.794167,
+            "headingDeg": 342,
+            "displacedM": 0
+          }
+        ]
+      }
+    ]
   }
 }

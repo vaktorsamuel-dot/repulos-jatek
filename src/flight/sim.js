@@ -160,7 +160,7 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
     return { omegaN, vN, done };
   };
 
-  for (let i = 0; i < 40000; i++) {
+  for (let i = 0; i < 100000; i++) {
     const a = toENU(arr.landingLat, arr.landingLon, lat, lon);
     const u = a.e * rx + a.n * ry; // a küszöbtől mért távolság a leszállási irányban (a küszöb előtt negatív)
     const cross = -a.e * ry + a.n * rx;
