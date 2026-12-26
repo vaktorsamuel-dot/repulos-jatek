@@ -3,8 +3,7 @@ import { planFlight } from '../flight/sim.js';
 import { GRAPHICS, GRAPHICS_ORDER, loadGraphicsLevel } from '../perf.js';
 
 const $ = (id) => document.getElementById(id);
-// Rövid utakra (SHORT_MAX_KM-ig) az A320 és a Boeing 737-800, hosszú utakra az Airbus A350 választható.
-const SHORT_MAX_KM = 4500;
+// A 3 géptípus (A320, A380, 777) bármelyik légitársasággal, bármelyik úton választható.
 // Honnan induljon a játék (ugorhatsz a szintek között, nem kell mindenen végigmenni)
 export const STAGES = [
   ['terminal', '1 · A reptér előtt (alapértelmezett)'],
@@ -59,14 +58,6 @@ export function showMenu({ airports, airlines, aircraft, soundOn, defaults }) {
       sel.to = $('m-to').value;
       sel.airline = $('m-airline').value;
       sel.stage = $('m-stage').value;
-      // a távolság szerint csak a megfelelő gép választható
-      try {
-        const km = planFlight(airports[sel.from], airports[sel.to], aircraft.a320.performance).totalDistM / 1000;
-        const needLong = km > SHORT_MAX_KM;
-        for (const o of $('m-aircraft').options) o.disabled = (aircraft[o.value].range === 'long') !== needLong;
-        const cur = $('m-aircraft').selectedOptions[0];
-        if (!cur || cur.disabled) $('m-aircraft').value = [...$('m-aircraft').options].find((o) => !o.disabled)?.value || $('m-aircraft').value;
-      } catch { /* a két reptér azonos: lent kezeljük */ }
       sel.aircraft = $('m-aircraft').value;
       const same = sel.from === sel.to;
       $('m-start').disabled = same;

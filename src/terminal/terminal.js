@@ -28,8 +28,8 @@ export const GATE_X = [48, 104, 160, 216];
 const NOSE_S = -36; // déli kapuk: a gép orra a mólótól 4 m-re
 const NOSE_N = -54;
 const BASE = () => import.meta.env.BASE_URL.replace(/\/$/, '');
-const TYPES_S = ['a320', 'a350', 'b738', 'a320'];
-const TYPES_N = ['a350', 'b738', 'a320', 'a350'];
+const TYPES_S = ['a320', 'b777', 'a380', 'a320'];
+const TYPES_N = ['a380', 'a320', 'b777', 'a380'];
 
 /** Egy kapu geometriája. A déli kapuknál a gép orra −z felé néz (bal oldalán, a −x oldalon az ajtó), az északiaknál +z felé. */
 export function gateGeom(i) {

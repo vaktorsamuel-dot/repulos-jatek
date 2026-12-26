@@ -32,7 +32,7 @@ Repó: https://github.com/vaktorsamuel-dot/repulos-jatek
 ### 4. lépés – adatok
 - **10 légitársaság** festéssel (közelítő színek, logó nélkül): Wizz Air, Ryanair, easyJet, Emirates, Qatar Airways, American Airlines, Air France, British Airways, Turkish Airlines, Iberia.
 - **19 reptér + Budapest + London = 21 reptér**: FCO, MUC, CDG, MAD, BCN, ATH, IST, DXB, AUH, PVG, SIN, HND, SYD, JFK, LAX, MIA, SCL, GRU, JNB (kifutók: OurAirports nyílt adat).
-- **Géptípusok:** A320 és Boeing 737-800 rövid útra, Airbus A350 hosszú útra (4500 km fölött); a menü automatikusan átvált.
+- **Géptípusok (pontosan 3):** Airbus A320, Airbus A380, Boeing 777. Bármelyik légitársasággal, bármelyik úton választható. A 737-800 és az A350 kikerült.
 - Kívülről minden reptér a valódi Google 3D térkép; belül közös terminál.
 
 ### Kezdés bármelyik szinttől
@@ -43,16 +43,21 @@ Repó: https://github.com/vaktorsamuel-dot/repulos-jatek
 - `FORRASOK.md`: minden forrás (jelenleg csak az OurAirports nyílt adata; letöltött modell/textúra/hang nincs).
 - Repülés- és terminál-ellenőrző szkriptek a `scripts/` mappában.
 
+## Legutóbbi lépés (1. lépés – hibák és gépek)
+- Géptípusok: A320, A380, Boeing 777 (737-800 és A350 törölve). Az A380 és a 777 ideiglenesen az A320 ideiglenes modelljét használja a saját méretére nagyítva; az utastér közös. Mind a 420 reptérpár × 3 géptípus (1260 kombináció) hibátlanul leszáll.
+- CLAUDE.md: a „ne publikáld” sor javítva (a GitHub Pages publikálás engedélyezett, a token nem kerülhet a repóba).
+- A beillesztett kérésben a hibalista helye üres maradt („[mit, melyik reptéren…]”), ezért konkrét hibát nem tudtam javítani. Írd meg, mit találtál (melyik reptér, nézet, fázis, irány), és javítom.
+
 ## HÁTRA
 
-1. **A belső fotórealisztikus kidolgozása** (jóváhagyásra vár):
-   - Microsoft Rocketbox figurák (MIT, ~12 db, kb. 400–450 MB letöltés, a játékban ~20–30 MB), saját kódból készült járás/állás/ülés animációval.
+1. **A belső próbarésze** (2. lépés, jóváhagyásra vár): csak a check-in csarnok és 2–3 Rocketbox figura a Rocketbox saját animációival; a teljes terminálra csak jóváhagyásoddal terjesztem ki. A teljes terv:
+   - Microsoft Rocketbox figurák (MIT), a Rocketbox saját animációival.
    - Poly Haven (CC0) padló-, fal- és mennyezet-anyagok, 1 beltéri HDRI, tükröződő padló.
    - Közepes/Alacsony grafikán egyszerűbb változat, hogy M2-n 30 FPS maradjon.
    - A letöltés előtt a pontos fájllistát és méreteket kiírom; a forrásokat a `FORRASOK.md`-be és a `CREDITS.md`-be írom.
-2. **Valódi külső modellek a gépekhez:** csak az A320-nak van (ideiglenes, saját készítésű) modellje; a 737-800 és az A350 ugyanazt használja a saját méretére nagyítva. Valódi modell letöltése előtt javaslat + licenc + jóváhagyás kell.
+2. **Valódi külső modellek a 3 géphez** (3. lépés): ingyenes, felhasználható licencű modell javaslata mindhárom géphez, légitársasági festéssel; letöltés előtt kérdezek. Most csak az A320-nak van (ideiglenes, saját készítésű) modellje.
 3. **Légitársasági festés a repülő gép külső modelljén:** most csak a kapunál álló egyszerű gépeken látszik, a saját gép modelljén nem.
-4. **Reptér-egyediség kívülről:** a kívülről látható világ a Google 3D térkép, de a terminál előtere közös. Ha reptérenként külön homlokzat is kell referenciafotók alapján, az külön, nagy munka.
+4. **Reptéri homlokzatok:** a kérésed szerint nem készülnek el.
 5. **A kapu pontos helye:** a kapu pozíciója a reptér vonatkoztatási pontjából számolt közelítés, nem valódi állóhely-adat; ha nem a terminál előtt áll, reptérenként finomítható.
 6. **A J ugrás és a visszaugrás** böngészős kipróbálása (te tesztelsz), az esetleges hibák javítása.
 7. Függő döntések: az irányhiba (fordított mozgás) ügyében nincs visszajelzés (melyik nézet/fázis/reptér); a CLAUDE.md „a játékot ne publikáld” sora ellentmond a GitHub Pages-nek (módosítást felajánlottam, nem tettem meg).
