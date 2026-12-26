@@ -483,6 +483,39 @@ async function deplane() {
 }
 
 // ====================================================================== Cesium (repülés)
+/**
+ * Ha a térkép nem tölthető be, megnézzük, melyik kérés mit válaszol (a tokent sosem írjuk ki):
+ * 1) a Cesium ion „endpoint” kérés (hozzáférés az asset-hez), 2) a csempék gyökérfájlja.
+ */
+async function diagnoseIon(token) {
+  const out = [];
+  try {
+    const r1 = await fetch(`https://api.cesium.com/v1/assets/${GOOGLE_3D_TILES_ASSET}/endpoint?access_token=${encodeURIComponent(token)}`, { headers: { Accept: 'application/json' } });
+    let body = {};
+    try { body = await r1.json(); } catch { /* nem JSON */ }
+    out.push(`1. kérés (api.cesium.com … /assets/${GOOGLE_3D_TILES_ASSET}/endpoint): HTTP ${r1.status}${body.code ? ` · ${body.code}` : ''}${body.message ? ` · ${body.message}` : ''}`);
+    if (!r1.ok) {
+      const hint = {
+        401: 'A token érvénytelen vagy lejárt. Hozz létre újat ion.cesium.com → Access Tokens, és frissítsd a VITE_CESIUM_TOKEN titkot (GitHub: Settings → Secrets → Actions), majd futtasd újra a kiadást.',
+        403: 'A token él, de nincs joga ehhez az asset-hez. Nézd meg: (a) Asset Depot → „Google Photorealistic 3D Tiles” → Add to my assets; (b) a tokenen az „assets:read” jog be van-e kapcsolva; (c) a token „Allowed URLs” korlátozásában szerepel-e ez az oldal (https://vaktorsamuel-dot.github.io), vagy hagyd üresen; (d) a tokennél az asset-hozzáférés nincs-e „Selected assets” módra szűkítve úgy, hogy a Google asset kimaradt.',
+        404: 'Az asset nem található a fiókodban: add hozzá az Asset Depotban.',
+      }[r1.status];
+      if (hint) out.push(hint);
+      return out.join('\n');
+    }
+    const url = body.url;
+    if (url && body.accessToken) {
+      const r2 = await fetch(url, { headers: { Authorization: `Bearer ${body.accessToken}` } });
+      out.push(`2. kérés (a csempék gyökérfájlja az ion szerverén): HTTP ${r2.status}`);
+      if (r2.status === 403) out.push('A Cesium/Google oldali csempeszolgáltatás tiltja a kérést. Ilyenkor általában a Community csomag havi forgalmi kerete merült ki, vagy a Google szolgáltatás átmenetileg elutasít. Nézd meg az ion.cesium.com → Usage oldalt, és próbáld később.');
+      else if (!r2.ok) out.push('A csempeszolgáltatás hibát ad, próbáld meg később.');
+    }
+  } catch (err) {
+    out.push(`A diagnosztika sem futott le (${err.message || err}): hálózati hiba vagy a böngésző blokkolja a kérést.`);
+  }
+  return out.join('\n');
+}
+
 async function initFlight() {
   const token = import.meta.env.VITE_CESIUM_TOKEN;
   if (!token) {
@@ -524,9 +557,9 @@ async function initFlight() {
   try {
     tileset = await Cesium.Cesium3DTileset.fromIonAssetId(GOOGLE_3D_TILES_ASSET, { showCreditsOnScreen: true });
   } catch (e) {
+    const why = await diagnoseIon(token);
     throw new Error(
-      'A Google 3D térkép nem tölthető be.\nEllenőrizd, hogy:\n1) a token jó (ion.cesium.com → Access Tokens),\n2) a „Google Photorealistic 3D Tiles" hozzá van adva a saját assetjeidhez (Asset Depot → Add to my assets).\n\nRészlet: ' +
-        (e.message || e),
+      'A Google 3D térkép nem tölthető be.\n\n' + why + '\n\nRészlet: ' + (e.message || e),
     );
   }
   scene.primitives.add(tileset);
