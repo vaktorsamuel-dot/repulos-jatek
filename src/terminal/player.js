@@ -18,6 +18,8 @@ export class Player {
     this.keys = new Set();
     this.locked = false;
     this.bob = 0;
+    this.y = 0; // ugrás: magasság a padló fölött
+    this.vy = 0;
     this.enabled = true;
     this._onKey = (e) => {
       if (e.type === 'keydown') this.keys.add(e.code);
@@ -71,10 +73,20 @@ export class Player {
     this.pos.z += this.vel.y * dt;
     this._resolve();
 
+    // ugrás (Szóköz): csak látvány, az ütközés síkban működik, így falon/kapun nem lehet átugrani
+    if (this.y === 0 && this.vy === 0 && this.enabled && this.locked && this.keys.has('Space')) this.vy = 3.4;
+    if (this.vy !== 0 || this.y > 0) {
+      this.vy -= 9.8 * dt;
+      this.y += this.vy * dt;
+      if (this.y <= 0) {
+        this.y = 0;
+        this.vy = 0;
+      }
+    }
     const moving = Math.hypot(this.vel.x, this.vel.y);
     this.bob += moving * dt * 2.4;
     const bobY = Math.sin(this.bob) * 0.025 * Math.min(1, moving / WALK);
-    this.camera.position.set(this.pos.x, EYE + bobY, this.pos.z);
+    this.camera.position.set(this.pos.x, EYE + bobY + this.y, this.pos.z);
     this.camera.rotation.set(this.pitch, this.yaw, 0);
   }
 

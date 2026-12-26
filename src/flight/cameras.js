@@ -9,7 +9,7 @@ const _u = new Cartesian3();
 const _t = new Cartesian3();
 const _m = new Matrix4();
 
-export const VIEW_NAMES = { 1: 'külső', 2: 'pilótafülke', 3: 'utasablak' };
+export const VIEW_NAMES = { 1: 'külső', 2: 'pilótafülke', 3: 'ülés (szabad körbenézés)' };
 // vízszintes látószög (fok) nézetenként; a belső (Three) réteg ugyanezt használja
 export const VIEW_FOV = { 1: 60, 2: 80, 3: 70 };
 
@@ -21,12 +21,23 @@ export class CameraRig {
     this.orbitYaw = 0;
     this.orbitPitch = 0.22;
     this.zoom = 3.0; // a gép hosszának többszöröse
+    // az ülésből való körbenézés: yaw (+ = balra), pitch (+ = fel); kezdetben az ablak felé
+    this.look = { yaw: CMath.toRadians(cfg.windowEye.yawDeg), pitch: CMath.toRadians(cfg.windowEye.pitchDeg) };
+    this.modelVisible = true;
     this._bind();
   }
 
   setMode(m) {
     this.mode = m;
     this.viewer.camera.frustum.fov = CMath.toRadians(VIEW_FOV[m]);
+  }
+
+  /** Az ülésből a nézés irányának módosítása (rad). */
+  nudge(dYaw, dPitch) {
+    let y = this.look.yaw + dYaw;
+    y = Math.atan2(Math.sin(y), Math.cos(y));
+    this.look.yaw = y;
+    this.look.pitch = CMath.clamp(this.look.pitch + dPitch, -1.3, 1.3);
   }
 
   /** A külső nézetben az egér húzásával körbe lehet nézni, a görgővel közelíthető. */
@@ -36,6 +47,11 @@ export class CameraRig {
     canvas.addEventListener('pointerdown', (e) => { drag = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
     canvas.addEventListener('pointerup', (e) => { drag = false; canvas.releasePointerCapture(e.pointerId); });
     canvas.addEventListener('pointermove', (e) => {
+      if (drag && this.mode === 3) {
+        this.nudge(-(e.clientX - lx) * 0.0045, -(e.clientY - ly) * 0.0045);
+        lx = e.clientX; ly = e.clientY;
+        return;
+      }
       if (!drag || this.mode !== 1) return;
       this.orbitYaw -= (e.clientX - lx) * 0.006;
       this.orbitPitch = CMath.clamp(this.orbitPitch + (e.clientY - ly) * 0.005, -0.15, 1.35);
@@ -54,6 +70,7 @@ export class CameraRig {
    */
   update(frame, levelFrame) {
     const cam = this.viewer.camera;
+    if (this.mode !== 3) this.modelVisible = this.mode === 1;
     if (this.mode === 1) {
       const R = this.zoom * this.cfg.lengthM;
       const az = Math.PI + this.orbitYaw;
@@ -75,14 +92,18 @@ export class CameraRig {
       Cartesian3.fromElements(0, 0, 1, _t);
       Matrix4.multiplyByPointAsVector(frame, _t, _u);
     } else {
-      const e = this.cfg.windowEye;
-      const yaw = CMath.toRadians(e.yawDeg);
-      const pit = CMath.toRadians(e.pitchDeg);
-      Cartesian3.fromElements(e.x, e.y, e.z, _t);
+      // ülés: ha balra (az ablak felé) nézünk, a kamera az ablaknál van (látszik a szárny és a gép), különben a törzsön belül
+      const { yaw, pitch } = this.look;
+      const leftSide = yaw > CMath.toRadians(20);
+      this.modelVisible = leftSide;
+      const w = this.cfg.windowEye;
+      const seat = leftSide ? w : { x: w.x, y: 1.57, z: w.z };
+      Cartesian3.fromElements(seat.x, seat.y, seat.z, _t);
       Matrix4.multiplyByPoint(frame, _t, _p);
-      Cartesian3.fromElements(Math.cos(pit) * Math.cos(yaw), Math.cos(pit) * Math.sin(yaw), Math.sin(pit), _t);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      Cartesian3.fromElements(cp * Math.cos(yaw), cp * Math.sin(yaw), sp, _t);
       Matrix4.multiplyByPointAsVector(frame, _t, _d);
-      Cartesian3.fromElements(-Math.sin(pit) * Math.cos(yaw), -Math.sin(pit) * Math.sin(yaw), Math.cos(pit), _t);
+      Cartesian3.fromElements(-sp * Math.cos(yaw), -sp * Math.sin(yaw), cp, _t);
       Matrix4.multiplyByPointAsVector(frame, _t, _u);
     }
     cam.setView({ destination: _p, orientation: { direction: _d, up: _u } });

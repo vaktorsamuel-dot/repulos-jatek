@@ -8,8 +8,18 @@
     "headingOffsetDeg": 0,
     "lengthM": 37.57,
     "wingspanM": 35.8,
-    "cockpitEye": { "x": 15.3, "y": 0.55, "z": 4.65 },
-    "windowEye": { "x": -2.0, "y": 2.3, "z": 3.7, "yawDeg": 80, "pitchDeg": -8 },
+    "cockpitEye": {
+      "x": 15.3,
+      "y": 0.55,
+      "z": 4.65
+    },
+    "windowEye": {
+      "x": 1.8,
+      "y": 1.95,
+      "z": 4.15,
+      "yawDeg": 75,
+      "pitchDeg": -6
+    },
     "performance": {
       "vrMS": 72,
       "vApproachMS": 70,
@@ -19,6 +29,10 @@
       "vsClimbMS": 11,
       "rollAccelMS2": 2.0,
       "brakeDecelMS2": 2.4
+    },
+    "cabin": {
+      "doorX": 13.1,
+      "floorZ": 3.0
     }
   }
 }

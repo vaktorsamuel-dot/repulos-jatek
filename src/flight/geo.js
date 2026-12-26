@@ -46,6 +46,15 @@ export function toENU(lat0, lon0, lat, lon) {
   };
 }
 
+/** Visszaváltás: helyi kelet–észak (m) → szélesség/hosszúság. */
+export function fromENU(lat0, lon0, e, n) {
+  const r = radii(lat0);
+  return {
+    lat: lat0 + (n / r.M) * R2D,
+    lon: lon0 + (e / (r.N * Math.cos(lat0 * D2R))) * R2D,
+  };
+}
+
 /** Kezdő irány (fok) az 1. pontból a 2. felé (gömbi képlet, a nagykör iránya). */
 export function initialBearing(lat1, lon1, lat2, lon2) {
   const p1 = lat1 * D2R;

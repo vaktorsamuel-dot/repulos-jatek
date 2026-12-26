@@ -1,7 +1,9 @@
 // Automatikus repülés: előre kiszámolt pályatábla (1 mp-es lépések), amiből a játék bármely időpontot lekérdezhet.
+// Teljes menet: a kapunál állás → gurulás a kifutóra → felállás → felszállás → emelkedés → utazás → süllyedés →
+// végső beállás → földetérés → kifutás → gurulás a kapuhoz → megállás a kapunál.
 // A magasság (h) a helyi talaj feletti érték; a valódi (ellipszoid feletti) magasságot a játék a Google 3D
 // felszínéből mért talajmagassággal adja hozzá (lásd ground.js). Így a gép nem lebeg és nem süllyed a kifutón.
-import { D2R, R2D, wrap360, wrap180, clamp, smoothstep, advance, toENU, initialBearing, distance } from './geo.js';
+import { D2R, R2D, wrap360, wrap180, clamp, smoothstep, advance, toENU, fromENU, initialBearing, distance } from './geo.js';
 
 export const DEFAULTS = {
   vrMS: 72, // elemelkedési sebesség (~140 kt)
@@ -19,13 +21,19 @@ export const DEFAULTS = {
   maxBankDeg: 25,
   glideDeg: 3,
   thresholdCrossM: 15,
-  holdS: 6,
+  gateHoldS: 25, // állás a kapunál indulás előtt (idő körülnézni az utastérben)
+  lineupHoldS: 6, // felállás a kifutón
   fixDistM: 60000,
   interceptRangeM: 150000,
+  taxiSpeedMS: 8.5,
+  taxiTurnDegS: 15,
 };
 
-export const PHASE = { HOLD: 0, ROLL: 1, CLIMB: 2, CRUISE: 3, DESCENT: 4, FINAL: 5, ROLLOUT: 6, STOPPED: 7 };
-export const PHASE_NAMES = ['Indulás előtt', 'Nekifutás', 'Emelkedés', 'Utazómagasság', 'Süllyedés', 'Végső beállás', 'Kifutás', 'Megállt'];
+export const PHASE = { GATE: 0, TAXI_OUT: 1, HOLD: 2, ROLL: 3, CLIMB: 4, CRUISE: 5, DESCENT: 6, FINAL: 7, ROLLOUT: 8, TAXI_IN: 9, PARKED: 10 };
+export const PHASE_NAMES = [
+  'A kapunál', 'Gurulás a kifutóra', 'Felállás a kifutón', 'Nekifutás', 'Emelkedés', 'Utazómagasság',
+  'Süllyedés', 'Végső beállás', 'Kifutás', 'Gurulás a kapuhoz', 'Megérkeztél a kapuhoz',
+];
 
 /** Kifutóvég választása: a leghosszabbak közül az, amelyik iránya a kívánt iránytól a legkevésbé tér el. */
 export function pickRunwayEnd(airport, desiredHeadingDeg) {
@@ -54,6 +62,14 @@ export function pickRunwayEnd(airport, desiredHeadingDeg) {
   };
 }
 
+/** Kifutó-keret: u = a kifutó irányában, v = jobbra (méter), a (lat0,lon0) küszöbponttól. */
+function makeFrame(lat0, lon0, headingDeg) {
+  const h = headingDeg * D2R;
+  return { lat0, lon0, fx: Math.sin(h), fy: Math.cos(h), rx: Math.cos(h), ry: -Math.sin(h) };
+}
+const uvToEN = (f, u, v) => ({ e: u * f.fx + v * f.rx, n: u * f.fy + v * f.ry });
+const ENtoUV = (f, e, n) => ({ u: e * f.fx + n * f.fy, v: e * f.rx + n * f.ry });
+
 export function planFlight(depAp, arrAp, perfIn = {}) {
   const P = { ...DEFAULTS, ...perfIn };
   const tanGlide = Math.tan(P.glideDeg * D2R);
@@ -81,18 +97,53 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
     return P.thresholdCrossM + d * tanGlide;
   };
 
-  // állapot
-  const start = advance(dep.lat, dep.lon, dep.headingDeg, 60);
-  let lat = start.lat, lon = start.lon, hdg = dep.headingDeg;
+  // ---- gurulás a kifutóra: a kapu a kifutótól jobbra, 880 m-re, a kifutó eleje mögött 520 m-rel (közelítő, kitalált útvonal)
+  const depFrame = makeFrame(dep.lat, dep.lon, dep.headingDeg);
+  const depStandUV = { u: 520, v: 880 };
+  const depWps = [
+    { u: 520, v: 300 }, { u: 160, v: 255 }, { u: -70, v: 130 }, { u: -45, v: 25 }, { u: 75, v: 0 },
+  ];
+  const standEN = uvToEN(depFrame, depStandUV.u, depStandUV.v);
+  const stand = fromENU(dep.lat, dep.lon, standEN.e, standEN.n);
+  const w0 = uvToEN(depFrame, depWps[0].u, depWps[0].v);
+
+  let lat = stand.lat, lon = stand.lon;
+  let hdg = wrap360(Math.atan2(w0.e - standEN.e, w0.n - standEN.n) * R2D);
   let v = 0, h = 0, omega = 0;
   let airborne = false, landed = false, latch = false, descMode = false;
   let tAir = 0, tLand = 0, stopCount = 0;
   let pitchS = 0, rollS = 0, vs = 0;
+  let gmode = 'gate'; // gate | taxi | hold | roll
+  let gateT = 0, holdT = 0;
+  const depIdx = { i: 0 };
+  let taxiIn = false;
+  let arrFrame = null, arrWps = null, arrWpIdx = { i: 0 };
 
   const out = { lat: [], lon: [], h: [], hdg: [], pitch: [], roll: [], v: [], vs: [], dRem: [], w: [], uDep: [], uArr: [], phase: [] };
   const dt = 1;
 
-  for (let i = 0; i < 30000; i++) {
+  /** Gurulási irányítás: egyik útpontról a másikra, korlátozott fordulási sebességgel. */
+  const taxiControl = (frame, wps, idx, vmax) => {
+    const pe = toENU(frame.lat0, frame.lon0, lat, lon);
+    const wp = uvToEN(frame, wps[idx.i].u, wps[idx.i].v);
+    const dE = wp.e - pe.e, dN = wp.n - pe.n;
+    const dist = Math.hypot(dE, dN);
+    const err = wrap180(wrap360(Math.atan2(dE, dN) * R2D) - hdg);
+    const last = idx.i === wps.length - 1;
+    let done = false;
+    if (dist < (last ? 4 : 30)) {
+      if (!last) idx.i++;
+      else done = true;
+    }
+    const rateT = clamp(err / 0.8, -P.taxiTurnDegS, P.taxiTurnDegS);
+    const omegaN = omega + clamp(rateT - omega, -25 * dt, 25 * dt);
+    let vt = Math.abs(err) > 40 ? 4 : vmax;
+    if (last) vt = dist < 4 ? 0 : Math.min(vt, Math.max(1.2, dist * 0.15));
+    const vN = Math.max(0, v + clamp(vt - v, -1.2 * dt, 1.0 * dt));
+    return { omegaN, vN, done };
+  };
+
+  for (let i = 0; i < 40000; i++) {
     const a = toENU(arr.landingLat, arr.landingLon, lat, lon);
     const u = a.e * rx + a.n * ry; // a küszöbtől mért távolság a leszállási irányban (a küszöb előtt negatív)
     const cross = -a.e * ry + a.n * rx;
@@ -104,8 +155,8 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
 
     // fázis
     let phase;
-    if (landed) phase = v > 0.5 ? PHASE.ROLLOUT : PHASE.STOPPED;
-    else if (!airborne) phase = i < P.holdS ? PHASE.HOLD : PHASE.ROLL;
+    if (landed) phase = taxiIn ? (v < 0.05 && arrWpIdx.i >= arrWps.length - 1 ? PHASE.PARKED : PHASE.TAXI_IN) : PHASE.ROLLOUT;
+    else if (!airborne) phase = gmode === 'gate' ? PHASE.GATE : gmode === 'taxi' ? PHASE.TAXI_OUT : gmode === 'hold' ? PHASE.HOLD : PHASE.ROLL;
     else if (descMode) phase = dGC < 25000 ? PHASE.FINAL : PHASE.DESCENT;
     else phase = h < cruiseH - 60 ? PHASE.CLIMB : PHASE.CRUISE;
 
@@ -113,7 +164,7 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
     const aoa = 3 + 5 * clamp((120 - v) / 60, 0, 1);
     let pitchT;
     if (landed) pitchT = 4 * Math.max(0, 1 - tLand / 4);
-    else if (!airborne) pitchT = 8 * smoothstep((v - (P.vrMS - 12)) / 12);
+    else if (!airborne) pitchT = gmode === 'roll' ? 8 * smoothstep((v - (P.vrMS - 12)) / 12) : 0;
     else pitchT = Math.atan2(vs, Math.max(v, 1)) * R2D + aoa;
     pitchS = airborne || landed ? pitchS + (pitchT - pitchS) * 0.25 : pitchT;
 
@@ -124,27 +175,60 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
     out.pitch.push(pitchS); out.roll.push(rollS); out.v.push(v); out.vs.push(vs);
     out.dRem.push(dRem); out.w.push(w); out.uDep.push(uDep); out.uArr.push(u); out.phase.push(phase);
 
-    if (landed && v <= 0.05) {
-      if (++stopCount >= 12) break;
+    if (phase === PHASE.PARKED) {
+      if (++stopCount >= 8) break;
       continue;
     }
 
     // ---- léptetés ----
     let vNew = v, hNew = h, omegaNew = omega;
     if (!airborne && !landed) {
-      // földi nekifutás
-      if (i >= P.holdS) vNew = v + P.rollAccelMS2 * dt;
-      if (vNew >= P.vrMS) airborne = true;
       hNew = 0;
-      omegaNew = 0;
       vs = 0;
+      if (gmode === 'gate') {
+        gateT += dt;
+        vNew = 0;
+        omegaNew = 0;
+        if (gateT >= P.gateHoldS) gmode = 'taxi';
+      } else if (gmode === 'taxi') {
+        const c = taxiControl(depFrame, depWps, depIdx, P.taxiSpeedMS);
+        vNew = c.vN;
+        omegaNew = c.omegaN;
+        if (c.done && vNew < 0.8) gmode = 'hold';
+      } else if (gmode === 'hold') {
+        holdT += dt;
+        vNew = Math.max(0, v - 1.5 * dt);
+        // a gép lassan a kifutó irányába fordul
+        const err = wrap180(dep.headingDeg - hdg);
+        omegaNew = clamp(err / 1.5, -8, 8);
+        if (holdT >= P.lineupHoldS && vNew === 0 && Math.abs(err) < 1.5) gmode = 'roll';
+      } else {
+        vNew = v + P.rollAccelMS2 * dt;
+        omegaNew = clamp(wrap180(dep.headingDeg - hdg) * 0.5, -5, 5);
+        if (vNew >= P.vrMS) airborne = true;
+      }
     } else if (landed) {
       tLand += dt;
-      vNew = Math.max(0, v - P.brakeDecelMS2 * dt);
       hNew = 0;
-      omegaNew = 0;
       vs = 0;
-      hdg += wrap180(arr.headingDeg - hdg) * 0.5;
+      if (!taxiIn) {
+        vNew = Math.max(0, v - P.brakeDecelMS2 * dt);
+        omegaNew = 0;
+        hdg += wrap180(arr.headingDeg - hdg) * 0.5;
+        if (vNew <= 14) {
+          taxiIn = true;
+          // a lekanyarodás és a gurulás a kapuhoz (kitalált útvonal, a kifutótól jobbra)
+          arrFrame = makeFrame(arr.landingLat, arr.landingLon, arr.headingDeg);
+          const base = Math.max(u + 200, 1100);
+          arrWps = [
+            { u: base + 150, v: 55 }, { u: base + 380, v: 245 }, { u: base + 120, v: 560 }, { u: base - 330, v: 800 }, { u: base - 520, v: 880 },
+          ];
+        }
+      } else {
+        const c = taxiControl(arrFrame, arrWps, arrWpIdx, P.taxiSpeedMS);
+        vNew = c.vN;
+        omegaNew = c.omegaN;
+      }
     } else {
       tAir += dt;
       // irány
@@ -201,10 +285,11 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
   }
 
   const n = out.lat.length;
-  const f64 = (a) => Float64Array.from(a);
-  const f32 = (a) => Float32Array.from(a);
+  const f64 = (arr0) => Float64Array.from(arr0);
+  const f32 = (arr0) => Float32Array.from(arr0);
   const phaseArr = Uint8Array.from(out.phase);
-  const finalIndex = phaseArr.findIndex((p) => p === PHASE.FINAL);
+  const firstOf = (p) => phaseArr.findIndex((x) => x === p);
+  const finalIndex = firstOf(PHASE.FINAL);
   return {
     n,
     durationS: n - 1,
@@ -216,6 +301,10 @@ export function planFlight(depAp, arrAp, perfIn = {}) {
     totalDistM: totalDist,
     cruiseH,
     finalIndex: finalIndex < 0 ? Math.max(0, n - 120) : finalIndex,
+    lineupIndex: Math.max(0, firstOf(PHASE.HOLD)),
+    rollIndex: Math.max(0, firstOf(PHASE.ROLL)),
+    touchdownIndex: Math.max(0, firstOf(PHASE.ROLLOUT)),
+    parkedIndex: firstOf(PHASE.PARKED) < 0 ? n - 1 : firstOf(PHASE.PARKED),
     lat: f64(out.lat), lon: f64(out.lon),
     h: f32(out.h), hdg: f32(out.hdg), pitch: f32(out.pitch), roll: f32(out.roll),
     v: f32(out.v), vs: f32(out.vs), dRem: f32(out.dRem), w: f32(out.w),

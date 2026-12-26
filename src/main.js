@@ -11,7 +11,7 @@ import { loadAircraftModel } from './flight/aircraftModel.js';
 import { CameraRig, VIEW_NAMES, VIEW_FOV } from './flight/cameras.js';
 import { GRAPHICS, GRAPHICS_ORDER, TARGET_FPS, applyGraphics, loadGraphicsLevel } from './perf.js';
 import { Hud } from './ui/hud.js';
-import { Terminal } from './terminal/terminal.js';
+import { Terminal, START } from './terminal/terminal.js';
 import { Player } from './terminal/player.js';
 import { InteriorOverlay } from './interior/interior.js';
 
@@ -46,6 +46,9 @@ let flightError = null;
 let simT = 0, timeScale = 1, paused = false, running = false, busy = false, endShown = false;
 let arrSampling = false, arrPromise = null, renderErrors = 0, lastAlt = 0;
 const st = {};
+const lookKeys = new Set();
+window.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) { lookKeys.add(e.key); if (mode === 'flight') e.preventDefault(); } });
+window.addEventListener('keyup', (e) => lookKeys.delete(e.key));
 
 main().catch((err) => {
   console.error(err);
@@ -68,7 +71,9 @@ async function main() {
   lastAlt = depGround.at(0);
 
   // A terminál azonnal elindul, a Cesium (térkép) közben a háttérben készül, de nem rajzol.
-  startTerminal();
+  $('term-click').addEventListener('click', () => player?.lock());
+  $('end-restart').addEventListener('click', () => location.reload());
+  startTerminal('departure');
   flightInit = initFlight()
     .then((f) => (flight = f))
     .catch((e) => {
@@ -86,7 +91,7 @@ async function main() {
 }
 
 // ====================================================================== terminál
-function startTerminal() {
+function startTerminal(tmode) {
   document.body.classList.remove('in-flight');
   terminal = new Terminal($('three-host'), {
     airport: depAp,
@@ -95,25 +100,35 @@ function startTerminal() {
     flightNo: FLIGHT_NO,
     seat: SEAT,
     gate: GATE,
+    mode: tmode,
     pixelRatio: GRAPHICS[graphics].resolutionScale,
   });
-  player = new Player(terminal.renderer.domElement, terminal.colliders, terminal.camera, { x: 0, z: 11.5, yaw: 0 });
+  player = new Player(terminal.renderer.domElement, terminal.colliders, terminal.camera, START[tmode]);
   player.onLockChange = (locked) => {
     $('term-click').style.display = locked || mode !== 'terminal' ? 'none' : 'flex';
   };
-  $('term-click').addEventListener('click', () => player.lock());
   $('term-click').style.display = 'flex';
   updateGoal();
 }
 
 function updateGoal() {
+  if (!terminal) return;
   const s = terminal.state;
-  $('term-goal').textContent = !s.pass
-    ? `1/3 Menj a check-in pulthoz (sárga jelzés a kiírásban: E gomb). A pultok a terem két oldalán vannak.`
-    : !s.security
-      ? '2/3 Menj a biztonsági ellenőrzéshez (a terem végén, középen), és nyomj E-t.'
-      : `3/3 Menj a ${GATE} kapuhoz: a hosszú csarnok végén, jobbra, az üvegfalnál. Közben nézz be a boltokba.`;
-  $('term-pass').style.display = s.pass ? 'block' : 'none';
+  const outside = player && player.pos.z > 14.6;
+  let text;
+  if (terminal.mode === 'arrival') {
+    text = !s.passport
+      ? '1/2 Menj az útlevél-ellenőrzéshez (a csarnok közepén, a hosszú sor mellett), és mutasd fel az útleved (E).'
+      : '2/2 Menj ki az előcsarnokba, a zöld KIJÁRAT tábla alatti nagy ajtóhoz (a terem végén), és nyomj E-t. Közben nézz körül, nagy a tömeg.';
+  } else if (!s.pass) {
+    text = outside
+      ? '1/5 Sétálj be a főbejáraton (az épület közepén a nagy nyílás). Szóköz: ugrás.'
+      : '1/5 Check-in: menj a pultokhoz a terem két oldalán, és nyomj E-t.';
+  } else if (!s.security) text = '2/5 Biztonsági ellenőrzés: a terem végén, középen (E). A kapuk addig zárva vannak.';
+  else if (!s.gateOpen) text = `3/5 Menj a ${GATE} kapuhoz a csarnok végén, jobbra (az üvegfalnál), és olvasd le a beszállókártyád (E). Közben nézz be a boltokba.`;
+  else text = `4/5 Sétálj át a beszállóhídon a gépre, a folyosón a ${SEAT} üléshez (12. sor, ablak), és ülj le (E).`;
+  if ($('term-goal').textContent !== text) $('term-goal').textContent = text;
+  $('term-pass').style.display = s.pass && terminal.mode === 'departure' ? 'block' : 'none';
   $('term-pass').textContent = `Beszállókártya: ${FLIGHT_NO} · ${depAp.iata}→${arrAp.iata} · ${GATE} · ${SEAT}`;
 }
 
@@ -128,6 +143,24 @@ function showPassCard() {
   setTimeout(() => c.classList.remove('show'), 6000);
 }
 
+function runProgress(ms, done) {
+  const s = terminal.state;
+  s.busy = true;
+  const bar = $('term-progress');
+  bar.style.display = 'block';
+  bar.firstElementChild.style.transition = 'none';
+  bar.firstElementChild.style.width = '0%';
+  requestAnimationFrame(() => {
+    bar.firstElementChild.style.transition = `width ${ms / 1000}s linear`;
+    bar.firstElementChild.style.width = '100%';
+  });
+  setTimeout(() => {
+    bar.style.display = 'none';
+    s.busy = false;
+    if (terminal) done();
+  }, ms + 100);
+}
+
 function useInteractable(it) {
   const s = terminal.state;
   if (s.busy) return;
@@ -138,29 +171,43 @@ function useInteractable(it) {
     updateGoal();
   } else if (it.id === 'security') {
     if (!s.pass) return hud.toast('Előbb a check-in pulthoz kell menned, a beszállókártyád nélkül nem engednek át.', 4500);
-    s.busy = true;
-    const bar = $('term-progress');
-    bar.style.display = 'block';
-    bar.firstElementChild.style.transition = 'none';
-    bar.firstElementChild.style.width = '0%';
-    requestAnimationFrame(() => {
-      bar.firstElementChild.style.transition = 'width 2.6s linear';
-      bar.firstElementChild.style.width = '100%';
-    });
-    setTimeout(() => {
-      bar.style.display = 'none';
+    runProgress(2600, () => {
       terminal.openSecurity();
-      s.busy = false;
       hud.toast('Az ellenőrzésen átjutottál. A kapuk kinyíltak, mehetsz a csarnokba.', 4500);
       updateGoal();
-    }, 2700);
+    });
   } else if (it.id === 'shop') {
     hud.toast(`${it.name}: kellemes időtöltést! (A boltok egyelőre csak díszletek.)`, 3500);
   } else if (it.id === 'gate') {
     if (!s.pass) return hud.toast('Beszállókártya nélkül nem szállhatsz be. Előbb a check-in.', 4500);
     if (!s.security) return hud.toast('A biztonsági ellenőrzés kimaradt. Előbb oda menj.', 4500);
+    runProgress(1500, () => {
+      terminal.openGate();
+      hud.toast(`A ${GATE} kapu kinyílt. Mehetsz a beszállóhídon a gépre.`, 5000);
+      updateGoal();
+    });
+  } else if (it.id === 'seat') {
+    s.seated = true;
+    hud.toast(`Leültél a ${SEAT} helyre. Kapcsold be az övet, indulunk!`, 4000);
     board();
+  } else if (it.id === 'passport') {
+    runProgress(2200, () => {
+      terminal.openPassport();
+      hud.toast('Az útlevél rendben. Az ellenőrző kapuk kinyíltak, mehetsz tovább.', 4500);
+      updateGoal();
+    });
+  } else if (it.id === 'exit') {
+    leaveAirport();
   }
+}
+
+function leaveAirport() {
+  mode = 'done';
+  player.unlock();
+  $('term-click').style.display = 'none';
+  $('end-title').textContent = 'Megérkeztél!';
+  $('end-text').textContent = `Elhagytad a ${arrAp.name} repteret (${arrAp.city}). Köszönjük, hogy ${depAp.city} és ${arrAp.city} között utaztál.`;
+  $('end-screen').style.display = 'flex';
 }
 
 // ====================================================================== beszállás
@@ -170,7 +217,7 @@ async function board() {
   player.unlock();
   $('term-click').style.display = 'none';
   document.body.classList.add('boarding');
-  hud.overlay('Beszállás…');
+  hud.overlay('Kényelmesen elhelyezkedsz…');
   await sleep(500);
   if (!flight && !flightError) {
     hud.overlay('A térkép előkészítése…');
@@ -191,6 +238,8 @@ async function board() {
   const f = flight;
   f.viewerEl.style.visibility = 'visible';
   f.viewer.resize();
+  f.rig.look.yaw = (cfg.windowEye.yawDeg * Math.PI) / 180;
+  f.rig.look.pitch = (cfg.windowEye.pitchDeg * Math.PI) / 180;
   setView(3);
   simT = 0;
   mode = 'flight'; // a ciklus mostantól rajzolja a Cesiumot (a táj betöltéséhez), a repülés még áll
@@ -201,7 +250,23 @@ async function board() {
   await sampleRunwayGround(f.viewer.scene, depGround);
   hud.overlay('');
   running = true;
-  hud.toast('Jó repülést! 1/2/3 nézet · T időgyorsítás · L ugrás a leszállásig', 6000);
+  hud.toast('Jó repülést! Egérhúzással vagy a nyilakkal körbenézhetsz az utastérben · 1/2/3 nézet · T időgyorsítás · L ugrás a leszállásig', 8000);
+}
+
+// ====================================================================== kiszállás (érkezés)
+async function deplane() {
+  if (mode !== 'flight' || busy) return;
+  mode = 'arriving';
+  $('arrive-prompt').style.display = 'none';
+  hud.overlay('Felállsz, leemeled a csomagod, és kiszállsz…');
+  await sleep(700);
+  flight.viewerEl.style.visibility = 'hidden';
+  flight.overlay.setMode(1, VIEW_FOV[1]);
+  document.body.classList.remove('in-flight');
+  startTerminal('arrival');
+  mode = 'terminal';
+  hud.overlay('');
+  hud.toast('Isten hozott! Menj végig a beszállóhídon, majd a csarnokban az útlevél-ellenőrzéshez.', 6000);
 }
 
 // ====================================================================== Cesium (repülés)
@@ -311,8 +376,9 @@ function updateScene(dtReal) {
 
   aircraft.setPose(tmp.frame);
   // pilótafülke nézetben a saját külső modell nem látszik
-  aircraft.model.show = rig.mode !== 2;
   rig.update(tmp.frame, tmp.levelFrame);
+  aircraft.model.show = rig.modelVisible;
+  flight.overlay.setLook(rig.look.yaw, rig.look.pitch);
 
   // az érkezési reptér talajmagasságát időben megmérjük (a Google csempék ott töltődnek be)
   if (!arrSampling && st.dRem < 300000) ensureArrivalGround();
@@ -388,6 +454,7 @@ function onKey(e) {
     return;
   }
   if (mode !== 'flight' || !running) return;
+  if (k === 'e' && endShown) return deplane();
   if (k === '1' || k === '2' || k === '3') {
     setView(Number(k));
     hud.toast(`Nézet: ${VIEW_NAMES[k]}`);
@@ -402,6 +469,7 @@ function onKey(e) {
   } else if (k === 'r') {
     simT = 0;
     endShown = false;
+    $('arrive-prompt').style.display = 'none';
     hud.toast('Újraindítás');
   }
 }
@@ -410,6 +478,7 @@ function onKey(e) {
 const frameMs = 1000 / TARGET_FPS;
 let last = performance.now();
 let hudT = 0;
+let goalT = 0;
 
 function loop(now) {
   requestAnimationFrame(loop);
@@ -421,12 +490,23 @@ function loop(now) {
   try {
     if (mode === 'terminal' && terminal) {
       player.update(dtReal);
+      terminal.update(dtReal, player.pos.x, player.pos.z);
+      goalT += dtReal;
+      if (goalT > 0.5) {
+        goalT = 0;
+        updateGoal();
+      }
       const n = player.locked ? terminal.nearest(player.pos.x, player.pos.z) : null;
       const p = $('term-prompt');
       p.textContent = n ? n.text : '';
       p.style.display = n ? 'block' : 'none';
       terminal.render();
     } else if (mode === 'flight' && flight) {
+      if (flight.rig.mode === 3) {
+        const k = lookKeys;
+        const sp = dtReal * 1.6;
+        if (k.size) flight.rig.nudge(((k.has('ArrowLeft') ? 1 : 0) - (k.has('ArrowRight') ? 1 : 0)) * sp, ((k.has('ArrowUp') ? 1 : 0) - (k.has('ArrowDown') ? 1 : 0)) * sp);
+      }
       if (running && !paused && !busy) simT = Math.min(plan.durationS, simT + dtReal * timeScale);
       updateScene(dtReal);
       flight.viewer.render();
@@ -439,9 +519,9 @@ function loop(now) {
         hudT = 0;
         hud.update({ ...st, viewName: VIEW_NAMES[flight.rig.mode], timeScale, paused, graphics: GRAPHICS[graphics].label, showFps, fps });
       }
-      if (running && !endShown && st.phase === PHASE.STOPPED && simT >= plan.durationS - 0.5) {
+      if (running && !endShown && st.phase === PHASE.PARKED && simT >= plan.durationS - 0.5) {
         endShown = true;
-        hud.toast('A gép megállt. R: újraindítás', 8000);
+        $('arrive-prompt').style.display = 'block';
       }
     }
   } catch (err) {

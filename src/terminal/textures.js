@@ -168,3 +168,27 @@ export const skyTex = () =>
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
   }, { repeat: false });
+
+/** Világos burkolat az előtérre (kb. 1 m-es lapok). */
+export const paverTex = () =>
+  canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#b9b4a8';
+    g.fillRect(0, 0, w, h);
+    const R = rng(31);
+    for (let y = 0; y < 4; y++)
+      for (let x = 0; x < 4; x++) {
+        const v = 168 + R() * 26;
+        g.fillStyle = `rgb(${v},${v - 3},${v - 12})`;
+        g.fillRect(x * 128 + 3, y * 128 + 3, 122, 122);
+      }
+    speckle(g, w, h, 6000, 2, 0.12, 17);
+  });
+
+export const grassTex = () =>
+  canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#5f7f48';
+    g.fillRect(0, 0, w, h);
+    speckle(g, w, h, 9000, 2, 0.3, 19);
+  });
+
+export { rng };

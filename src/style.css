@@ -51,3 +51,12 @@ body.boarding #term-click { display: none !important; }
 .pc-row { display: flex; gap: 10px; align-items: baseline; font-size: 14px; margin: 3px 0; }
 .pc-row span { opacity: 0.6; min-width: 56px; }
 .pc-row b { font-size: 16px; margin-right: 18px; }
+
+/* ---- érkezés, vége képernyő ---- */
+#arrive-prompt { display: none; position: fixed; left: 50%; top: 36%; transform: translateX(-50%); z-index: 35; background: rgba(8,12,24,0.82); color: #fff; padding: 14px 24px; border-radius: 10px; font-size: 20px; border: 1px solid rgba(255,198,26,0.8); pointer-events: none; }
+#end-screen { display: none; position: fixed; inset: 0; z-index: 60; align-items: center; justify-content: center; background: rgba(8,12,24,0.88); color: #fff; text-align: center; }
+#end-screen > div { max-width: 560px; padding: 24px; }
+#end-screen h2 { font-size: 34px; margin: 0 0 12px; }
+#end-screen p { font-size: 18px; line-height: 1.6; }
+#end-screen button { margin-top: 18px; font-size: 18px; padding: 10px 26px; border-radius: 8px; border: 0; background: #ffc61a; color: #111; cursor: pointer; font-weight: 700; }
+body.in-flight #term-ui { display: none; }

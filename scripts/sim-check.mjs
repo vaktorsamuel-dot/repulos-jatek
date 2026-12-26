@@ -27,16 +27,23 @@ function report(fromCode, toCode) {
     minVs = Math.min(minVs, plan.vs[i]);
   }
   // földetérés: az első sor, ahol a fázis kifutás
-  const td = plan.phase.findIndex((p) => p === 6);
+  const td = plan.touchdownIndex;
   const T = plan.arr;
   const e = toENU(T.landingLat, T.landingLon, plan.lat[td], plan.lon[td]);
   const rx = Math.sin((T.headingDeg * Math.PI) / 180), ry = Math.cos((T.headingDeg * Math.PI) / 180);
   const u = e.e * rx + e.n * ry, cross = -e.e * ry + e.n * rx;
   console.log(`Földetérés: ${u.toFixed(0)} m a küszöb után, oldaleltérés ${cross.toFixed(1)} m, sebesség ${kt(plan.v[td])} kt, süllyedés ${plan.vs[td].toFixed(2)} m/s`);
+  // a kifutóról való lekanyarodás helye (az első gurulás-pont) és a megállás
+  const ti = plan.phase.findIndex((p) => p === 9);
+  const e3 = toENU(T.landingLat, T.landingLon, plan.lat[ti], plan.lon[ti]);
+  console.log(`Lekanyarodás a kifutóról: ${(e3.e * rx + e3.n * ry).toFixed(0)} m a küszöb után (kifutó hossza ${T.runwayLengthM - T.displacedM} m), ${(ti / 60).toFixed(1)}. perc`);
   const last = plan.n - 1;
   const e2 = toENU(T.landingLat, T.landingLon, plan.lat[last], plan.lon[last]);
-  const u2 = e2.e * rx + e2.n * ry;
-  console.log(`Megállás: ${u2.toFixed(0)} m a küszöb után (kifutó hossza ${T.runwayLengthM - T.displacedM} m)`);
+  const u2 = e2.e * rx + e2.n * ry, c2 = -e2.e * ry + e2.n * rx;
+  console.log(`Kapu (megállás): ${u2.toFixed(0)} m hosszirányban, ${c2.toFixed(0)} m oldalra a kifutótól`);
+  const eo = toENU(plan.dep.lat, plan.dep.lon, plan.lat[plan.rollIndex], plan.lon[plan.rollIndex]);
+  const dRxx = Math.sin(plan.dep.headingDeg * Math.PI / 180), dRyy = Math.cos(plan.dep.headingDeg * Math.PI / 180);
+  console.log(`Felállás a kifutón: ${(eo.e * dRxx + eo.n * dRyy).toFixed(0)} m a küszöb után, oldaleltérés ${(eo.e * dRyy - eo.n * dRxx).toFixed(1)} m, irányeltérés ${(((plan.hdg[plan.rollIndex] - plan.dep.headingDeg + 540) % 360) - 180).toFixed(1)}°`);
   console.log(`Max magasság ${maxH.toFixed(0)} m, max dőlés ${maxBank.toFixed(1)}°, függőleges seb. ${minVs.toFixed(1)} … ${maxVs.toFixed(1)} m/s`);
   // ugrások keresése (hirtelen változás két minta között)
   let worst = 0, worstAt = 0;
@@ -76,7 +83,7 @@ function nanCheck(withSamples) {
     sampleAt(plan, t, st);
     const alt = st.h + (1 - st.w) * dg.at(st.uDep) + st.w * ag.at(st.uArr);
     if (!Number.isFinite(alt)) bad++;
-    if (st.phase === 1 || st.phase === 6) minAlt = Math.min(minAlt, alt - ((1 - st.w) * dg.at(st.uDep) + st.w * ag.at(st.uArr)));
+    if (st.phase <= 3 || st.phase >= 8) minAlt = Math.min(minAlt, alt - ((1 - st.w) * dg.at(st.uDep) + st.w * ag.at(st.uArr)));
   }
   console.log(`\n=== Magasság-ellenőrzés (${withSamples ? 'mért talajjal' : 'tartalék talajjal'}) ===`);
   console.log(`  Elfogadva: ${accepted.join(', ') || '-'} | NaN értékek: ${bad} | legkisebb gépmagasság a talaj felett gurulás közben: ${minAlt.toFixed(2)} m`);

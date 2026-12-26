@@ -3,7 +3,7 @@
 // A belső a géphez képest mozdulatlan (a kamera is a géphez van rögzítve), ezért nem kell minden képkockán újrarajzolni:
 // csak váltáskor, átméretezéskor és (a pilótafülkében) a műszerek frissítésekor, másodpercenként ~8-szor.
 import * as THREE from 'three';
-import { canvasTex } from '../terminal/textures.js';
+import { buildCabinInterior, seatEye } from './cabin.js';
 
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.05, ...o });
 
@@ -223,84 +223,15 @@ function buildCockpit(routeText) {
 }
 
 // ------------------------------------------------------------------ utastér (ablak melletti ülés)
-function roundedRect(shape, x, y, w, h, r) {
-  shape.moveTo(x - w / 2 + r, y - h / 2);
-  shape.lineTo(x + w / 2 - r, y - h / 2);
-  shape.quadraticCurveTo(x + w / 2, y - h / 2, x + w / 2, y - h / 2 + r);
-  shape.lineTo(x + w / 2, y + h / 2 - r);
-  shape.quadraticCurveTo(x + w / 2, y + h / 2, x + w / 2 - r, y + h / 2);
-  shape.lineTo(x - w / 2 + r, y + h / 2);
-  shape.quadraticCurveTo(x - w / 2, y + h / 2, x - w / 2, y + h / 2 - r);
-  shape.lineTo(x - w / 2, y - h / 2 + r);
-  shape.quadraticCurveTo(x - w / 2, y - h / 2, x - w / 2 + r, y - h / 2);
-}
-
-function buildCabin() {
+/** Az utastér az ülésből nézve: a szem az origóban van, az ablakok átlátszóak (azon át látszik a Cesium). */
+function buildSeatView(seat) {
   const scene = new THREE.Scene();
   addLights(scene, true);
-  const D = 0.5; // az ablak távolsága a szemtől
-  const wallT = canvasTex(256, 256, (g, w, h) => {
-    const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#e2dccf');
-    grad.addColorStop(1, '#bdb6a8');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2500; i++) {
-      g.fillStyle = `rgba(0,0,0,${Math.random() * 0.05})`;
-      g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
-    }
-  }, { repeat: false });
-  const wallM = mat(0xffffff, { map: wallT, roughness: 0.9 });
-  // fal ablak-lyukkal
-  const WW = 0.31, WH = 0.4, WY = 0.02;
-  const shape = new THREE.Shape();
-  shape.moveTo(-1.6, -1.2); shape.lineTo(1.6, -1.2); shape.lineTo(1.6, 1.2); shape.lineTo(-1.6, 1.2); shape.closePath();
-  const hole = new THREE.Path();
-  roundedRect(hole, 0, WY, WW, WH, 0.11);
-  shape.holes.push(hole);
-  const wallG = new THREE.ShapeGeometry(shape, 24);
-  const uv = wallG.attributes.uv;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, (wallG.attributes.position.getX(i) + 1.6) / 3.2, (wallG.attributes.position.getY(i) + 1.2) / 2.4);
-  const wall = new THREE.Mesh(wallG, wallM);
-  wall.position.z = -D;
-  scene.add(wall);
-  // ablakkeret (mélység): a lyuk köré benyúló keret
-  const ringOuter = new THREE.Shape();
-  roundedRect(ringOuter, 0, WY, WW + 0.06, WH + 0.06, 0.13);
-  const ringHole = new THREE.Path();
-  roundedRect(ringHole, 0, WY, WW - 0.02, WH - 0.02, 0.1);
-  ringOuter.holes.push(ringHole);
-  const frame = new THREE.Mesh(new THREE.ExtrudeGeometry(ringOuter, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2, curveSegments: 20 }), mat(0xcfc8ba, { roughness: 0.7 }));
-  frame.position.z = -D - 0.04;
-  scene.add(frame);
-  // külső (poliakril) kerete, sötét
-  const ring2 = new THREE.Shape();
-  roundedRect(ring2, 0, WY, WW - 0.02, WH - 0.02, 0.1);
-  const ring2h = new THREE.Path();
-  roundedRect(ring2h, 0, WY, WW - 0.05, WH - 0.05, 0.085);
-  ring2.holes.push(ring2h);
-  const inner = new THREE.Mesh(new THREE.ShapeGeometry(ring2, 24), mat(0x2b2d30, { roughness: 0.6 }));
-  inner.position.z = -D - 0.075;
-  scene.add(inner);
-  // ablakroló: felülről félig lehúzva nincs, csak a felső széle (kis csík)
-  const shade = new THREE.Mesh(new THREE.PlaneGeometry(WW - 0.02, 0.05), mat(0xf1ece0, { roughness: 0.95 }));
-  shade.position.set(0, WY + WH / 2 - 0.045, -D - 0.045);
-  scene.add(shade);
-  // előttünk lévő ülés háttámlája (jobb oldalon, a repülés iránya felé)
-  const seatM = mat(0x2d4a6b, { roughness: 0.95 });
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.75, 0.2), seatM);
-  seat.position.set(0.42, -0.1, -0.36);
-  seat.rotation.y = -0.35;
-  scene.add(seat);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, 0.14), mat(0x3a5a80, { roughness: 0.95 }));
-  head.position.set(0.41, 0.34, -0.37);
-  head.rotation.y = -0.35;
-  scene.add(head);
-  // könyöklő / alsó fal-perem
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 0.22), mat(0x8c8579, { roughness: 0.8 }));
-  arm.position.set(0, -0.255, -0.4);
-  scene.add(arm);
-  return { scene, dispose: () => scene.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); }) };
+  const cab = buildCabinInterior({ seed: 9, mySeat: seat });
+  const eye = seatEye(seat.row, seat.letter);
+  cab.group.position.set(-eye.x, -eye.y, -eye.z);
+  scene.add(cab.group);
+  return { scene, dispose: () => cab.dispose() };
 }
 
 // ------------------------------------------------------------------ a réteg
@@ -314,7 +245,9 @@ export class InteriorOverlay {
     this.renderer.setPixelRatio(pixelRatio);
     this.camera = new THREE.PerspectiveCamera(75, 1, 0.02, 20);
     this.cockpit = buildCockpit(routeText);
-    this.cabin = buildCabin();
+    this.cabin = buildSeatView({ row: 12, letter: 'A' });
+    this.look = { yaw: 0, pitch: 0 };
+    this.dirty = true;
     this.mode = 1;
     this.hfov = 75;
     this._t = 0;
@@ -332,6 +265,14 @@ export class InteriorOverlay {
     }
   }
 
+  /** Szabad körbenézés az ülésből: yaw (rad, + = balra), pitch (rad, + = fel). */
+  setLook(yaw, pitch) {
+    if (yaw === this.look.yaw && pitch === this.look.pitch) return;
+    this.look.yaw = yaw;
+    this.look.pitch = pitch;
+    this.dirty = true;
+  }
+
   setPixelRatio(r) {
     this.renderer.setPixelRatio(r);
     this.resize();
@@ -346,11 +287,16 @@ export class InteriorOverlay {
     const vf = a >= 1 ? 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(this.hfov) / 2) / a) : THREE.MathUtils.degToRad(this.hfov);
     this.camera.fov = THREE.MathUtils.radToDeg(vf);
     this.camera.updateProjectionMatrix();
+    this.dirty = true;
     if (this.mode !== 1) this.render({});
   }
 
   /** A pilótafülke műszereit ~8 Hz-cel frissíti, a többi nézetben nem rajzol. */
   tick(dt, live) {
+    if (this.mode === 3) {
+      if (this.dirty) this.render(live);
+      return;
+    }
     if (this.mode !== 2) return;
     this._t += dt;
     if (this._t < 0.125) return;
@@ -362,6 +308,13 @@ export class InteriorOverlay {
   render(live) {
     if (this.mode === 1) return;
     const scene = this.mode === 2 ? this.cockpit.scene : this.cabin.scene;
+    if (this.mode === 3) {
+      this.camera.rotation.set(this.look.pitch, this.look.yaw, 0, 'YXZ');
+      this.camera.position.set(0, 0, 0);
+      this.dirty = false;
+    } else {
+      this.camera.rotation.set(0, 0, 0);
+    }
     this.renderer.render(scene, this.camera);
   }
 
