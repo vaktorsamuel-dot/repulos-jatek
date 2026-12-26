@@ -27,3 +27,6 @@ Csak név, kód és közelítő szín az `src/data/airlines.json`-ban, logó né
 
 ## 4. lépés, 2. adag: reptér-adatok
 - Athén (LGAV), Isztambul (LTFM), Dubaj (OMDB), Abu-Dzabi (OMAA), Sanghaj (ZSPD): az OurAirports nyílt adataiból (közkincs), ugyanúgy, mint az 1. adagnál.
+
+## 4. lépés, 3. adag: reptér-adatok
+- Szingapúr (WSSS), Tokió (RJTT), Sydney (YSSY), New York JFK (KJFK), Los Angeles (KLAX): OurAirports nyílt adat (közkincs).

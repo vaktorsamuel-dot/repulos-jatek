@@ -4,12 +4,12 @@ const $ = (id) => document.getElementById(id);
 const LISTS = {
   terminal: [
     ['W A S D / nyilak', 'mozgás'], ['Egér', 'nézelődés (előbb kattints a játékba)'], ['Shift', 'gyorsabb mozgás'], ['Szóköz', 'ugrás'],
-    ['E', 'használat: pult, kapu, ajtó, ülés'], ['Esc', 'az egér elengedése'], ['G', 'grafika: alacsony / közepes / magas'], ['M', 'hang ki / be'], ['F', 'FPS-kijelző'], ['H', 'ez a panel'],
+    ['E', 'használat: pult, kapu, ajtó, ülés'], ['Esc', 'az egér elengedése'], ['G', 'grafika: alacsony / közepes / magas'], ['M', 'hang ki / be'], ['F', 'FPS-kijelző'], ['J', 'ugrás a szintek között'], ['H', 'ez a panel'],
   ],
   flight: [
     ['1 / 2 / 3', 'nézet: külső / pilótafülke / ülés'], ['Egérhúzás vagy nyilak', 'körbenézés az ülésből (3)'], ['Egérhúzás, görgő', 'külső nézet forgatása, közelítés (1)'],
     ['T', 'időgyorsítás'], ['L', 'ugrás a leszállásig'], ['Szóköz', 'szünet'], ['R', 'újraindítás a kaputól'], ['E', 'kiszállás (megérkezés után)'],
-    ['G', 'grafika'], ['M', 'hang ki / be'], ['F', 'FPS-kijelző'], ['H', 'ez a panel'],
+    ['G', 'grafika'], ['M', 'hang ki / be'], ['F', 'FPS-kijelző'], ['J', 'ugrás a szintek között'], ['H', 'ez a panel'],
   ],
 };
 

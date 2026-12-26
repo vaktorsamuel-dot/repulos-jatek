@@ -17,6 +17,7 @@ import { CameraRig, VIEW_NAMES, VIEW_FOV } from './flight/cameras.js';
 import { GRAPHICS, GRAPHICS_ORDER, TARGET_FPS, applyGraphics, loadGraphicsLevel } from './perf.js';
 import { Hud } from './ui/hud.js';
 import { Terminal, startPos, PIER, FRONT } from './terminal/terminal.js';
+import { STAGES } from './ui/menu.js';
 import { buildFlights } from './data/flights.js';
 import { Player } from './terminal/player.js';
 import { InteriorOverlay } from './interior/interior.js';
@@ -96,7 +97,7 @@ async function bootstrap() {
   };
   initControls();
   await showStart();
-  const sel = await showMenu({ airports, airlines: airlineData, aircraft: aircraftData, soundOn: sound.enabled, defaults });
+  const sel = q.get('autostart') ? { ...defaults, graphics: loadGraphicsLevel(), sound: sound.enabled } : await showMenu({ airports, airlines: airlineData, aircraft: aircraftData, soundOn: sound.enabled, defaults });
   depCode = sel.from;
   arrCode = sel.to;
   airlineId = sel.airline;
@@ -144,6 +145,7 @@ async function main() {
     flight?.overlay.resize();
   });
   requestAnimationFrame(loop);
+  initJump();
   if (startStage !== 'terminal') await applyStage(startStage);
 }
 
@@ -156,8 +158,8 @@ function teleport(x, z, yaw) {
 }
 
 async function applyStage(stage) {
-  const s = terminal.state;
-  const G = terminal.gate;
+  const s = terminal?.state;
+  const G = terminal?.gate;
   const unlock = (security, gate) => {
     s.pass = true;
     if (security) terminal.openSecurity();
@@ -174,16 +176,18 @@ async function applyStage(stage) {
     unlock(true, true);
     teleport(G.gx - 5, PIER.z1 - 2.5, Math.PI);
   } else if (stage === 'seat' || stage === 'cruise' || stage === 'final' || stage === 'arrival' || stage === 'exit') {
-    unlock(true, true);
-    s.seated = true;
-    await board();
-    if (mode !== 'flight') return;
+    if (mode === 'terminal' && terminal.mode === 'departure') {
+      unlock(true, true);
+      s.seated = true;
+      await board();
+    }
+    if (mode !== 'flight' && !(stage === 'exit' && terminal?.mode === 'arrival')) return;
     if (stage === 'cruise') {
       const i = plan.phase.findIndex((p) => p === PHASE.CRUISE);
       if (i > 0) simT = i * plan.dt;
     } else if (stage === 'final') {
       await jumpToLanding();
-    } else if (stage === 'arrival' || stage === 'exit') {
+    } else if ((stage === 'arrival' || stage === 'exit') && mode === 'flight') {
       busy = true;
       hud.overlay('Leszállás előkészítése…\nA célreptér tájának betöltése.');
       try { await ensureArrivalGround(); } finally { busy = false; hud.overlay(''); }
@@ -197,7 +201,76 @@ async function applyStage(stage) {
       }
     }
   }
+  if (stage === 'exit' && terminal?.mode === 'arrival' && !terminal.state.passport) {
+    terminal.openPassport();
+    teleport(0, FRONT - 8, Math.PI);
+  }
   updateGoal();
+}
+
+// ====================================================================== ugrás a szintek között (játék közben)
+/** Melyik szinten van a játékos most (a STAGES sorrendje szerint). */
+function currentStage() {
+  if (mode === 'terminal' && terminal) {
+    const s = terminal.state;
+    if (terminal.mode === 'arrival') return s.passport ? 8 : 7;
+    return !s.pass ? 0 : !s.security ? 1 : !s.gateOpen ? 2 : 3;
+  }
+  if (mode === 'flight' && plan) {
+    if (st.phase === PHASE.CRUISE || st.phase === PHASE.DESCENT) return st.phase === PHASE.CRUISE ? 5 : 6;
+    if (st.phase === PHASE.FINAL) return 6;
+    return 4;
+  }
+  return 0;
+}
+
+function toggleJump(force) {
+  const p = $('jump-panel');
+  const open = force ?? !p.classList.contains('open');
+  if (open) {
+    player?.unlock();
+    const cur = currentStage();
+    const list = $('jump-list');
+    list.innerHTML = '';
+    STAGES.forEach(([id, label], i) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      if (i === cur) b.classList.add('cur');
+      b.onclick = () => jumpStage(id, i, cur);
+      list.appendChild(b);
+    });
+    const note = document.createElement('div');
+    note.id = 'jump-note';
+    note.textContent = 'Előre ugrás azonnal megy. Visszafelé ugráskor újraindul a játék a kiválasztott szinttől.';
+    list.appendChild(note);
+  }
+  p.classList.toggle('open', open);
+}
+
+async function jumpStage(id, idx, cur) {
+  if (busy || mode === 'boarding' || mode === 'arriving') return;
+  toggleJump(false);
+  const forwardOK = idx > cur && (
+    (mode === 'terminal' && terminal.mode === 'departure') ||
+    (mode === 'flight' && idx >= 5) ||
+    (mode === 'terminal' && terminal.mode === 'arrival' && idx === 8)
+  );
+  if (forwardOK) return void (await applyStage(id));
+  if (idx === cur) return;
+  const u = new URL(location.href);
+  u.search = '';
+  u.searchParams.set('autostart', '1');
+  u.searchParams.set('from', depCode);
+  u.searchParams.set('to', arrCode);
+  u.searchParams.set('airline', airlineId);
+  u.searchParams.set('aircraft', aircraftId);
+  u.searchParams.set('stage', id);
+  location.href = u.toString();
+}
+
+function initJump() {
+  $('jump-btn').onclick = () => toggleJump();
+  $('jump-close').onclick = () => toggleJump(false);
 }
 
 // ====================================================================== terminál
@@ -587,6 +660,10 @@ function onKey(e) {
   }
   if (k === 'h') {
     toggleControls();
+    return;
+  }
+  if (k === 'j' && mode !== 'boarding' && mode !== 'arriving') {
+    toggleJump();
     return;
   }
   if (k === 'm') {

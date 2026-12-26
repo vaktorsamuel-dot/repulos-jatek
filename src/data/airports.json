@@ -863,5 +863,425 @@
         ]
       }
     ]
+  },
+  "WSSS": {
+    "icao": "WSSS",
+    "iata": "SIN",
+    "name": "Szingapúr Changi repülőtér",
+    "city": "Szingapúr",
+    "lat": 1.35019,
+    "lon": 103.994003,
+    "elevationFt": 22,
+    "geoidM": 7,
+    "runways": [
+      {
+        "id": "02C/20C",
+        "lengthM": 4000,
+        "ends": [
+          {
+            "ident": "02C",
+            "lat": 1.3288,
+            "lon": 103.985001,
+            "headingDeg": 23,
+            "displacedM": 0
+          },
+          {
+            "ident": "20C",
+            "lat": 1.36213,
+            "lon": 103.999001,
+            "headingDeg": 203,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "02L/20R",
+        "lengthM": 4000,
+        "ends": [
+          {
+            "ident": "02L",
+            "lat": 1.34897,
+            "lon": 103.977997,
+            "headingDeg": 23,
+            "displacedM": 0
+          },
+          {
+            "ident": "20R",
+            "lat": 1.38241,
+            "lon": 103.991997,
+            "headingDeg": 203,
+            "displacedM": 740
+          }
+        ]
+      },
+      {
+        "id": "02R/20L",
+        "lengthM": 4000,
+        "ends": [
+          {
+            "ident": "02R",
+            "lat": 1.32239,
+            "lon": 104.0,
+            "headingDeg": 23,
+            "displacedM": 0
+          },
+          {
+            "ident": "20L",
+            "lat": 1.35568,
+            "lon": 104.014,
+            "headingDeg": 203,
+            "displacedM": 0
+          }
+        ]
+      }
+    ]
+  },
+  "RJTT": {
+    "icao": "RJTT",
+    "iata": "HND",
+    "name": "Tokió Haneda repülőtér",
+    "city": "Tokió",
+    "lat": 35.549678,
+    "lon": 139.786958,
+    "elevationFt": 35,
+    "geoidM": 37,
+    "runways": [
+      {
+        "id": "04/22",
+        "lengthM": 2500,
+        "ends": [
+          {
+            "ident": "04",
+            "lat": 35.549015,
+            "lon": 139.761274,
+            "headingDeg": 35,
+            "displacedM": 0
+          },
+          {
+            "ident": "22",
+            "lat": 35.567459,
+            "lon": 139.777114,
+            "headingDeg": 215,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "05/23",
+        "lengthM": 2500,
+        "ends": [
+          {
+            "ident": "05",
+            "lat": 35.524003,
+            "lon": 139.803464,
+            "headingDeg": 43,
+            "displacedM": 0
+          },
+          {
+            "ident": "23",
+            "lat": 35.540598,
+            "lon": 139.822125,
+            "headingDeg": 223,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "16L/34R",
+        "lengthM": 3360,
+        "ends": [
+          {
+            "ident": "16L",
+            "lat": 35.565897,
+            "lon": 139.786553,
+            "headingDeg": 150,
+            "displacedM": 390
+          },
+          {
+            "ident": "34R",
+            "lat": 35.539694,
+            "lon": 139.805136,
+            "headingDeg": 330,
+            "displacedM": 360
+          }
+        ]
+      },
+      {
+        "id": "16R/34L",
+        "lengthM": 3000,
+        "ends": [
+          {
+            "ident": "16R",
+            "lat": 35.559986,
+            "lon": 139.769067,
+            "headingDeg": 150,
+            "displacedM": 481
+          },
+          {
+            "ident": "34L",
+            "lat": 35.5366,
+            "lon": 139.785669,
+            "headingDeg": 330,
+            "displacedM": 0
+          }
+        ]
+      }
+    ]
+  },
+  "YSSY": {
+    "icao": "YSSY",
+    "iata": "SYD",
+    "name": "Sydney Kingsford Smith repülőtér",
+    "city": "Sydney",
+    "lat": -33.946098,
+    "lon": 151.177002,
+    "elevationFt": 21,
+    "geoidM": 20,
+    "runways": [
+      {
+        "id": "07/25",
+        "lengthM": 2530,
+        "ends": [
+          {
+            "ident": "07",
+            "lat": -33.943747,
+            "lon": 151.163596,
+            "headingDeg": 74,
+            "displacedM": 0
+          },
+          {
+            "ident": "25",
+            "lat": -33.9375,
+            "lon": 151.190002,
+            "headingDeg": 254,
+            "displacedM": 99
+          }
+        ]
+      },
+      {
+        "id": "16L/34R",
+        "lengthM": 2438,
+        "ends": [
+          {
+            "ident": "16L",
+            "lat": -33.949601,
+            "lon": 151.188322,
+            "headingDeg": 168,
+            "displacedM": 231
+          },
+          {
+            "ident": "34R",
+            "lat": -33.9711,
+            "lon": 151.194,
+            "headingDeg": 348,
+            "displacedM": 38
+          }
+        ]
+      },
+      {
+        "id": "16R/34L",
+        "lengthM": 3962,
+        "ends": [
+          {
+            "ident": "16R",
+            "lat": -33.929343,
+            "lon": 151.17159,
+            "headingDeg": 168,
+            "displacedM": 85
+          },
+          {
+            "ident": "34L",
+            "lat": -33.964267,
+            "lon": 151.180646,
+            "headingDeg": 348,
+            "displacedM": 0
+          }
+        ]
+      }
+    ]
+  },
+  "KJFK": {
+    "icao": "KJFK",
+    "iata": "JFK",
+    "name": "New York John F. Kennedy repülőtér",
+    "city": "New York",
+    "lat": 40.639447,
+    "lon": -73.779317,
+    "elevationFt": 13,
+    "geoidM": -33,
+    "runways": [
+      {
+        "id": "04L/22R",
+        "lengthM": 3682,
+        "ends": [
+          {
+            "ident": "04L",
+            "lat": 40.622002,
+            "lon": -73.785599,
+            "headingDeg": 31,
+            "displacedM": 141
+          },
+          {
+            "ident": "22R",
+            "lat": 40.650509,
+            "lon": -73.763322,
+            "headingDeg": 211,
+            "displacedM": 1044
+          }
+        ]
+      },
+      {
+        "id": "04R/22L",
+        "lengthM": 2560,
+        "ends": [
+          {
+            "ident": "04R",
+            "lat": 40.625401,
+            "lon": -73.770302,
+            "headingDeg": 31,
+            "displacedM": 0
+          },
+          {
+            "ident": "22L",
+            "lat": 40.645199,
+            "lon": -73.754898,
+            "headingDeg": 211,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "13L/31R",
+        "lengthM": 3048,
+        "ends": [
+          {
+            "ident": "13L",
+            "lat": 40.657799,
+            "lon": -73.790199,
+            "headingDeg": 121,
+            "displacedM": 276
+          },
+          {
+            "ident": "31R",
+            "lat": 40.6437,
+            "lon": -73.7593,
+            "headingDeg": 301,
+            "displacedM": 314
+          }
+        ]
+      },
+      {
+        "id": "13R/31L",
+        "lengthM": 4423,
+        "ends": [
+          {
+            "ident": "13R",
+            "lat": 40.648399,
+            "lon": -73.816704,
+            "headingDeg": 121,
+            "displacedM": 623
+          },
+          {
+            "ident": "31L",
+            "lat": 40.627899,
+            "lon": -73.771599,
+            "headingDeg": 301,
+            "displacedM": 995
+          }
+        ]
+      }
+    ]
+  },
+  "KLAX": {
+    "icao": "KLAX",
+    "iata": "LAX",
+    "name": "Los Angeles nemzetközi repülőtér",
+    "city": "Los Angeles",
+    "lat": 33.942501,
+    "lon": -118.407997,
+    "elevationFt": 125,
+    "geoidM": -37,
+    "runways": [
+      {
+        "id": "6L/24R",
+        "lengthM": 2721,
+        "ends": [
+          {
+            "ident": "6L",
+            "lat": 33.949119,
+            "lon": -118.431187,
+            "headingDeg": 83,
+            "displacedM": 0
+          },
+          {
+            "ident": "24R",
+            "lat": 33.952112,
+            "lon": -118.401954,
+            "headingDeg": 263,
+            "displacedM": 0
+          }
+        ]
+      },
+      {
+        "id": "6R/24L",
+        "lengthM": 3310,
+        "ends": [
+          {
+            "ident": "6R",
+            "lat": 33.94682,
+            "lon": -118.434693,
+            "headingDeg": 83,
+            "displacedM": 162
+          },
+          {
+            "ident": "24L",
+            "lat": 33.95047,
+            "lon": -118.399063,
+            "headingDeg": 263,
+            "displacedM": 244
+          }
+        ]
+      },
+      {
+        "id": "7L/25R",
+        "lengthM": 3930,
+        "ends": [
+          {
+            "ident": "7L",
+            "lat": 33.935556,
+            "lon": -118.422089,
+            "headingDeg": 83,
+            "displacedM": 253
+          },
+          {
+            "ident": "25R",
+            "lat": 33.939881,
+            "lon": -118.379794,
+            "headingDeg": 263,
+            "displacedM": 290
+          }
+        ]
+      },
+      {
+        "id": "7R/25L",
+        "lengthM": 3382,
+        "ends": [
+          {
+            "ident": "7R",
+            "lat": 33.933659,
+            "lon": -118.419074,
+            "headingDeg": 83,
+            "displacedM": 0
+          },
+          {
+            "ident": "25L",
+            "lat": 33.937371,
+            "lon": -118.3827,
+            "headingDeg": 263,
+            "displacedM": 0
+          }
+        ]
+      }
+    ]
   }
 }
