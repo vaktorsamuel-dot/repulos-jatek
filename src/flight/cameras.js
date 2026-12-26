@@ -13,16 +13,21 @@ export const VIEW_NAMES = { 1: 'külső', 2: 'pilótafülke', 3: 'ülés (szabad
 // vízszintes látószög (fok) nézetenként; a belső (Three) réteg ugyanezt használja
 export const VIEW_FOV = { 1: 60, 2: 80, 3: 70 };
 
+// az ülés oldalirányú helye (az utastér x-e: jobbra +; a gép keretében y balra +, ezért negálva)
+const SEAT_X = { A: -1.57, B: -1.11, C: -0.65, D: 0.65, E: 1.11, F: 1.57 };
+
 export class CameraRig {
-  constructor(viewer, cfg) {
+  constructor(viewer, cfg, seat = { row: 12, letter: 'A' }) {
     this.viewer = viewer;
     this.cfg = cfg;
+    this.seat = seat;
+    this.side = 'ABC'.includes(seat.letter) ? 1 : -1; // +1: bal oldal (az ablak balra van), −1: jobb
     this.mode = 1;
     this.orbitYaw = 0;
     this.orbitPitch = 0.22;
     this.zoom = 3.0; // a gép hosszának többszöröse
     // az ülésből való körbenézés: yaw (+ = balra), pitch (+ = fel); kezdetben az ablak felé
-    this.look = { yaw: CMath.toRadians(cfg.windowEye.yawDeg), pitch: CMath.toRadians(cfg.windowEye.pitchDeg) };
+    this.look = { yaw: this.side * CMath.toRadians(cfg.windowEye.yawDeg), pitch: CMath.toRadians(cfg.windowEye.pitchDeg) };
     this.modelVisible = true;
     this._bind();
   }
@@ -94,10 +99,12 @@ export class CameraRig {
     } else {
       // ülés: ha balra (az ablak felé) nézünk, a kamera az ablaknál van (látszik a szárny és a gép), különben a törzsön belül
       const { yaw, pitch } = this.look;
-      const leftSide = yaw > CMath.toRadians(20);
+      const leftSide = this.side * yaw > CMath.toRadians(20); // az ülés oldali ablak felé nézünk
       this.modelVisible = leftSide;
       const w = this.cfg.windowEye;
-      const seat = leftSide ? w : { x: w.x, y: 1.57, z: w.z };
+      const sx = w.x - (this.seat.row - 12) * 0.79; // sorok közötti távolság (az utastér 12. sora a mérési alap)
+      const inner = -SEAT_X[this.seat.letter];
+      const seat = leftSide ? { x: sx, y: this.side * w.y, z: w.z } : { x: sx, y: inner, z: w.z };
       Cartesian3.fromElements(seat.x, seat.y, seat.z, _t);
       Matrix4.multiplyByPoint(frame, _t, _p);
       const cp = Math.cos(pitch), sp = Math.sin(pitch);

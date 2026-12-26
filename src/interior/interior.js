@@ -236,7 +236,7 @@ function buildSeatView(seat, airline) {
 
 // ------------------------------------------------------------------ a réteg
 export class InteriorOverlay {
-  constructor(parent, { routeText = '', pixelRatio = 1, airline = null } = {}) {
+  constructor(parent, { routeText = '', pixelRatio = 1, airline = null, seat = { row: 12, letter: 'A' } } = {}) {
     this.canvas = document.createElement('canvas');
     this.canvas.id = 'interior';
     parent.appendChild(this.canvas);
@@ -245,7 +245,7 @@ export class InteriorOverlay {
     this.renderer.setPixelRatio(pixelRatio);
     this.camera = new THREE.PerspectiveCamera(75, 1, 0.02, 20);
     this.cockpit = buildCockpit(routeText);
-    this.cabin = buildSeatView({ row: 12, letter: 'A' }, airline);
+    this.cabin = buildSeatView(seat, airline);
     this.look = { yaw: 0, pitch: 0 };
     this.dirty = true;
     this.mode = 1;

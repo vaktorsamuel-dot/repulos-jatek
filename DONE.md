@@ -78,6 +78,13 @@ Repó: https://github.com/vaktorsamuel-dot/repulos-jatek
 - Tömörítés: bútor-textúrák 512 px, terminál-textúrák újratömörítve: a közzétett fájlok 19,3 MB-ról 9,8 MB-ra csökkentek. A GitHub Pages a szövegfájlokat (js, gltf) magától tömöríti.
 - Késleltetett betöltés: a Rocketbox figurák 1,2 mp, a bútorok 2,5 mp után töltődnek, hogy a terminál előbb megjelenjen.
 
+## Menü-bővítések (ellenőrzésre vár)
+- Az elavult „A380 és a Boeing 777 később jön” szöveg a menü aljáról törölve.
+- **Útvonaltérkép:** repülés közben az **N** billentyű nyitja/zárja (Esc is zár). Teljes képernyő, Mercator-vetület, rács, az út (a megtett rész teli, a hátralévő szaggatott), a gép helye iránnyal, hátralévő táv és idő, magasság és sebesség. Az Irányítás panelben szerepel. Partvonalak nincsenek (ahhoz külön, jóváhagyott letöltés kellene: Natural Earth, közkincs).
+- **Utasnapló:** a menüben az „Utasnapló” gomb. Befejezett utak, összes km, meglátogatott repterek, repterenként egy pecsét. A böngészőben (localStorage) mentődik. Csak az érkezésig végigrepült út számít a km-be és a pecsétekbe. Ha ugrást használtál (L, J a levegőben, vagy a levegőből kezdett szint), az út külön listában szerepel „ugrással” jelzéssel, és nem számít bele. A „Napló törlése” gomb a panel alján van.
+- **Név és ülés:** a menüben megadható a neved és az ülés (A–F betű, 1–30. sor). A név és az ülés a beszállókártyán látszik, a célképernyőn az ülés a tényleges hely: a megadott soron lehet leülni, és a repülés közben abból a pozícióból nézel körül (jobb oldali ülésnél a jobb ablak, a középső és a folyosói ülésnél a törzs belsejéből, az ablak felé nézve a külső nézet).
+- Az „Ugrás” (J) a visszafelé ugráskor megtartja a nevet és az ülést.
+
 ## HÁTRA
 
 1. **A belső próbarésze** (2. lépés, jóváhagyásra vár): csak a check-in csarnok és 2–3 Rocketbox figura a Rocketbox saját animációival; a teljes terminálra csak jóváhagyásoddal terjesztem ki. A teljes terv:

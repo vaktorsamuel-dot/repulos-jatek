@@ -44,10 +44,10 @@ export function gateGeom(i) {
 }
 
 /** A játékos indulóhelye. */
-export function startPos(mode, gateIndex = 0) {
+export function startPos(mode, gateIndex = 0, seatRow = MY_ROW) {
   if (mode === 'arrival') {
     const g = gateGeom(gateIndex);
-    return { x: g.gx, z: g.doorZ + rowZ(MY_ROW), yaw: 0 };
+    return { x: g.gx, z: g.doorZ + rowZ(seatRow), yaw: 0 };
   }
   return { x: 0, z: FRONT + 22, yaw: 0 };
 }
@@ -444,11 +444,11 @@ export class Terminal {
 
     // ---- utastér (a saját kapunál álló gép belseje) és emberek
     const g = this.gate;
-    this.cabin = buildCabinInterior({ seed: 9, mySeat: { row: MY_ROW, letter: 'A' }, airline: this.o.airline });
+    this.cabin = buildCabinInterior({ seed: 9, mySeat: { row: this.o.seatRow || MY_ROW, letter: this.o.seatLetter || 'A' }, airline: this.o.airline });
     this.cabin.group.position.set(g.gx, 0, g.doorZ);
     scene.add(this.cabin.group);
     for (const c of this.cabin.colliders) this.solid(c.x0 + g.gx, c.x1 + g.gx, c.z0 + g.doorZ, c.z1 + g.doorZ);
-    const sp = aisleSpot(MY_ROW);
+    const sp = aisleSpot(this.o.seatRow || MY_ROW);
     this.interactables.push({
       id: 'seat', x: g.gx + sp.x, z: g.doorZ + sp.z, r: 1.6,
       prompt: (s) => (arrival || s.seated ? null : s.gateOpen ? `E – Leülés a ${this.o.seat} ülésre` : null),

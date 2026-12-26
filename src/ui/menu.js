@@ -17,6 +17,10 @@ export const STAGES = [
   ['exit', '9 · A célreptéren az útlevél után, a kijáratnál'],
 ];
 
+export const SEAT_LETTERS = [['A', 'A – ablak (bal)'], ['B', 'B – középső (bal)'], ['C', 'C – folyosó (bal)'], ['D', 'D – folyosó (jobb)'], ['E', 'E – középső (jobb)'], ['F', 'F – ablak (jobb)']];
+export const SEAT_KIND = { A: 'ablak, bal', B: 'középső, bal', C: 'folyosó, bal', D: 'folyosó, jobb', E: 'középső, jobb', F: 'ablak, jobb' };
+export const parseSeat = (v) => { const m = /^(\d{1,2})([A-F])$/.exec(String(v || '').toUpperCase()); return m && +m[1] >= 1 && +m[1] <= 30 ? { row: +m[1], letter: m[2] } : { row: 12, letter: 'A' }; };
+
 export function showMenu({ airports, airlines, aircraft, soundOn, defaults }) {
   return new Promise((resolve) => {
     const sel = { ...defaults, graphics: loadGraphicsLevel(), sound: soundOn };
@@ -37,6 +41,10 @@ export function showMenu({ airports, airlines, aircraft, soundOn, defaults }) {
     fill($('m-airline'), Object.entries(airlines).filter(([k]) => !k.startsWith('_')).map(([k, a]) => [k, `${a.name} (${a.code})`]), sel.airline);
     fill($('m-aircraft'), Object.entries(aircraft).filter(([k]) => !k.startsWith('_')).map(([id, a]) => [id, a.name]), sel.aircraft);
     fill($('m-stage'), STAGES, sel.stage || 'terminal');
+    const seat0 = parseSeat(sel.seat);
+    fill($('m-seat-letter'), SEAT_LETTERS, seat0.letter);
+    fill($('m-seat-row'), Array.from({ length: 30 }, (_, i) => [String(i + 1), `${i + 1}. sor`]), String(seat0.row));
+    $('m-name').value = sel.name || '';
 
     const gb = $('m-graphics');
     gb.innerHTML = '';
@@ -59,6 +67,8 @@ export function showMenu({ airports, airlines, aircraft, soundOn, defaults }) {
       sel.airline = $('m-airline').value;
       sel.stage = $('m-stage').value;
       sel.aircraft = $('m-aircraft').value;
+      sel.seat = `${$('m-seat-row').value}${$('m-seat-letter').value}`;
+      sel.name = $('m-name').value.trim().slice(0, 24);
       const same = sel.from === sel.to;
       $('m-start').disabled = same;
       if (same) {
@@ -74,14 +84,16 @@ export function showMenu({ airports, airlines, aircraft, soundOn, defaults }) {
         $('m-info').textContent = '';
       }
     };
-    for (const id of ['m-from', 'm-to', 'm-airline', 'm-aircraft', 'm-stage']) $(id).onchange = info;
+    for (const id of ['m-from', 'm-to', 'm-airline', 'm-aircraft', 'm-stage', 'm-seat-letter', 'm-seat-row']) $(id).onchange = info;
+    $('m-name').oninput = info;
     $('m-sound').onchange = () => { sel.sound = $('m-sound').checked; };
     mark();
     info();
     $('menu').style.display = 'flex';
     $('m-start').onclick = () => {
+      info();
       localStorage.setItem('graphics', sel.graphics);
-      localStorage.setItem('menuSel', JSON.stringify({ from: sel.from, to: sel.to, airline: sel.airline, aircraft: sel.aircraft, stage: sel.stage }));
+      localStorage.setItem('menuSel', JSON.stringify({ from: sel.from, to: sel.to, airline: sel.airline, aircraft: sel.aircraft, name: sel.name, seat: sel.seat }));
       $('menu').style.display = 'none';
       resolve(sel);
     };

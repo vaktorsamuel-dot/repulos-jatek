@@ -30,12 +30,23 @@
         <label>Légitársaság<select id="m-airline"></select></label>
         <label>Repülőgép<select id="m-aircraft"></select></label>
         <label>Kezdés innen<select id="m-stage"></select></label>
+        <label>Neved (a beszállókártyára)<input id="m-name" type="text" maxlength="24" placeholder="pl. Kovács Anna" autocomplete="off" /></label>
+        <div class="m-pair">
+          <label>Ülés<select id="m-seat-letter"></select></label>
+          <label>Sor<select id="m-seat-row"></select></label>
+        </div>
         <div class="m-row"><span>Grafika</span><div id="m-graphics"></div></div>
         <div class="m-row"><span>Hang</span><label class="chk"><input type="checkbox" id="m-sound" /> be (M: ki/be játék közben)</label></div>
         <div id="m-info"></div>
         <button id="m-start">Indulás a reptérre</button>
-        <small>Térkép: Google Photorealistic 3D Tiles a Cesiumon keresztül. Az A380 és a Boeing 777 később jön.</small>
+        <button id="m-log" type="button">Utasnapló</button>
+        <small>Térkép: Google Photorealistic 3D Tiles a Cesiumon keresztül.</small>
       </div>
+    </div>
+    <div id="log-modal"><div class="log-box"><div class="ctrl-head"><b>Utasnapló</b><button id="log-close" aria-label="Bezár">×</button></div><div id="log-body"></div><button id="log-clear" type="button">Napló törlése</button></div></div>
+    <div id="route-map"><canvas id="route-canvas"></canvas>
+      <div id="route-head"><b id="route-title"></b><button id="route-close" aria-label="Bezár">×</button></div>
+      <div id="route-info"><div id="route-rem"></div><div id="route-time"></div><div id="route-bar"><div></div></div><div id="route-alt"></div><small>N – térkép bezárása</small></div>
     </div>
     <div id="three-host"></div>
     <div id="cesium"></div>
@@ -72,7 +83,7 @@
       <div id="term-click"><div>Kattints ide a bejárás indításához<br /><small>Az egér a játékba kapcsolódik. Az Esc kilép belőle.</small></div></div>
       <div id="pass-card">
         <div class="pc-head">BESZÁLLÓKÁRTYA <span id="pass-aircraft"></span></div>
-        <div class="pc-row"><span>Utas</span><b>UTAS / JÁTÉKOS</b></div>
+        <div class="pc-row"><span>Utas</span><b id="pass-name">UTAS / JÁTÉKOS</b></div>
         <div class="pc-row"><span>Járat</span><b id="pass-flight"></b></div>
         <div class="pc-row"><span>Útvonal</span><b id="pass-route"></b></div>
         <div class="pc-row"><span>Kapu</span><b id="pass-gate"></b><span>Ülés</span><b id="pass-seat"></b></div>

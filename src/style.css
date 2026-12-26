@@ -151,3 +151,32 @@ body.playing #jump-btn { display: block; }
 #jump-list button:hover { background: rgba(47,123,255,0.35); }
 #jump-list button.cur { border-color: #9fd0ff; background: rgba(47,123,255,0.4); }
 #jump-note { margin-top: 8px; font-size: 11.5px; color: #9fb4d6; }
+
+/* ---- menü: név, ülés, napló ---- */
+.menu-box { max-height: 94vh; overflow-y: auto; }
+.menu-box input[type=text] { font-size: 15px; padding: 8px; border-radius: 10px; border: 1px solid var(--line); background: rgba(20, 32, 62, 0.8); color: #fff; }
+.menu-box input[type=text]:focus { outline: 2px solid var(--blue); }
+.m-pair { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+#m-log { font-size: 15px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(20, 32, 62, 0.8); color: #cfe3ff; cursor: pointer; }
+#m-log:hover { border-color: var(--blue); }
+#log-modal { display: none; position: fixed; inset: 0; z-index: 140; align-items: center; justify-content: center; background: rgba(4, 7, 16, 0.82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; }
+.log-box { width: 760px; max-width: 94vw; max-height: 90vh; overflow-y: auto; padding: 22px 26px; background: rgba(10, 16, 32, 0.95); border: 1px solid var(--line); border-radius: 14px; }
+.log-box h3 { margin: 18px 0 8px; font-size: 15px; color: #9fd0ff; }
+.log-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+.log-stats > div { background: rgba(47, 123, 255, 0.12); border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+.log-stats b { display: block; font-size: 22px; } .log-stats span { font-size: 12px; opacity: 0.75; }
+.stamp-wall { display: flex; flex-wrap: wrap; gap: 14px; min-height: 40px; font-size: 13px; opacity: 0.95; }
+.stamp { width: 124px; padding: 9px 6px; text-align: center; border: 3px double var(--sc); border-radius: 14px; color: var(--sc); font-family: Helvetica, Arial, sans-serif; opacity: 0.95; }
+.stamp b { display: block; font-size: 26px; letter-spacing: 2px; } .stamp i { display: block; font-style: normal; font-size: 12px; font-weight: 700; } .stamp span, .stamp small { display: block; font-size: 10px; opacity: 0.85; }
+.log-list { list-style: none; margin: 0; padding: 0; font-size: 13px; } .log-list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 2px; border-bottom: 1px solid rgba(159, 208, 255, 0.12); }
+.log-list li span:last-child { opacity: 0.7; text-align: right; } .log-list.jumped { opacity: 0.8; }
+#log-clear { margin-top: 16px; font-size: 12px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: #cfe3ff; cursor: pointer; }
+/* ---- útvonaltérkép ---- */
+#route-map { display: none; position: fixed; inset: 0; z-index: 55; color: #fff; }
+#route-map canvas { position: absolute; inset: 0; }
+#route-head { position: absolute; top: 18px; left: 22px; right: 22px; display: flex; justify-content: space-between; align-items: center; font-size: 22px; text-shadow: 0 2px 8px #000; }
+#route-head button { font-size: 28px; background: transparent; border: 0; color: #fff; cursor: pointer; }
+#route-info { position: absolute; left: 22px; bottom: 22px; width: 340px; padding: 16px 18px; background: rgba(10, 16, 32, 0.78); border: 1px solid var(--line); border-radius: 14px; font-size: 16px; display: flex; flex-direction: column; gap: 8px; }
+#route-bar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+#route-bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--blue), #6aa5ff); }
+#route-alt { font-size: 13px; opacity: 0.8; } #route-info small { opacity: 0.55; }

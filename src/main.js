@@ -6,7 +6,9 @@ import airports from './data/airports.json';
 import aircraftData from './data/aircraft.json';
 import airlineData from './data/airlines.json';
 import { Sound } from './audio.js';
-import { showMenu } from './ui/menu.js';
+import { showMenu, SEAT_KIND, parseSeat } from './ui/menu.js';
+import { recordTrip, renderLog, initLogUi } from './ui/logbook.js';
+import { RouteMap } from './ui/routemap.js';
 import { showStart } from './ui/start.js';
 import { setControls, toggleControls, initControls } from './ui/controls.js';
 import { planFlight, sampleAt, PHASE } from './flight/sim.js';
@@ -27,7 +29,8 @@ const TIME_STEPS = [1, 4, 16];
 let FLIGHT_NO = 'RJ 2026';
 let GATE = 'A1';
 let flights = null;
-const SEAT = '12A';
+let SEAT = '12A', SEAT_ROW = 12, SEAT_LETTER = 'A', PLAYER_NAME = '';
+let routeMap = null, jumpedTrip = false, tripLogged = false;
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -98,8 +101,11 @@ async function bootstrap() {
     airline: pick(q.get('airline') || saved.airline, (v) => airlineData[v], 'wizz'),
     aircraft: pick(q.get('aircraft') || saved.aircraft, (v) => aircraftData[v], 'a320'),
     stage: q.get('stage') || 'terminal', // a kezdő szint nem öröklődik: frissítés után a „reptér előtt” az alap
+    name: (q.get('name') ?? saved.name ?? '').slice(0, 24),
+    seat: q.get('seat') || saved.seat || '12A',
   };
   initControls();
+  initLogUi((icao) => airports[icao]?.iata || icao);
   await showStart();
   const sel = auto ? { ...defaults, graphics: loadGraphicsLevel(), sound: sound.enabled } : await showMenu({ airports, airlines: airlineData, aircraft: aircraftData, soundOn: sound.enabled, defaults });
   depCode = sel.from;
@@ -107,6 +113,12 @@ async function bootstrap() {
   airlineId = sel.airline;
   aircraftId = sel.aircraft;
   startStage = sel.stage || 'terminal';
+  const seat = parseSeat(sel.seat);
+  SEAT_ROW = seat.row;
+  SEAT_LETTER = seat.letter;
+  SEAT = `${seat.row}${seat.letter}`;
+  PLAYER_NAME = (sel.name || '').trim();
+  jumpedTrip = ['cruise', 'final', 'arrival', 'exit'].includes(startStage); // a levegőből kezdett út ugrásnak számít
   graphics = loadGraphicsLevel();
   sound.start();
   sound.setEnabled(sel.sound);
@@ -147,6 +159,7 @@ async function main() {
     terminal?.resize();
     flight?.viewer.resize();
     flight?.overlay.resize();
+    routeMap?.resize();
   });
   requestAnimationFrame(loop);
   initJump();
@@ -162,6 +175,7 @@ function teleport(x, z, yaw) {
 }
 
 async function applyStage(stage) {
+  if (['cruise', 'final', 'arrival', 'exit'].includes(stage)) jumpedTrip = true;
   const s = terminal?.state;
   const G = terminal?.gate;
   const unlock = (security, gate) => {
@@ -269,6 +283,8 @@ async function jumpStage(id, idx, cur) {
   u.searchParams.set('airline', airlineId);
   u.searchParams.set('aircraft', aircraftId);
   u.searchParams.set('stage', id);
+  u.searchParams.set('name', PLAYER_NAME);
+  u.searchParams.set('seat', SEAT);
   location.href = u.toString();
 }
 
@@ -294,13 +310,15 @@ function startTerminal(tmode) {
     flightNo: FLIGHT_NO,
     airline,
     seat: SEAT,
+    seatRow: SEAT_ROW,
+    seatLetter: SEAT_LETTER,
     gate: GATE,
     mode: tmode,
     pixelRatio: GRAPHICS[graphics].resolutionScale,
     figures: GRAPHICS[graphics].figures,
     reflect: GRAPHICS[graphics].reflect,
   });
-  player = new Player(terminal.renderer.domElement, terminal.colliders, terminal.camera, startPos(tmode, flights.myGate));
+  player = new Player(terminal.renderer.domElement, terminal.colliders, terminal.camera, startPos(tmode, flights.myGate, SEAT_ROW));
   player.onLockChange = (locked) => {
     $('term-click').style.display = locked || mode !== 'terminal' ? 'none' : 'flex';
   };
@@ -326,7 +344,7 @@ function updateGoal() {
       : `1/5 Check-in: keresd a(z) ${airline.name} pultsorát (${my.desks[0]}–${my.desks[1]}. pult, kiemelt kék tábla), és nyomj E-t. A járatod: ${my.flight} → ${my.dest}, ${my.time}.`;
   } else if (!s.security) text = '2/5 Biztonsági ellenőrzés: a terem végén, középen (E). A kapuk addig zárva vannak.';
   else if (!s.gateOpen) text = `3/5 Menj a ${GATE} kapuhoz: a csarnok jobb oldalán a KAPUK táblát követve a mólón, a kék sávot és a kiemelt kapujelzőt keresd. Olvasd le a beszállókártyád (E).`;
-  else text = `4/5 Sétálj át a beszállóhídon a gépre, a folyosón a ${SEAT} üléshez (12. sor, ablak), és ülj le (E).`;
+  else text = `4/5 Sétálj át a beszállóhídon a gépre, a folyosón a ${SEAT} üléshez (${SEAT_ROW}. sor, ${SEAT_KIND[SEAT_LETTER]}), és ülj le (E).`;
   if ($('term-goal').textContent !== text) $('term-goal').textContent = text;
   $('term-pass').style.display = s.pass && terminal.mode === 'departure' ? 'block' : 'none';
   $('term-pass').textContent = `Beszállókártya: ${FLIGHT_NO} · ${depAp.iata}→${arrAp.iata} · ${GATE} · ${SEAT}`;
@@ -336,7 +354,8 @@ function showPassCard() {
   $('pass-flight').textContent = FLIGHT_NO;
   $('pass-route').textContent = `${depAp.city} (${depAp.iata}) → ${arrAp.city} (${arrAp.iata})`;
   $('pass-gate').textContent = GATE;
-  $('pass-seat').textContent = `${SEAT} (ablak)`;
+  $('pass-seat').textContent = `${SEAT} (${SEAT_KIND[SEAT_LETTER]})`;
+  $('pass-name').textContent = (PLAYER_NAME || 'UTAS / JÁTÉKOS').toUpperCase();
   $('pass-aircraft').textContent = `${airline.name} · ${cfg.name}`;
   $('pass-card').style.borderLeftColor = airline.primary;
   const c = $('pass-card');
@@ -446,9 +465,10 @@ async function board() {
   document.body.classList.add('in-flight');
 
   const f = flight;
+  if (!routeMap) routeMap = new RouteMap({ plan, depAp, arrAp, airports, airline });
   f.viewerEl.style.visibility = 'visible';
   f.viewer.resize();
-  f.rig.look.yaw = (cfg.windowEye.yawDeg * Math.PI) / 180;
+  f.rig.look.yaw = (f.rig.side * cfg.windowEye.yawDeg * Math.PI) / 180;
   f.rig.look.pitch = (cfg.windowEye.pitchDeg * Math.PI) / 180;
   setView(3);
   simT = 0;
@@ -467,8 +487,17 @@ async function board() {
 }
 
 // ====================================================================== kiszállás (érkezés)
+/** A befejezett út rögzítése az utasnaplóban (egyszer). */
+function logTrip() {
+  if (tripLogged) return;
+  tripLogged = true;
+  recordTrip({ from: depCode, to: arrCode, fromCity: depAp.city, toCity: arrAp.city, airline: airline.name, aircraft: cfg.name, km: plan.totalDistM / 1000, jumped: jumpedTrip, name: PLAYER_NAME });
+  hud.toast(jumpedTrip ? 'Az út bekerült az utasnaplóba (ugrással, ezért külön jelölve).' : 'Az út bekerült az utasnaplóba: pecsét a két reptérről!', 5000);
+}
+
 async function deplane() {
   if (mode !== 'flight' || busy) return;
+  logTrip();
   mode = 'arriving';
   $('arrive-prompt').style.display = 'none';
   hud.overlay('Felállsz, leemeled a csomagod, és kiszállsz…');
@@ -570,8 +599,9 @@ async function initFlight() {
   mapCoarse = true;
 
   const aircraft = await loadAircraftModel(scene, cfg, airline);
-  const rig = new CameraRig(viewer, cfg);
+  const rig = new CameraRig(viewer, cfg, { row: SEAT_ROW, letter: SEAT_LETTER });
   const overlay = new InteriorOverlay($('interior-host'), {
+    seat: { row: SEAT_ROW, letter: SEAT_LETTER },
     routeText: `${depAp.icao} → ${arrAp.icao}`,
     airline,
     pixelRatio: GRAPHICS[graphics].resolutionScale,
@@ -654,6 +684,7 @@ function ensureArrivalGround() {
 
 async function jumpToLanding() {
   if (busy) return;
+  jumpedTrip = true;
   busy = true;
   hud.overlay('Leszállás előkészítése…\nA célreptér tájának betöltése.');
   try {
@@ -734,6 +765,14 @@ function onKey(e) {
     showFps = !showFps;
     return;
   }
+  if (k === 'n' && mode === 'flight' && routeMap) {
+    routeMap.toggle();
+    return;
+  }
+  if (k === 'escape' && routeMap?.open) {
+    routeMap.toggle(false);
+    return;
+  }
   if (k === 'h') {
     toggleControls();
     return;
@@ -772,6 +811,8 @@ function onKey(e) {
     paused = !paused;
   } else if (k === 'r') {
     simT = 0;
+    tripLogged = false;
+    jumpedTrip = false;
     announced.clear();
     endShown = false;
     $('arrive-prompt').style.display = 'none';
@@ -822,6 +863,7 @@ function loop(now) {
         announce(st.phase);
       }
       flight.viewer.render();
+      routeMap?.update(dtReal, simT, st);
       flight.overlay.tick(dtReal, {
         pitch: st.pitch, roll: st.roll, hdg: st.hdg,
         speedKt: st.v * 1.94384, altFt: (st.altMsl || 0) * 3.28084, vsFpm: st.vs * 196.85,
@@ -833,6 +875,7 @@ function loop(now) {
       }
       if (running && !endShown && st.phase === PHASE.PARKED && simT >= plan.durationS - 0.5) {
         endShown = true;
+        logTrip();
         $('arrive-prompt').style.display = 'block';
       }
     }
