@@ -14,6 +14,7 @@ import * as T from './textures.js';
 import { Crowd } from './crowd.js';
 import { makeStaticPlane } from './staticPlanes.js';
 import { paintGlb } from '../flight/livery.js';
+import { Carousel, BagDrops } from './baggage.js';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { Flow } from './flow.js';
 import { loadRocketbox, spawn as spawnRB, RBCrowd, WALK_SPEED } from './rocketbox.js';
@@ -89,7 +90,7 @@ export class Terminal {
     this.flights = this.o.flights;
     this.gate = gateGeom(this.flights.myGate);
     const arrival = this.mode === 'arrival';
-    this.state = { pass: arrival, security: arrival, gateOpen: arrival, passport: false, seated: false, busy: false };
+    this.state = { pass: arrival, security: arrival, gateOpen: arrival, passport: false, seated: false, busy: false, bagRequired: false, bagClaimed: false };
     this.scene = new THREE.Scene();
     this.brand = this.o.airline?.primary || '#143b6b';
     this.uniform = new THREE.Color(this.brand).getHex();
@@ -396,7 +397,13 @@ export class Terminal {
 
     this._buildPier(metalM, darkM, glassM);
     if (arrival) this.openGate();
-    if (arrival) this._buildPassport(wallM, glassM, redM);
+    if (arrival) {
+      this._buildPassport(wallM, glassM, redM);
+      // poggyászkiadó az útlevél-ellenőrzés után (a saját bőröndöd a szalagon kering, ha leadtál egyet)
+      const own = this.o.bag?.checked ? this.o.bag : null;
+      this.state.bagRequired = !!own;
+      this.claim = new Carousel(this, { cx: 2, cz: -21, own, label: ['POGGYÁSZKIADÓ · BAGGAGE CLAIM', `${this.o.flightNo} ← ${this.o.dest?.city || ''}`], rand: T.rng(77) });
+    }
 
     // ---- mennyezeti lámpapanelek (instancing)
     const panelGeo = new THREE.PlaneGeometry(1.4, 1.4);
@@ -478,7 +485,7 @@ export class Terminal {
     if (arrival) {
       this.sign(['KIJÁRAT', 'EXIT  →'], 4.6, 1.2, 0, 5.2, Z - 2.2, Math.PI, { tw: 768, th: 200, font: 'bold 76px Helvetica, Arial, sans-serif', bg: '#12803a' });
       this.sign(['KIJÁRAT', '← EXIT'], 4.6, 1.2, 0, 5.2, Z - 2.15, 0, { tw: 768, th: 200, font: 'bold 76px Helvetica, Arial, sans-serif', bg: '#12803a' });
-      this.interactables.push({ id: 'exit', x: 0, z: Z - 2.2, r: 4.6, prompt: () => 'E – A reptér elhagyása (kijárat)' });
+      this.interactables.push({ id: 'exit', x: 0, z: Z - 2.2, r: 4.6, prompt: (s) => (s.bagRequired && !s.bagClaimed ? 'E – Kijárat (előbb vedd fel a bőröndöd!)' : 'E – A reptér elhagyása (kijárat)') });
     }
   }
 
@@ -986,6 +993,20 @@ export class Terminal {
       staffOf(color)(ox + (G.south ? 2.0 : -2.0), wz, G.south ? Math.PI : 0);
       staffOf(color)(ox + (G.south ? 2.9 : -2.9), wz, G.south ? Math.PI : 0);
     }
+    if (this.claim) {
+      // a poggyászkiadónál várakozó utasok: a szalag körül állnak, nézik a bőröndöket, némelyiknek már van is
+      const C = this.claim;
+      const n = 12;
+      for (let i = 0; i < n; i++) {
+        const p = C.pathAt((i + 0.5 + (R() - 0.5) * 0.5) * (C.P / n));
+        const ox = p.tz, oz = -p.tx; // kifelé mutató irány
+        const d = 1.25 + R() * 0.35;
+        const x = p.x + ox * d, z = p.z + oz * d;
+        if (!this._free(x, z, 0.3)) continue;
+        stand(x, z, Math.atan2(-ox, -oz) + Math.PI / 2);
+        if (R() < 0.6) bag(x + ox * 0.45 - oz * 0.35, z + oz * 0.45 + ox * 0.35, R() * 6);
+      }
+    }
     if (arrival) {
       // útlevél-ellenőrzés: ellenőrök a fülkékben, hosszú sor a két szélső sávban
       for (const c of [-6, 0, 6]) staffOf(0x2b3a52)(c + 1.5, -31.1, Math.PI);
@@ -1108,6 +1129,29 @@ export class Terminal {
     this.gateOpenSign.visible = true;
   }
 
+  /** Check-in: a leadott bőrönd elindul a pult szalagján. */
+  dropBag(info) {
+    const fl = this.flights.my;
+    const cx = BLOCK_X[fl.block % 4];
+    const zr = fl.block < 4 ? -1.5 : 12;
+    this._drops ||= new BagDrops(this.scene);
+    // a pultsor a +z felől megközelíthető, a szalag a pult mögött (−z) fut
+    this._drops.add(info, cx, zr + 0.1, zr - 3.0, zr - 0.7);
+  }
+
+  /** Poggyászkiadó: felvételi kísérlet. Igaz, ha a sajátod volt. */
+  takeBag(mesh) {
+    const own = this.claim?.take(mesh);
+    if (own) this.state.bagClaimed = true;
+    return !!own;
+  }
+
+  /** Ugráskor: a bőrönd már a nálad van. */
+  claimBagNow() {
+    this.state.bagClaimed = true;
+    this.claim?.removeOwn();
+  }
+
   openPassport() {
     this.state.passport = true;
     for (const g of this.passportGates) {
@@ -1138,6 +1182,8 @@ export class Terminal {
     this.avoid.z = pz;
     this.crowd?.update(dt, this.avoid);
     this.flow?.update(dt, this.avoid);
+    this.claim?.update(dt, px, pz);
+    this._drops?.update(dt);
     this._updateRB(dt);
     this._rbCrowd?.update(dt, this.avoid);
     this.updateCars(dt);

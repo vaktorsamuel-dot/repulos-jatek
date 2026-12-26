@@ -93,6 +93,12 @@ Repó: https://github.com/vaktorsamuel-dot/repulos-jatek
 - Éjszaka az utastér fényei (lámpasor és megvilágítás) 80%-ig halványodnak.
 - Nem valósítható meg szépen, ezért nincs: éjszakai városfények és kivilágított ablakok (a textúrákban nincsenek), a sütött árnyékok követése, önálló felhőalakzatok (a „felhős” borult, szürke ég), esőcseppek az ablaküvegen.
 
+## Poggyász (ellenőrzésre vár)
+- Check-innél a bőröndöd (véletlen szín, négyjegyű címke) a pult szalagjára kerül és legurul a nyíláson; a toast megmondja a színét és a címkeszámát.
+- Érkezéskor az útlevél-ellenőrzés után poggyászkiadó áll forgó szalaggal (lécek mozognak), 15 bőrönddel (köztük két hasonló színű a tiéd mellett), körülötte várakozó utasokkal. A saját bőröndöt a színről és a címkeszámról ismered fel, E-vel veszed fel; másé nem vehető fel (a játék megmondja, mi a tiéd). Amíg nincs meg, a kijáratnál nem engednek ki.
+- Szintek: új „9 · poggyászkiadó” szint, a kijárat 10. A check-in utáni kezdőszinteknél és előre ugrásnál a bőrönd leadottnak számít (az érkezéskor ott kering). A „kijárat” szintre ugrás a bőröndöt felvettnek veszi. Visszafelé ugrás újraindítja a játékot, új bőrönddel.
+- Nem készült: a bőrönd nem látszik a gép poggyásztartályában (nincs rakodás).
+
 ## HÁTRA
 
 1. **A belső próbarésze** (2. lépés, jóváhagyásra vár): csak a check-in csarnok és 2–3 Rocketbox figura a Rocketbox saját animációival; a teljes terminálra csak jóváhagyásoddal terjesztem ki. A teljes terv:

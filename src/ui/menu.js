@@ -15,7 +15,8 @@ export const STAGES = [
   ['cruise', '6 · Utazómagasságban, repülés közben'],
   ['final', '7 · Leszállás előtt (végső beállás)'],
   ['arrival', '8 · Leszállás után, a célreptér terminálja'],
-  ['exit', '9 · A célreptéren az útlevél után, a kijáratnál'],
+  ['baggage', '9 · A célreptéren az útlevél után, a poggyászkiadónál'],
+  ['exit', '10 · A célreptéren a bőrönddel, a kijáratnál'],
 ];
 
 export const SEAT_LETTERS = [['A', 'A – ablak (bal)'], ['B', 'B – középső (bal)'], ['C', 'C – folyosó (bal)'], ['D', 'D – folyosó (jobb)'], ['E', 'E – középső (jobb)'], ['F', 'F – ablak (jobb)']];

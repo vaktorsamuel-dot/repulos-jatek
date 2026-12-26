@@ -21,6 +21,7 @@ import { GRAPHICS, GRAPHICS_ORDER, TARGET_FPS, applyGraphics, loadGraphicsLevel 
 import { Hud } from './ui/hud.js';
 import { Terminal, startPos, PIER, FRONT } from './terminal/terminal.js';
 import { STAGES } from './ui/menu.js';
+import { newBagInfo } from './terminal/baggage.js';
 import { buildFlights } from './data/flights.js';
 import { Player } from './terminal/player.js';
 import { InteriorOverlay } from './interior/interior.js';
@@ -31,6 +32,7 @@ let FLIGHT_NO = 'RJ 2026';
 let GATE = 'A1';
 let flights = null;
 let SEAT = '12A', SEAT_ROW = 12, SEAT_LETTER = 'A', PLAYER_NAME = '';
+let BAG = null; // a játékos bőröndje: { color, hex, tag, checked }
 let TOD_ID = 'noon', WX_ID = 'clear', TURB_ON = false, env = null;
 let routeMap = null, jumpedTrip = false, tripLogged = false;
 
@@ -126,7 +128,8 @@ async function bootstrap() {
   TOD_ID = sel.tod in TOD ? sel.tod : 'noon';
   WX_ID = sel.wx in WX ? sel.wx : 'clear';
   TURB_ON = !!sel.turb;
-  jumpedTrip = ['cruise', 'final', 'arrival', 'exit'].includes(startStage); // a levegőből kezdett út ugrásnak számít
+  jumpedTrip = ['cruise', 'final', 'arrival', 'baggage', 'exit'].includes(startStage); // a levegőből kezdett út ugrásnak számít
+  BAG = { ...newBagInfo(), checked: startStage !== 'terminal' }; // a check-in utáni kezdőszintnél a bőrönd már le van adva
   graphics = loadGraphicsLevel();
   sound.start();
   sound.setEnabled(sel.sound);
@@ -183,7 +186,9 @@ function teleport(x, z, yaw) {
 }
 
 async function applyStage(stage) {
-  if (['cruise', 'final', 'arrival', 'exit'].includes(stage)) jumpedTrip = true;
+  if (['cruise', 'final', 'arrival', 'baggage', 'exit'].includes(stage)) jumpedTrip = true;
+  if (stage !== 'terminal' && BAG) BAG.checked = true; // ugrásnál a bőrönd leadottnak számít (nem fut le a pult animációja)
+  const arrStage = stage === 'baggage' || stage === 'exit';
   const s = terminal?.state;
   const G = terminal?.gate;
   const unlock = (security, gate) => {
@@ -201,37 +206,45 @@ async function applyStage(stage) {
   } else if (stage === 'gate') {
     unlock(true, true);
     teleport(G.gx - 5, PIER.z1 - 2.5, Math.PI);
-  } else if (stage === 'seat' || stage === 'cruise' || stage === 'final' || stage === 'arrival' || stage === 'exit') {
+  } else if (stage === 'seat' || stage === 'cruise' || stage === 'final' || stage === 'arrival' || arrStage) {
     if (mode === 'terminal' && terminal.mode === 'departure') {
       unlock(true, true);
       s.seated = true;
       await board();
     }
-    if (mode !== 'flight' && !(stage === 'exit' && terminal?.mode === 'arrival')) return;
+    if (mode !== 'flight' && !(arrStage && terminal?.mode === 'arrival')) return;
     if (stage === 'cruise') {
       const i = plan.phase.findIndex((p) => p === PHASE.CRUISE);
       if (i > 0) simT = i * plan.dt;
     } else if (stage === 'final') {
       await jumpToLanding();
-    } else if ((stage === 'arrival' || stage === 'exit') && mode === 'flight') {
+    } else if ((stage === 'arrival' || arrStage) && mode === 'flight') {
       busy = true;
       hud.overlay('Leszállás előkészítése…\nA célreptér tájának betöltése.');
       try { await ensureArrivalGround(); } finally { busy = false; hud.overlay(''); }
       simT = plan.parkedIndex * plan.dt;
       await sleep(300);
       await deplane();
-      if (stage === 'exit' && terminal) {
-        terminal.openPassport();
-        teleport(0, FRONT - 8, Math.PI);
+      if (arrStage && terminal) {
+        arrivalJump(stage);
         updateGoal();
       }
     }
   }
-  if (stage === 'exit' && terminal?.mode === 'arrival' && !terminal.state.passport) {
-    terminal.openPassport();
-    teleport(0, FRONT - 8, Math.PI);
-  }
+  if (arrStage && terminal?.mode === 'arrival' && !terminal.state.passport) arrivalJump(stage);
+  else if (stage === 'exit' && terminal?.mode === 'arrival' && terminal.state.bagRequired && !terminal.state.bagClaimed) arrivalJump(stage);
   updateGoal();
+}
+
+/** Ugrás a célreptéren: útlevél után a poggyászkiadóhoz, vagy a bőrönddel a kijárathoz. */
+function arrivalJump(stage) {
+  terminal.openPassport();
+  if (stage === 'exit') {
+    terminal.claimBagNow();
+    teleport(0, FRONT - 8, Math.PI);
+  } else {
+    teleport(2, -27, Math.PI);
+  }
 }
 
 // ====================================================================== ugrás a szintek között (játék közben)
@@ -239,7 +252,7 @@ async function applyStage(stage) {
 function currentStage() {
   if (mode === 'terminal' && terminal) {
     const s = terminal.state;
-    if (terminal.mode === 'arrival') return s.passport ? 8 : 7;
+    if (terminal.mode === 'arrival') return !s.passport ? 7 : s.bagRequired && !s.bagClaimed ? 8 : 9;
     return !s.pass ? 0 : !s.security ? 1 : !s.gateOpen ? 2 : 3;
   }
   if (mode === 'flight' && plan) {
@@ -279,7 +292,7 @@ async function jumpStage(id, idx, cur) {
   const forwardOK = idx > cur && (
     (mode === 'terminal' && terminal.mode === 'departure') ||
     (mode === 'flight' && idx >= 5) ||
-    (mode === 'terminal' && terminal.mode === 'arrival' && idx === 8)
+    (mode === 'terminal' && terminal.mode === 'arrival' && idx >= 8)
   );
   if (forwardOK) return void (await applyStage(id));
   if (idx === cur) return;
@@ -319,6 +332,7 @@ function startTerminal(tmode) {
     dest: thereAp,
     aircraft: cfg,
     flightNo: FLIGHT_NO,
+    bag: BAG,
     airline,
     seat: SEAT,
     seatRow: SEAT_ROW,
@@ -346,9 +360,12 @@ function updateGoal() {
   const my = flights.my;
   let text;
   if (terminal.mode === 'arrival') {
+    const bagTodo = s.bagRequired && !s.bagClaimed;
     text = !s.passport
-      ? '1/2 Menj végig a mólón a csarnokba, az útlevél-ellenőrzéshez (a hosszú sor mellett), és mutasd fel az útleved (E).'
-      : '2/2 Menj ki az előcsarnokba, a zöld KIJÁRAT tábla alatti nagy ajtóhoz (a terem végén), és nyomj E-t. Közben nézz körül, nagy a tömeg.';
+      ? `1/${s.bagRequired ? 3 : 2} Menj végig a mólón a csarnokba, az útlevél-ellenőrzéshez (a hosszú sor mellett), és mutasd fel az útleved (E).`
+      : bagTodo
+        ? `2/3 Keresd meg a poggyászkiadó forgó szalagján a bőröndöd: ${BAG.color}, címke ${BAG.tag}. Menj közel hozzá, és vedd fel (E). Más bőröndje nem a tiéd!`
+        : `${s.bagRequired ? '3/3' : '2/2'} Menj ki az előcsarnokba, a zöld KIJÁRAT tábla alatti nagy ajtóhoz (a terem végén), és nyomj E-t. Közben nézz körül, nagy a tömeg.`;
   } else if (!s.pass) {
     text = outside
       ? '1/5 Sétálj be a főbejáraton (az épület közepén a nagy nyílás). Szóköz: ugrás.'
@@ -400,7 +417,9 @@ function useInteractable(it) {
   } else if (it.id === 'checkin') {
     s.pass = true;
     sound.cue('ding');
-    hud.toast('A check-in kész. Itt a beszállókártyád.', 4000);
+    BAG.checked = true;
+    terminal.dropBag(BAG);
+    hud.toast(`A check-in kész. A bőröndöd (${BAG.color}, címke ${BAG.tag}) elindult a szalagon, érkezéskor a poggyászkiadón találod. Itt a beszállókártyád.`, 6000);
     showPassCard();
     updateGoal();
   } else if (it.id === 'security') {
@@ -435,7 +454,19 @@ function useInteractable(it) {
       hud.toast('Az útlevél rendben. Az ellenőrző kapuk kinyíltak, mehetsz tovább.', 4500);
       updateGoal();
     });
+  } else if (it.id === 'bag') {
+    const b = it.bag?.userData.info;
+    if (!b) return;
+    if (terminal.takeBag(it.bag)) {
+      sound.cue('ding');
+      hud.toast(`Megvan a bőröndöd (${BAG.color}, címke ${BAG.tag})! Most már kimehetsz a kijáraton.`, 4500);
+      updateGoal();
+    } else {
+      sound.cue('beep');
+      hud.toast(`Ez nem a tiéd: ${b.color}, címke ${b.tag}. A tiéd: ${BAG.color}, címke ${BAG.tag}.`, 3500);
+    }
   } else if (it.id === 'exit') {
+    if (s.bagRequired && !s.bagClaimed) return hud.toast(`A bőröndöd még a szalagon van (${BAG.color}, címke ${BAG.tag}). Nélküle nem mehetsz ki.`, 4500);
     leaveAirport();
   }
 }
