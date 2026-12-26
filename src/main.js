@@ -293,6 +293,7 @@ function startTerminal(tmode) {
     gate: GATE,
     mode: tmode,
     pixelRatio: GRAPHICS[graphics].resolutionScale,
+    figures: GRAPHICS[graphics].figures,
   });
   player = new Player(terminal.renderer.domElement, terminal.colliders, terminal.camera, startPos(tmode, flights.myGate));
   player.onLockChange = (locked) => {

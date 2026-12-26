@@ -48,14 +48,13 @@ Repó: https://github.com/vaktorsamuel-dot/repulos-jatek
 - CLAUDE.md: a „ne publikáld” sor javítva (a GitHub Pages publikálás engedélyezett, a token nem kerülhet a repóba).
 - A beillesztett kérésben a hibalista helye üres maradt („[mit, melyik reptéren…]”), ezért konkrét hibát nem tudtam javítani. Írd meg, mit találtál (melyik reptér, nézet, fázis, irány), és javítom.
 
-## Legutóbbi lépés (2. lépés – Rocketbox próbarész, ellenőrzésre vár)
-- A check-in csarnokban 3 Microsoft Rocketbox figura, a Rocketbox saját animációival (MIT licenc, `CREDITS.md`):
-  - női dolgozó álldogál a **saját légitársaságod pultja mögött** (középső pult),
-  - egy férfi oda-vissza sétál a csarnok közepén, a játékos előtt megáll,
-  - egy férfi ül a padon a nyugati fal mellett (a bejárattól balra).
-- A többi ember marad az egyszerű, példányosított alak. A teljes terminálra csak jóváhagyásoddal terjesztem ki.
-- Amit tesztelj: a figurák betöltődnek-e, helyes irányba néznek-e, jól mozognak-e (járás, álldogálás, ülés), és közepes grafikán folyamatos-e (cél: 30 FPS, M2). Ha nem tölt be, a böngésző konzoljában „Rocketbox” figyelmeztetés lesz; a terminál ilyenkor is használható.
-- Nem csináltam meg: tükröződő padló és új padló/fal anyagok (Poly Haven), HDRI (ezek külön lépésben jönnének, ha kéred).
+## Legutóbbi lépés (2. lépés – Rocketbox, kiterjesztve az egész terminálra, ellenőrzésre vár)
+- A játékos közelében (kb. 18 m-en belül) a legközelebbi emberek egyszerű alakját csontvázas **Microsoft Rocketbox** figura váltja fel (járás, álldogálás, ülés a Rocketbox saját animációival). A távolabbiak egyszerű alakok maradnak. Mindenhol: előtér, check-in csarnok, biztonság, csarnok, móló, váró.
+- Figurák száma grafikai szintenként: Alacsony 12, Közepes 28, Magas 40. Közepes grafikán 28 animált figura; ennek a gépigénye Node-ban elhanyagolható (~1 ms/kocka a JS oldalon), a tényleges FPS-t te mérd a MacBook Airen (cél: 30).
+- Csak 3 különböző Rocketbox arc/ruha van (Female_Adult_01, Male_Adult_01, Male_Adult_02), ruhaszín-eltéréssel. Több különböző figura (a 12-es terv) letöltést igényel; ha kérsz többet, előbb kiírom a listát.
+- Továbbra is érvényes: a saját pultnál a dolgozó, a sétáló férfi és a padon ülő férfi külön Rocketbox figura (az első próbából).
+- Nem készült el: tükröződő padló, Poly Haven anyagok, HDRI.
+- Ha a figurák nem látszanak: nyisd meg a konzolt, „Rocketbox” figyelmeztetés lesz benne; a böngésző gyorsítótára miatt érdemes keményen frissíteni (Cmd+Shift+R).
 
 ## HÁTRA
 

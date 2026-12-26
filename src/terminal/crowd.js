@@ -26,6 +26,7 @@ export class Crowd {
     this.n = 0;
     this.nb = 0;
     this.walkers = [];
+    this.all = []; // minden ember (a Rocketbox-csere ebből választ a játékos közelében)
     const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
     const torsoG = new THREE.CapsuleGeometry(0.17, 0.42, 1, 6);
     torsoG.scale(1.15, 1, 0.75);
@@ -72,6 +73,7 @@ export class Crowd {
       p.legAng = Math.PI / 2;
       p.armAng = 0.9;
     }
+    this.all.push(p);
     this.draw(p);
     return p;
   }
@@ -93,7 +95,7 @@ export class Crowd {
   }
 
   draw(p) {
-    const s = p.scale, c = Math.cos(p.yaw), sn = Math.sin(p.yaw);
+    const s = p.hidden ? 1e-4 : p.scale, c = Math.cos(p.yaw), sn = Math.sin(p.yaw);
     _q.setFromAxisAngle(AXY, p.yaw);
     const put = (mesh, lx, ly, lz, rx) => {
       _p.set(p.x + (lx * c + lz * sn) * s, p.y + ly * s, p.z + (-lx * sn + lz * c) * s);

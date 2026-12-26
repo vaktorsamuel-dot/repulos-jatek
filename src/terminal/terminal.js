@@ -14,7 +14,7 @@ import * as T from './textures.js';
 import { Crowd } from './crowd.js';
 import { makeStaticPlane } from './staticPlanes.js';
 import { Flow } from './flow.js';
-import { loadRocketbox, spawn as spawnRB, WALK_SPEED } from './rocketbox.js';
+import { loadRocketbox, spawn as spawnRB, RBCrowd, WALK_SPEED } from './rocketbox.js';
 import { buildCabinInterior, rowZ, aisleSpot } from '../interior/cabin.js';
 import { GATE_LABELS, DESKS_PER_AIRLINE } from '../data/flights.js';
 
@@ -872,6 +872,7 @@ export class Terminal {
       const cx = BLOCK_X[fl.block % 4];
       const zr = fl.block < 4 ? -1.5 : 12;
       this._rb = { items: [], rb };
+      if ((this.o.figures ?? 28) > 0 && this.crowd) this._rbCrowd = new RBCrowd(this.scene, rb, this.crowd, this.o.figures ?? 28);
       // 1) dolgozó a saját pult mögött, a Rocketbox álldogáló animációjával
       const staff = spawnRB(rb, 'f01', 'idle', { time: 2.5 });
       staff.holder.position.set(cx + 0.4, 0, zr - 0.95);
@@ -999,6 +1000,7 @@ export class Terminal {
     this.crowd?.update(dt, this.avoid);
     this.flow?.update(dt, this.avoid);
     this._updateRB(dt);
+    this._rbCrowd?.update(dt, this.avoid);
     this.updateCars(dt);
   }
 
